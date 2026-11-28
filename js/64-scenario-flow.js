@@ -886,6 +886,7 @@ function startScenario(built) {
   Game.noodle = { t: -1, cd: 0, swings: 0, hits: [] };
   fpGun.visible = true;
   updateFPGunAccessory(fpGun, Game.gun.type);   // v1.27: show laser/flashlight if equipped
+  syncFpHandLook();   // v1.498 (D.98): the arms dressed for this match's season from its first frame, not the last one's
   fpLoader.visible = false;
   fpMag.visible = false;
   updateAmmoHud();
