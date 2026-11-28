@@ -5,6 +5,24 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **What the play lane builds next, after the season clothes (builder, 2026-11-28)**
+  The play lane is out of work again: v1.498 dressed your kid for the season (your A, 28 Nov) and v1.499 sent the fall
+  crews home (your C). Every other open play item is done, is a Fable card, or waits on you (your fall and winter
+  playtest, recording the voice clips, deploying the matchmaker). The one play-lane proposal never put to you is the
+  critic's of 20 Nov (proposals.md, "A kid's sniper wobbles past 20 m"): a kid's aim cone in `spawnEnemyBB` (76-bbs)
+  is fixed at every range, so Trey's spring sniper hit a standing player 19 of 21 times at 32.7 m in Trey on Overwatch,
+  while your own BBs get less sure with range, as the brief's "unreliable BBs" pillar says.
+  - A) **Kids' BBs wobble with range too** _(recommended)_: past about 20 m a kid's cone widens with distance, every
+    gun; Trey lands about half his shots at 33 m and still nearly all inside 15 m. Other guns are mostly past their
+    carry at that range, so they barely change. Play lane, one session; the sniper matches re-measured, and the few
+    tests tuned to today's hit counts get their lines moved with the numbers in the devlog.
+  - B) **A, but snipers only**: the rifles wobble with range, every other gun stays as it is.
+  - C) **Leave the snipers sure**: the kid with the expensive rifle is the one who doesn't miss. The builder stays idle
+    until your playtest notes.
+  - D) **Something else**: say what you'd like the play lane on next.
+  Recommendation: A. It is the brief's own rule, applied to the kids the way it already applies to you, and a sniper
+  you can only beat by never stepping into his line makes a one-life match a coin you can't see.
+
 ## Answered
 
 - **Whose kids play in the fall and winter matches (builder, 2026-11-27; backlog Found in play, v1.497)**
