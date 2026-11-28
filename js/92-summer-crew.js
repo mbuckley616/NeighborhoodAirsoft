@@ -574,10 +574,20 @@ function sideAllyOk(kid, zoneCap) {
 // v1.495 (Michael: A on "Seth in the fall and winter Winnmark matches", 25 Nov): the fall's and the winter's Winnmark
 // matches are Winnmark too, so Seth is back on your side there, as their cards say
 const WINNMARK_SIDE_GROUPS = ['winnmark_court', 'fall_winnmark', 'winter_winnmark'];
+// v1.499 (Michael: C on "Whose kids play in the fall and winter matches", 28 Nov): the zone's captain for the side rule.
+// A fall zone takes its summer street's captain through its pin (school's on, so each street's kids play at home: Mitchell's
+// at Bunratty, Jordan's at the school). A winter zone has none on purpose: over the break everybody's out together, so
+// any street's kids may turn up on either side (Mitchell with you at the Market, the twins with you on Bellfield).
+function sideRuleCaptain(group) {
+  if (ZONE_CAPTAINS[group]) return ZONE_CAPTAINS[group];
+  const sz = typeof seasonZone === 'function' ? seasonZone(group) : null;
+  if (sz && sz.season === 'fall') return ZONE_CAPTAINS[sz.pin];
+  return undefined;   // the winter's zones (and any zone with no captain): mixed fields
+}
 function crewSideRule(id, setup) {
   const ctx = findScenarioListContext(id), type = matchType(id);
   if (!setup || !ctx || !type || type === 'ffa' || type === 'callout' || WINNMARK_SIDE_GROUPS.includes(ctx.group)) return setup;
-  const zoneCap = ZONE_CAPTAINS[ctx.group], crew = crewMembers(), pos = crewLadderPos(id);
+  const zoneCap = sideRuleCaptain(ctx.group), crew = crewMembers(), pos = crewLadderPos(id);
   const known = k => !SETH_CREW_KNOWN[k] || pos > crewLadderPos(SETH_CREW_KNOWN[k]);
   const bad = setup.filter(es => !es.vip && es.charId && (es.team === 'player' ? !sideAllyOk(es.charId, zoneCap) : !sideFoeOk(es.charId, zoneCap, crew)));
   if (!bad.length) return setup;

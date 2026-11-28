@@ -284,7 +284,8 @@ const SEASON_CHAPTERS = [
       { id: 'fall_hw_leaves', base: 'hollow_skirmish_3v3', scenarioName: 'Leaves Underfoot',
         desc: "The woods have gone orange and the wind's up: watch which way the leaves blow, because a long shot drifts that way too. Your crew's with you against Seth's side." },
       { id: 'fall_hw_north_fort', base: 'hollow_attack_north_fort', scenarioName: 'The North Fort in October',
-        desc: "Mitchell's lot took the north fort back over the summer's end. The trees are thinner, so you can see them better, and they can see you." },
+        // v1.499: Seth's crew, not Mitchell's: in the fall each street's kids play at home, and the Hollow is Seth's
+        desc: "Seth's crew took the north fort back over the summer's end. The trees are thinner, so you can see them better, and they can see you." },
       { id: 'fall_hw_big', base: 'hollow_big_battle', scenarioName: 'The Fall Big Game',
         desc: "Everybody's back from vacation, so it's the Big Game again, everybody in, with the woods gone orange." },
     ] },

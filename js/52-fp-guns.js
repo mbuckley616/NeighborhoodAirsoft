@@ -2802,7 +2802,7 @@ function syncFpHandLook() {
   M.skin.color.setHex(look.skinColor != null ? look.skinColor : 0xe0b090);
   M.hand.color.setHex(gloveHex != null ? gloveHex : M.skin.color.getHex());
   M.hand.roughness = gloveHex != null ? 0.95 : 0.75;
-  if (sleeved) M.sleeve.color.setHex(sleeveHex);
+  M.sleeve.color.setHex(sleeved ? sleeveHex : 0x7c7d84);   // v1.499: bare again, the sleeve's own colour back (the summer is as it was)
   for (const f of _fpForearms) f.arm.material = sleeved ? M.sleeve : M.skin;
 }
 function _fpHandBox(g, w, h, d, x, y, z, ry) {
