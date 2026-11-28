@@ -210,5 +210,27 @@ const named = await page.evaluate(() => {
 console.log('   ' + JSON.stringify(named));
 check('every kid a season card names plays in its match', named.kids > 20 && named.bad.length === 0, named);
 
+// v1.499 (Michael: C on "Whose kids play in the fall and winter matches", 28 Nov): in the fall each street's kids play at
+// home, as in the summer (a fall zone takes its summer street's captain through its pin); in the winter the fields stay
+// mixed on purpose ("everybody's out" over the break). Winnmark's season matches skip the rule (v1.495) and are left out.
+const streets = await page.evaluate(() => {
+  const r = { fall: [], fallMatches: 0, winter: [], winterMatches: 0 };
+  for (const ch of SEASON_CHAPTERS) for (const z of ch.zones) for (const m of z.matches) {
+    if (WINNMARK_SIDE_GROUPS.includes(z.key) || matchType(m.id) !== 'crew') continue;
+    const cap = ZONE_CAPTAINS[z.pin], crew = crewMembers();
+    const away = (crewSetup(m.id) || []).filter(e => e.charId && !e.vip
+      && (e.team === 'player' ? !sideAllyOk(e.charId, cap) : !sideFoeOk(e.charId, cap, crew)));
+    r[ch.season + 'Matches']++;
+    for (const e of away) r[ch.season].push(m.id + ': ' + (e.team === 'player' ? 'with you ' : 'against you ') + e.charId);
+  }
+  r.fallCap = sideRuleCaptain('fall_bunratty') + ' ' + sideRuleCaptain('fall_school') + ' ' + sideRuleCaptain('fall_hollow');
+  r.winterCap = [sideRuleCaptain('winter_bunratty'), sideRuleCaptain('winter_market'), sideRuleCaptain('winter_northcliff')].join(' ');
+  return r;
+});
+console.log('   ' + JSON.stringify(streets));
+check('the fall takes its summer street\'s captain (Mitchell, Jordan, Seth); the winter has none', streets.fallCap === 'mitchell jordan seth' && streets.winterCap === '  ', streets);
+check('fall: every street\'s kids play on their own street, as in the summer (Bunratty, the Hollow, the school)', streets.fallMatches === 9 && streets.fall.length === 0, streets.fall);
+check('winter: the fields stay mixed on purpose (another street\'s kids on a side the summer would not put them)', streets.winterMatches === 9 && streets.winter.length > 0, streets.winter);
+
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

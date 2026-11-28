@@ -40,7 +40,8 @@ function makeEnemyFromCharacter(charId, { pos, homeCover, scene, armorMult = 1, 
   const kid = createKid(crewColor != null ? withKidJersey(ch, charId, crewColor) : ch, weapon);
   const costume = kidCostumeFor(charId);   // v1.351 (D.70 step 2): Halloween costumes, every match kid
   if (costume) addKidCostume(kid, costume, ch);
-  if (Season.now) seasonDressKid(kid, charId, Season.now, ch);   // v1.489 (D.96): sleeves and trousers in fall, a beanie, scarf and gloves in winter
+  // v1.498 (D.98): a person's kid (online or co-op, net_p0, net_p1, ...) knits by his look, as his own arms do
+  if (Season.now) seasonDressKid(kid, /^net_p\d+$/.test(charId) ? seasonYouKey(ch) : charId, Season.now, ch);   // v1.489 (D.96): sleeves and trousers in fall, a beanie, scarf and gloves in winter
   kid.group.position.copy(pos);
   scene.add(kid.group);
 

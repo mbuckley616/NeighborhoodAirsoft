@@ -17,15 +17,41 @@ const look = () => page.evaluate(() => {
     hats: es.filter(e => e.mesh.hat || (e.mesh.costume && e.mesh.costume.head)).length,
     xmas: xm ? xm.userData.christmas : null };
 });
-const sum = await (async () => { await g.scenario('winnmark_team_3v3'); return look(); })();
-const fall = await (async () => { await g.scenario('fall_wk_squad'); return look(); })();
-const win = await (async () => { await g.scenario('winter_wk_snow_day'); return look(); })();
+// v1.498 (D.98): you dress too. Your first-person arms (sleeves, in winter gloves), your body under the camera, your kid
+// in the damage report, and your kid as a friend's game makes him (net_p1, from your look).
+const you = () => page.evaluate(() => {
+  const H = fpGun.userData.fpHands, M = FP_HAND_MATS, hex = m => m.color.getHex();
+  const hands = []; fpGun.traverse(o => { if (o.isMesh && o.userData.fpHand && o.geometry.type === 'BoxGeometry') hands.push(o); });
+  const arms = [H.r[1], H.l[1]];
+  const at = hands.map(o => { const v = new THREE.Vector3(); o.getWorldPosition(v); fpGun.worldToLocal(v); return [v.x, v.y, v.z].map(n => Math.round(n * 1e4)); });
+  setDamageReportKid(Game.persist.look, Game.persist.equipped.gun, []);
+  const rep = DAMAGE_REPORT.kid.seasonDress || null, body = fpWalkie.userData.kid.seasonDress || null;
+  coopCharacter('net_p1', { name: 'Me Too', look: Game.persist.look });
+  const fr = makeEnemyFromCharacter('net_p1', { pos: new THREE.Vector3(0, 0, 0), scene: new THREE.Scene() });
+  const fd = fr.mesh ? fr.mesh.seasonDress : fr.seasonDress; const fk = fr.mesh || fr;
+  const knit = Season.now === 'winter' ? seasonYouKnit(Game.persist.look).glove : null;
+  return { season: Season.now, sleeves: arms.every(a => a.material === M.sleeve), sleeveHex: hex(M.sleeve), cuffs: H.r[2].visible,
+    gloved: hands.every(o => o.material === M.hand) && hex(M.hand) !== hex(M.skin), handHex: hex(M.hand), skinHex: hex(M.skin), knit, at, n: hands.length,
+    report: rep && { gloves: !!rep.gloves, scarf: !!rep.scarf, hand: hex(DAMAGE_REPORT.kid.pose.handR.material) },
+    body: body && { gloves: !!body.gloves, pants: body.sleeves },
+    friend: fd && { gloves: !!fd.gloves, hand: hex(fk.pose.handR.material) } };
+});
+const sum = await (async () => { await g.scenario('winnmark_team_3v3'); await g.spin(3); return Object.assign(await look(), { you: await you() }); })();
+const fall = await (async () => { await g.scenario('fall_wk_squad'); await g.spin(3); return Object.assign(await look(), { you: await you() }); })();
+const win = await (async () => { await g.scenario('winter_wk_snow_day'); await g.spin(3); return Object.assign(await look(), { you: await you() }); })();
 const xmas = await (async () => { await g.scenario('winter_bn_crew'); return look(); })();
 const sum2 = await (async () => { await g.scenario('bunratty_team_4v4'); return look(); })();
-console.log('   ' + JSON.stringify({ sum, fall, win, xmas, sum2 }));
+console.log('   ' + JSON.stringify({ sum: { ...sum, you: { ...sum.you, at: undefined } }, fall: { ...fall, you: { ...fall.you, at: undefined } }, win: { ...win, you: { ...win.you, at: undefined } }, xmas, sum2 }));
 check('summer: nobody dressed for a season, no roof snow, no lights', sum.dressed === 0 && sum.roofs === 0 && !sum.xmas && sum2.dressed === 0 && !sum2.xmas, { sum, sum2 });
 check('fall: every kid in long sleeves and a hood, no beanies or scarves, no roof snow', fall.kids > 0 && fall.dressed === fall.kids && fall.sleeves === fall.kids && fall.beanies === 0 && fall.scarves === 0 && fall.roofs === 0, fall);
 check('winter: every kid with sleeves, a scarf and gloves, a beanie on all but those with a hat of their own', win.kids > 0 && win.dressed === win.kids && win.scarves === win.kids && win.beanies === win.kids - win.hats, win);
+{
+  const S = sum.you, F = fall.you, W = win.you, shirt = W.sleeveHex;
+  check('you, summer: bare forearms and hands, nothing dressed', !S.sleeves && !S.cuffs && !S.gloved && !S.report && !S.body && !S.friend, S);
+  check('you, fall: your arms in sleeves to the wrist, your shirt\'s colour, bare hands; your body and report kid dressed, no gloves', F.sleeves && F.cuffs && !F.gloved && F.sleeveHex === shirt && F.report && !F.report.gloves && F.body && F.friend && !F.friend.gloves, F);
+  check('you, winter: sleeves and knit gloves, the same colour on your arms, in the report and in a friend\'s game', W.sleeves && W.gloved && W.handHex === W.knit && W.report && W.report.gloves && W.report.scarf && W.report.hand === W.knit && W.body && W.body.gloves && W.friend && W.friend.gloves && W.friend.hand === W.knit, W);
+  check('you: the hands sit where they did (only colours change)', S.n > 0 && S.n === W.n && JSON.stringify(S.at) === JSON.stringify(W.at) && JSON.stringify(S.at) === JSON.stringify(F.at), { n: [S.n, F.n, W.n] });
+}
 check('winter: snow on the roofs', win.roofs > 0 && xmas.roofs > 0, { win: win.roofs, xmas: xmas.roofs });
 check('Christmas Break: lights on the houses; Snow Day has none', xmas.xmas && xmas.xmas.houses > 0 && xmas.xmas.bulbs > 20 * xmas.xmas.houses / 2 && !win.xmas, { xmas: xmas.xmas, win: win.xmas });
 
