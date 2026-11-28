@@ -2772,31 +2772,41 @@ const FP_HANDS = {
 };
 // Where the elbows are, in camera space (below and behind the view, so the forearms leave by the bottom of the screen).
 const FP_ELBOW_R = [0.26, -0.56, -0.02], FP_ELBOW_L = [-0.36, -0.5, -0.06], FP_ELBOW_L_CUP = [-0.10, -0.56, -0.02];
-const FP_HAND_MATS = { skin: null, sleeve: null, key: '' };
+const FP_HAND_MATS = { skin: null, sleeve: null, hand: null, key: '' };   // v1.498: hand, the hands' own (skin, or a winter glove)
 const _fpForearms = [];   // every forearm built: { arm, cuff }, re-dressed when the look changes
 function fpHandMats() {
   if (!FP_HAND_MATS.skin) {
     FP_HAND_MATS.skin = new THREE.MeshStandardMaterial({ color: 0xe0b090, roughness: 0.75 });
     FP_HAND_MATS.sleeve = new THREE.MeshStandardMaterial({ color: 0x7c7d84, roughness: 0.9 });
+    FP_HAND_MATS.hand = new THREE.MeshStandardMaterial({ color: 0xe0b090, roughness: 0.75 });
   }
   return FP_HAND_MATS;
 }
 // Skin and sleeve follow the mirror (look.skinColor; a hoodie's colour when one is worn). Cheap enough each frame:
 // it only does work when the look has changed.
+// v1.498 (D.98): and the season. In a fall or winter match your forearms are in sleeves to the wrist, your shirt's
+// colour (your top's, as on your kid), with the cuff showing; in winter your hands are in knit gloves, the colour your
+// kid's are in the damage report and on a friend's screen (seasonYouKnit, 63-seasons). Only the materials change.
 function syncFpHandLook() {
   const look = (Game.persist && Game.persist.look) || {};
   const top = (typeof KID_TOPS !== 'undefined' && look.top && KID_TOPS[look.top]) || null;
   const hoodie = !!(top && top.kind === 'hoodie');
-  const key = (look.skinColor || 0) + '|' + (hoodie ? top.color : 'bare');
+  const season = (typeof Season !== 'undefined' && Season.now) || null;   // v1.498
+  const sleeved = hoodie || season === 'fall' || season === 'winter';
+  const sleeveHex = top ? top.color : (look.shirtColor != null ? look.shirtColor : 0x5a7a4a);
+  const gloveHex = season === 'winter' && typeof seasonYouKnit === 'function' ? seasonYouKnit(look).glove : null;
+  const key = (look.skinColor || 0) + '|' + (sleeved ? sleeveHex : 'bare') + '|' + (gloveHex == null ? 'hands' : 'glove' + gloveHex);
   if (FP_HAND_MATS.key === key) return;
   const M = fpHandMats();
   FP_HAND_MATS.key = key;
   M.skin.color.setHex(look.skinColor != null ? look.skinColor : 0xe0b090);
-  if (hoodie) M.sleeve.color.setHex(top.color);
-  for (const f of _fpForearms) f.arm.material = hoodie ? M.sleeve : M.skin;
+  M.hand.color.setHex(gloveHex != null ? gloveHex : M.skin.color.getHex());
+  M.hand.roughness = gloveHex != null ? 0.95 : 0.75;
+  if (sleeved) M.sleeve.color.setHex(sleeveHex);
+  for (const f of _fpForearms) f.arm.material = sleeved ? M.sleeve : M.skin;
 }
 function _fpHandBox(g, w, h, d, x, y, z, ry) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), fpHandMats().skin);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), fpHandMats().hand);   // v1.498: the hands' own material (a glove in winter)
   m.position.set(x, y, z);
   if (ry) m.rotation.y = ry;
   m.userData.fpHand = true;
@@ -2921,7 +2931,7 @@ function updateFpHands(group, gunType) {
     for (const o of H.l) o.visible = !onPart;
     for (const o of H.under) o.visible = onPart;
   }
-  const hoodie = FP_HAND_MATS.key.indexOf('bare') < 0;   // a cuff only with a hoodie, only on a hand that shows
+  const hoodie = FP_HAND_MATS.key.split('|')[1] !== 'bare';   // a cuff only in sleeves (a hoodie, or v1.498 a fall or winter match), only on a hand that shows
   for (const hand of [H.r, H.l, H.under]) if (hand && hand.length) hand[2].visible = hoodie && hand[0].visible;
 }
 // The speed loader and the spare mag are held in the right hand: round the loader's tube (along its Z), or round

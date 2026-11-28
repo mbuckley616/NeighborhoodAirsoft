@@ -1818,10 +1818,12 @@ function buildFPWalkie() {
 // (Re)builds the body when your look or gear has changed since the last match.
 function setFPBody(root) {
   const look = Object.assign({}, Game.persist.look), gk = loadoutKidGearKeys();
-  const sig = JSON.stringify([look, gk]);
+  const season = (typeof Season !== 'undefined' && Season.now) || null;   // v1.498 (D.98): trousers and the rest in fall and winter
+  const sig = JSON.stringify([look, gk, season]);
   if (root.userData.sig === sig && root.userData.kid) return;
   if (root.userData.kid) root.remove(root.userData.kid.group);
   const kid = createKid(look, 'pistol'), gear = buildKidGear(kid, gk), po = kid.pose;
+  if (season) seasonDressKid(kid, seasonYouKey(look), season, look);
   for (const m of [kid.head, po.neck, po.hair, po.gunGroup, po.rigR.shoulder, po.rigL.shoulder]) if (m) m.visible = false;
   for (const ex of po.headExtras) ex.mesh.visible = false;
   kid.group.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });

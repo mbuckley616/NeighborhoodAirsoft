@@ -560,6 +560,19 @@ function seasonBriefTag(sc) {
 // the rest rides the torso and the arms, and nothing changes a hitbox.
 // ----------------------------------------------------------------------
 const SEASON_KNITS = [0xb8322c, 0x2c3e6a, 0x2f5a3a, 0xc9a032, 0x6a6a70, 0x5a3a7a, 0xd06a2a, 0x3a7a8a];
+// v1.498 (D.98): a knit's three colours by a key (a kid's name, or a person's look)
+function seasonKnitFor(key) {
+  const knit = SEASON_KNITS[_hashStringToSeed('knit|' + key) % SEASON_KNITS.length];
+  const c = new THREE.Color(knit);
+  return { knit, rib: c.clone().multiplyScalar(0.75).getHex(), glove: c.clone().multiplyScalar(0.6).getHex() };
+}
+// v1.498 (D.98): a person's knit goes by his look, not a name, so your gloves are one colour on your own arms, on your
+// kid in the damage report and on your kid in a friend's game (where you are net_p0, net_p1, ...).
+function seasonYouKey(look) {
+  const l = look || {};
+  return 'you|' + [l.shirtColor, l.pantsColor, l.hairColor, l.skinColor, l.top || ''].join('|');
+}
+function seasonYouKnit(look) { return seasonKnitFor(seasonYouKey(look)); }
 function seasonDressKid(kid, key, season, p) {
   if (!kid || !season || kid.seasonDress || !kid.pose) return null;
   const po = kid.pose, box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -584,9 +597,9 @@ function seasonDressKid(kid, key, season, p) {
   }
   const out = { season, hood: true, sleeves: true, beanie: null, scarf: null };
   if (season === 'winter') {
-    const knit = SEASON_KNITS[_hashStringToSeed('knit|' + key) % SEASON_KNITS.length];
+    const kc = seasonKnitFor(key), knit = kc.knit;   // v1.498: seasonKnitFor (the same colours as before)
     const knitMat = _kidFaceMat('seasonKnit', knit, 0.95);
-    const rib = _kidFaceMat('seasonKnitRib', new THREE.Color(knit).multiplyScalar(0.75).getHex(), 0.95);
+    const rib = _kidFaceMat('seasonKnitRib', kc.rib, 0.95);
     // the beanie over the hair (a hat of his own stays, and so does a costume's)
     const ownHat = (kid.hat && !kid.hat.userData.crewBandana) || (kid.costume && kid.costume.head);
     if (!ownHat) {
@@ -610,7 +623,7 @@ function seasonDressKid(kid, key, season, p) {
     scarf.traverse(m => { if (m.isMesh) m.castShadow = true; });
     kid.torso.add(scarf); out.scarf = scarf;
     // gloves
-    const glove = _kidFaceMat('seasonGlove', new THREE.Color(knit).multiplyScalar(0.6).getHex(), 0.95);
+    const glove = _kidFaceMat('seasonGlove', kc.glove, 0.95);
     po.handL.material = glove; po.handR.material = glove;
     out.gloves = true;
   }

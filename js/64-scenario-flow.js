@@ -1021,11 +1021,13 @@ function initDamageReport() {
 }
 function setDamageReportKid(look, gun, gk) {
   const D = DAMAGE_REPORT;
-  const sig = JSON.stringify([look, gun, gk]);
+  const season = (typeof Season !== 'undefined' && Season.now) || null;   // v1.498 (D.98): dressed for the match's season
+  const sig = JSON.stringify([look, gun, gk, season]);
   if (D.sig === sig) return;
   if (D.kid) D.scene.remove(D.kid.group);
   D.kid = createKid(Object.assign({}, look), gun);
   buildKidGear(D.kid, gk);
+  if (season) seasonDressKid(D.kid, seasonYouKey(look), season, look);
   D.scene.add(D.kid.group); D.sig = sig;
 }
 function warmDamageReport() {
