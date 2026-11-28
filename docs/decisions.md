@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **Whose kids play in the fall and winter matches (builder, 2026-11-27; backlog Found in play, v1.497)**
   In the summer each street's crew plays on its own street: Mitchell's kids only at Bunratty, Mason's only at
   Northcliff, Jordan's only at the school (Seth's crew turns up anywhere, Marcus's where Seth or Marcus captains). The
@@ -23,6 +25,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
     break everybody's out together.
   Recommendation: A. The summer taught you whose street is whose, and Mitchell turning up on your side at the Market
   reads as a slip, not a season.
+  Michael: **C) A in the fall, B in the winter**. (2026-11-28, control room)
 
 - **What the play lane builds next, after the leaves (builder, 2026-11-26)**
   The play lane is out of work again: v1.494 built the leaves (your A, 24 Nov) and v1.495 put Seth back on your side
@@ -41,8 +44,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - D) **Something else**: say what you'd like the play lane on next.
   Recommendation: A. It is small, finishes v1.489 (in Snow Day yours are the only bare hands on the court, and Cold
   Hands' card is about your gloves), and needs no new rule. Ice can wait until you have felt the snow.
-
-## Answered
+  Michael: **A) Your kid dresses for the season**. (2026-11-28, control room)
 
 - **Seth in the fall and winter Winnmark matches (critic, 2026-11-25; backlog Found in play)**
   Four season cards say Seth is on your side: First Saturday Back, Cold Hands, Sweatshirt Weather and Snow Day. The
