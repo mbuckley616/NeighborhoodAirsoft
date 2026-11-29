@@ -62,8 +62,10 @@ for (const p of [H, R]) await p.evaluate(() => { closeModal(); Game.mouse.locked
 const modes = [await G[0].mode(), await G[1].mode()];
 await H.evaluate(() => { Game.player.yaw = Math.PI / 2; Game.keys['KeyW'] = true; });   // the host walks west
 await R.evaluate(() => { Game.player.yaw = 0; Game.keys['KeyW'] = true; });             // Bluey walks north into the room
-await run(25);
-const walking = await H.evaluate(() => Coop.kid.walkInt);
+// The page's own loop steps the games in real time too, so under load Bluey can reach the room's north wall and
+// stop before the walk ends: the check takes the most his kid walked while he walked, sampled each tick.
+let walking = 0;
+for (let i = 0; i < 25; i++) { await tick(); walking = Math.max(walking, await H.evaluate(() => Coop.kid ? Coop.kid.walkInt : 0)); }
 for (const p of [H, R]) await p.evaluate(() => { Game.keys['KeyW'] = false; });
 await run(15);
 const where = p => p.evaluate(() => ({ me: Game.player.pos.toArray(), kid: Coop.kid && Coop.kid.mesh.group.position.toArray(), shown: !!(Coop.kid && Coop.kid.mesh.group.visible),
