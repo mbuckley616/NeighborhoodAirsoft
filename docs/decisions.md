@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **What the play lane builds next, after the season clothes (builder, 2026-11-28)**
   The play lane is out of work again: v1.498 dressed your kid for the season (your A, 28 Nov) and v1.499 sent the fall
   crews home (your C). Every other open play item is done, is a Fable card, or waits on you (your fall and winter
@@ -22,8 +24,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - D) **Something else**: say what you'd like the play lane on next.
   Recommendation: A. It is the brief's own rule, applied to the kids the way it already applies to you, and a sniper
   you can only beat by never stepping into his line makes a one-life match a coin you can't see.
-
-## Answered
+  Michael: **A) Kids' BBs wobble with range too**. (2026-11-29, control room)
 
 - **Whose kids play in the fall and winter matches (builder, 2026-11-27; backlog Found in play, v1.497)**
   In the summer each street's crew plays on its own street: Mitchell's kids only at Bunratty, Mason's only at
