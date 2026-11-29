@@ -5,6 +5,11 @@
 import { boot, check } from './lib/game.mjs';
 const g = await boot(); const { page } = g;
 await g.bedroom();
+// 29 Nov (builder; weekly run 46275742832, shard 9/12): the suite enters all 102 matches in one page, and the page's own
+// tick() renders each frame in software GL (0.5 s in the bedroom, about 1 s in a match, here and on CI), so g.scenario's
+// short waits each cost a frame: about 20 s an entry, and the suite ran into run.mjs's 10 minutes (7.7 min on 22 Nov,
+// 6.0 on 15 Nov, as matches were added). Nothing here looks at a picture, so the page's render is a no-op: 2 s an entry.
+await page.evaluate(() => { Game.renderer.render = function () {}; });
 const ids = await page.evaluate(() => Object.keys(SCENARIOS));
 const rows = [];
 for (const id of ids) {
