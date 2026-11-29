@@ -70,16 +70,24 @@ const t = await page.evaluate(() => {
   window.applyBBHit = function (bb, c) { if (c === P) { if (bb.enemyRef === trey) hits++; return; } return hit.apply(this, arguments); };
   for (let i = 0; i < 2400 && Game.mode === 'scenario'; i++) {
     stepGame(1 / 60);
-    for (const s of shots) if (!s.done) { if (sc.bbs.includes(s.b)) s.last.copy(s.b.pos); else s.done = true; }
+    for (const s of shots) if (!s.done) {
+      if (sc.bbs.includes(s.b)) { s.last.copy(s.b.pos); s.near = Math.min(s.near ?? 1e9, Math.hypot(s.b.pos.x - P.pos.x, s.b.pos.z - P.pos.z)); }
+      else s.done = true;
+    }
   }
   window.makeBB = mk; window.applyBBHit = hit;
   const short = shots.filter(s => Math.hypot(s.last.x - s.p0.x, s.last.z - s.p0.z) < 20).length;
-  return { trey: [+at.x.toFixed(1), +at.z.toFixed(1)], now: [+trey.pos.x.toFixed(1), +trey.pos.z.toFixed(1)], shots: shots.length, short, hits };
+  // v1.500 (D.99): a BB that passes within 2.5 m of you reached you; at 45 m a kid's cone is 2.25 times as wide, so about
+  // one in five of them tags you (it was 1 hit in 8 shots on CI once, and 8 of 8 here, before; the old line was 2 hits)
+  const reached = shots.filter(s => s.near != null && s.near < 2.5).length;
+  return { trey: [+at.x.toFixed(1), +at.z.toFixed(1)], now: [+trey.pos.x.toFixed(1), +trey.pos.z.toFixed(1)], shots: shots.length, short, reached, hits };
 });
 console.log('    Trey on Overwatch, 45 m due east:', JSON.stringify(t));
 check('Overwatch, 45 m due east of Trey: he fires at you', t.shots >= 4, t);
-check('...and under a third of his BBs stop within 20 m of him (14 of 14 did, in the sedan 15 m out)', t.short / Math.max(1, t.shots) < 1 / 3, t);
-check('...and his BBs reach you', t.hits >= 2, t);
+// v1.500 (D.99): the line was a third. At 45 m a kid's cone is now 2.25 times as wide sideways, and from his step at
+// (73.2, -12.5) the edge of it clips the sedan's side: 1-3 of 9 BBs there (1 of 9 before), none from (87.8, -5.6).
+check('...and under half of his BBs stop within 20 m of him (14 of 14 did, in the sedan 15 m out)', t.short / Math.max(1, t.shots) < 1 / 2, t);
+check('...and his BBs reach you (2.5 m or nearer)', t.reached >= 2, t);
 
 // v1.473 (Found in play, critic 12 Nov): Two in the Yards, Jamie out, you standing at your start on the road. Devon's
 // eye line and the clear line tested obstacles only, never the ground: from the back yards the lawn's crest hides you
@@ -112,5 +120,32 @@ console.log('    Two in the Yards, Devon:', JSON.stringify(yards));
 check('Two in the Yards, at your start: none of Devon\'s BBs end in the grass short of you (146 of 146 did)', yards[0].inGrass === 0, yards[0]);
 check('...in the open at (122, 20) he still shoots', yards[1].shots >= 4, yards[1]);
 check('...and hits you', yards[1].hits >= 2, yards[1]);
+// v1.500 (D.99, Michael: A, 29 Nov): a kid's cone widens sideways past 20 m (x1.65 at 33 m), every gun; its height and
+// everything inside 20 m are as they were. Trey's rifle on open ground (the map's walls set aside), 400 pulls a range.
+await g.scenario('lot_1v1_marcus');
+const cone = await page.evaluate(() => {
+  const sc = Game.scenario, P = Game.player, e = sc.enemies[0], obs = P.obstacles; P.obstacles = [];
+  sc.roundTime = 10; e.character = CHARACTERS.trey; e.weapon = 'sniper';
+  const mk = makeBB; let made = [];
+  window.makeBB = function (pos, vel) { made.push(vel.clone().normalize()); return { pos: pos.clone(), vel, mesh: null }; };
+  const ox = e.pos.x, oz = e.pos.z, out = {};
+  for (const d of [10, 20, 33]) {
+    made = []; let side = 0, up = 0;
+    for (let i = 0; i < 400; i++) {
+      e.pos.set(ox, scenarioGroundY(ox, oz), oz); e.yaw = -Math.PI / 2; e._animSpeed = 0; e.pendingBurst = null;
+      spawnEnemyBB(e, new THREE.Vector3(ox - d, scenarioGroundY(ox - d, oz) + 1.1, oz));
+    }
+    const mz = made.reduce((a, b) => a + b.z, 0) / made.length, my = made.reduce((a, b) => a + b.y, 0) / made.length;
+    for (const v of made) { side += Math.abs(v.z - mz); up += Math.abs(v.y - my); }
+    out[d] = { n: made.length, side: side / made.length, up: up / made.length };
+  }
+  window.makeBB = mk; P.obstacles = obs; sc.bbs.length = 0;
+  return { out, m15: kidRangeSpreadMult({ x: 0, z: 0 }, { x: 15, z: 0 }), m33: kidRangeSpreadMult({ x: 0, z: 0 }, { x: 33, z: 0 }) };
+});
+console.log('    a kid\'s cone by range:', JSON.stringify(cone));
+const o = cone.out, sideRatio = o[33].side / o[10].side, upRatio = o[33].up / o[10].up;
+check('D.99: the cone is the same inside 20 m (x1 at 15 m; sideways at 20 m within 15% of 10 m)', cone.m15 === 1 && Math.abs(o[20].side / o[10].side - 1) < 0.15, { m15: cone.m15, r20: o[20].side / o[10].side });
+check('D.99: at 33 m it is about 1.65 times as wide sideways', Math.abs(cone.m33 - 1.65) < 1e-9 && sideRatio > 1.4 && sideRatio < 1.9, { m33: cone.m33, sideRatio });
+check('D.99: and no taller (the clear line lifts him for its height)', upRatio > 0.85 && upRatio < 1.15, upRatio);
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
