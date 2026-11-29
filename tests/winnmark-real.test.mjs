@@ -176,8 +176,11 @@ await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); }
 await g.scenario('winnmark_sniper_overwatch');
 const sa = await page.evaluate((SA_IDS) => {
   const out = {}, B = Game.scenario.bounds, H = WM_SETH;
-  const wm = Object.entries(SCENARIOS).filter(([id, sc]) => sc.builderFn === 'buildWinnmarkCourtScene');
+  // the summer's matches; the fall and winter copies (D.96, 63-seasons) are checked against their summer match below
+  const wm = Object.entries(SCENARIOS).filter(([id, sc]) => sc.builderFn === 'buildWinnmarkCourtScene' && !sc.seasonBase);
   out.inArea = wm.filter(([, sc]) => winnmarkArea(sc.builderArg) === 'seth').map(([id]) => id).sort();
+  out.seasonOff = Object.entries(SCENARIOS).filter(([, sc]) => sc.seasonBase && SCENARIOS[sc.seasonBase].builderFn === 'buildWinnmarkCourtScene')
+    .map(([id, sc]) => [id, sc.builderFn === 'buildWinnmarkCourtScene' && winnmarkArea(sc.builderArg) === winnmarkArea(SCENARIOS[sc.seasonBase].builderArg), sc.seasonBase]);
   out.size = [B.maxX - B.minX, B.maxZ - B.minZ];
   const inB = (x, z, m = 0) => x >= B.minX + m && x <= B.maxX - m && z >= B.minZ + m && z <= B.maxZ - m;
   out.holds = { pad: inB(H.drive, 21), road: inB(H.drive, 0), patio: inB(H.x, 45), creek: inB(H.x, winnmarkCreekZ(H.x) + 2), northLawn: inB(H.x, -10) };
@@ -218,6 +221,7 @@ const sa = await page.evaluate((SA_IDS) => {
 }, SA_IDS);
 console.log('  ', JSON.stringify(sa));
 check("Winnmark: Seth's nine matches play in his area, the other eight in the bulb's", JSON.stringify(sa.inArea) === JSON.stringify([...SA_IDS].sort()), sa.inArea);
+check("Winnmark: each fall and winter Winnmark plays in its summer match's area", sa.seasonOff.length >= 6 && sa.seasonOff.every(r => r[1]), sa.seasonOff);
 check("Winnmark: Seth's area is about today's box (70-80 m a side) and holds the road, his driveway's pad, the patio, the creek and the north lawn",
   sa.size.every(v => v >= 70 && v <= 80) && Object.values(sa.holds).every(Boolean), sa);
 check("Winnmark: every start and anchor in Seth's area is inside it and clear of everything solid", sa.anchors >= 20 && sa.bad.length === 0, sa.bad);
@@ -261,7 +265,7 @@ const BA_IDS = ['winnmark_tutorial', 'winnmark_squad_basics', 'winnmark_cul_de_s
   'winnmark_whole_block', 'winnmark_team_3v3', 'winnmark_last_stand'];
 const ba = await page.evaluate((BA_IDS) => {
   const out = {};
-  const wm = Object.entries(SCENARIOS).filter(([, sc]) => sc.builderFn === 'buildWinnmarkCourtScene');
+  const wm = Object.entries(SCENARIOS).filter(([, sc]) => sc.builderFn === 'buildWinnmarkCourtScene' && !sc.seasonBase);   // the summer's (as Seth's above)
   out.inArea = wm.filter(([, sc]) => winnmarkArea(sc.builderArg) === 'bulb').map(([id]) => id).sort();
   const built = withSeededRandom('x|cul_de_sac', () => buildWinnmarkCourtScene('cul_de_sac', 'day')), B = built.bounds;
   out.size = [B.maxX - B.minX, B.maxZ - B.minZ];

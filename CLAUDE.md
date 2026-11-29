@@ -90,6 +90,11 @@ the producer posts when he taps Approve on the control room or ✅ in Slack; a h
 open design question is still a question in `docs/decisions.md` before anything is built. Cloud sessions commit to their
 branch and open or update their PR.
 
+## Blockers (Michael, 29 Nov 2026)
+Nothing waits silently, and Michael is never the one who notices that work has stopped. Every run, the producer checks for a stall: a builder lane with no new devlog entry in 24 hours, a phase with nothing left that an agent can take, a merge waiting on Michael for over a day or a decision for over two, or a routine failing. It raises each one the way a decision is raised: a `blockers` card on the control room and a lettered decision of two or three fixes, the recommended one marked, posted to Slack as `**Blocker — <what>**`. It also writes the team's open blockers to the Studio Floor (`stalls/<team>`), which flags a team by itself when a routine fails or nothing reaches main for two days.
+- **(local)** marks a backlog item that needs Michael's desktop: a real GPU, a headed browser, his accounts or his hardware. Builders skip it, and the producer's fix for it is a local session with the brief written out.
+- A local session that finds work stopped raises it the same way, with fixes to choose from, as this file says questions are raised, never only in chat.
+
 ## The room — Slack #neighborhood-airsoft (channel id C0C50EAJKRC)
 Through the Slack connector (tools named `slack_*`; load them with ToolSearch).
 - **Before starting**, read the channel's last 24 hours (`slack_read_channel`, limit 30). A note from Michael is an
