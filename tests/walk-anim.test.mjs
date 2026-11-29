@@ -8,7 +8,9 @@ await g.bedroom();
 await g.scenario('bunratty_ffa');
 await g.spin(10);
 // unkillable: BB hits on the player are dropped (raising maxHits instead would build that many HUD pips)
-await page.evaluate(() => { const hit = window.__origHit = window.__origHit || applyBBHit; window.applyBBHit = (bb, c) => c === Game.player ? undefined : hit(bb, c); });
+// 29 Nov: and on the kids too, so all six are on their feet for the teleports (in this free-for-all they tag each other,
+// and by 10 s 2-4 of them were out)
+await page.evaluate(() => { window.__origHit = window.__origHit || applyBBHit; window.applyBBHit = () => undefined; });
 // normal play: the anim sees movement
 const walk = await page.evaluate(() => {
   let maxSpeed = 0, frames = 0;
@@ -24,7 +26,10 @@ check('walking kids still animate (anim speed > 1 m/s seen)', walk.maxSpeed > 1 
 const tp = await page.evaluate(() => {
   const out = [];
   for (const e of Game.scenario.enemies) {
-    if (e.state === 'out' || e.state === 'down') continue;
+    // 29 Nov (builder; weekly run 46275742832, shard 2/12): and not a kid already tagged in the free-for-all (health 0, his
+    // state still 'advancing'): updateEnemies skips a tagged kid's footstep count, so his anim speed is his last live
+    // frame's, and Chris's read 8.05 m/s. Seen here in 2 of 4 longer matches, for 3-4 of 6 kids each.
+    if (e.state === 'out' || e.state === 'down' || e.health <= 0) continue;
     stepGame(1 / 60);
     const w0 = e._walkInt, f0 = e._footstepDist || 0;
     e.pos.x += 25;
