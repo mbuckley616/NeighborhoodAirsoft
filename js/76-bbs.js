@@ -236,6 +236,13 @@ function aiNow() {
   return (Game.scenario && Game.scenario.roundTime || 0) + 1;
 }
 
+// v1.500 (D.99): how much wider a kid's aim cone is at this range: 1 up to `from` metres, then `perM` more a metre, at
+// most `max` (x1.65 at 33 m, x2.25 at 45 m)
+const KID_RANGE_WOBBLE = { from: 20, perM: 0.05, max: 3 };
+function kidRangeSpreadMult(from, to) {
+  const d = Math.hypot(to.x - from.x, to.z - from.z);
+  return Math.min(KID_RANGE_WOBBLE.max, 1 + Math.max(0, d - KID_RANGE_WOBBLE.from) * KID_RANGE_WOBBLE.perM);
+}
 function spawnEnemyBB(enemy, targetPos) {
   // v1.58: a hard "never fires" gate. Tutorial practice dummies set noFire so they
   // are truly inert targets — low fireRate alone still let one early shot slip out
@@ -388,6 +395,12 @@ function spawnEnemyBB(enemy, targetPos) {
   // v1.472 (D.93): the homemade part on his gun: the sock-padded stock steadies every shot, the tennis ball the ones on the move
   const partSpread = kidPartMult(enemy, 'spreadMult') * ((enemy._animSpeed || 0) > 0.5 ? kidPartMult(enemy, 'moveSpreadMult') : 1);
   const baseSpread = (0.12 - accuracy * 0.08) * weaponSpreadMod * partSpread;
+  // v1.500 (D.99, Michael: A, 29 Nov): past KID_RANGE_WOBBLE.from metres a kid's cone widens with the distance, every
+  // gun, as your own BBs get less sure with range. The cone was the same at every range, so Trey's spring sniper hit a
+  // standing player 19 of 21 times at 33 m in Trey on Overwatch; it is now about half there and still all inside 20 m.
+  // Sideways only: the clear line above lifted the muzzle for the cone's height, so a wider drop would put BBs into the
+  // car he is shooting over (Trey's sedan 15 m out, 4 of 8 BBs at 45 m when it widened both ways).
+  const rangeWobble = kidRangeSpreadMult(muzzlePos, targetPos);
 
   // Multi-pellet support — shotgun-carrying kids spray 2-3 pellets per trigger pull
   const pelletCount = enemySpec.pelletsPerShot ? enemySpec.pelletsPerShot() : 1;
@@ -405,9 +418,9 @@ function spawnEnemyBB(enemy, targetPos) {
       if (tries >= 4) { dir = baseDir.clone(); break; }
       dir = baseDir.clone();
       const s = baseSpread * pelletSpreadBoost;
-      dir.x += (gameRandom() - 0.5) * s;
+      dir.x += (gameRandom() - 0.5) * s * rangeWobble;
       dir.y += (gameRandom() - 0.5) * (s * 0.6);
-      dir.z += (gameRandom() - 0.5) * s;
+      dir.z += (gameRandom() - 0.5) * s * rangeWobble;
       dir.normalize();
       if (!nearObs || !nearObs.length || nearReach <= 0.2) break;
       const rr = nearReach / Math.max(0.05, Math.hypot(dir.x, dir.z));
