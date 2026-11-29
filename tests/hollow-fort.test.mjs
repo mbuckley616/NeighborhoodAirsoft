@@ -151,17 +151,19 @@ const out2 = await page.evaluate(() => {
   return res;
 });
 check('standing at a front window (eye 1.35 m) your BBs go out, north and out to the side', out2.every(r => r.z < 25), out2);
-// from the floor you walk out of the port and round the blast wall's end into the field
+// from the floor you walk out of the port and round the blast wall's end into the field. Untaggable (29 Nov, CI red on
+// main): the walk runs past the 2.5 s opening hold, and an attacker who tagged you past the wall's end (2 rounds in 4)
+// ended the round, so the walk froze there (x 4.1-4.8, z 26.51).
 const round = await page.evaluate(() => {
-  const p = Game.player; Game.mouse.locked = true; p.crouching = false;
-  const go = (yaw, n) => { p.yaw = yaw; Game.keys.KeyW = true; for (let i = 0; i < n; i++) stepGame(1 / 60); Game.keys.KeyW = false; };
+  const p = Game.player; Game.mouse.locked = true; p.crouching = false; p.maxHits = 999;
+  const go = (yaw, n) => { p.yaw = yaw; Game.keys.KeyW = true; for (let i = 0; i < n; i++) { p._graceT = 1e9; stepGame(1 / 60); } Game.keys.KeyW = false; };
   const gy = scenarioGroundY(2, 30); p.pos.set(2, gy, 28.6); p.vel.set(0, 0, 0); p.velY = 0; p.onGround = true;
   go(0, 30); const atWall = +p.pos.z.toFixed(2);   // north, up to the blast wall
   go(-Math.PI / 2, 80);                             // east along it
   go(0, 120);                                       // north again, past its end
-  return { atWall, x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) };
+  return { atWall, x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2), mode: Game.mode };
 });
-check('out of the port you meet the blast wall, walk along it and out round its end', round.atWall > 25.6 && round.z < 22, round);
+check('out of the port you meet the blast wall, walk along it and out round its end', round.atWall > 25.6 && round.z < 22 && round.mode === 'scenario', round);
 // 30 s at your start, untaggable, crouched and then standing: how many BBs reach you. On main before v1.345, crouched,
 // the first came by the port at 8.5-14.8 s (Devon's at 8.5); with the blast wall alone 36-41 came over the 0.75 m sill;
 // with the 1.15 m sill too, 2-3, the first at 17-22 s.
