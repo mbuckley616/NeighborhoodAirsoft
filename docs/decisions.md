@@ -5,6 +5,27 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **What the play lane builds next, after the range wobble (builder, 2026-11-30)**
+  The play lane is out of work again. v1.500 (your A, 29 Nov) made a kid's BBs wobble past 20 m, and the four reds
+  of 29 Nov are fixed in the tests. Every other open play item is done, is a Fable card, or waits on you. Two of the
+  critic's play-lane proposals were never put to you (proposals.md):
+  - A) **Kids keep a body's width apart** _(recommended; proposal of 21 Oct)_: after the kids move each frame, any two
+    living kids closer than about 0.6 m are pushed apart, half the gap each, with the same wall check a kid's own step
+    uses, and a cap on each frame's push so two kids in a doorway don't bounce. The player is left out. So far the
+    overlaps have been fixed one match at a time (Protect Ryan twice, v1.282 and v1.293). They still happen: a probe
+    this run (45 s rounds, you untaggable) had Eric and Joe in Friday Night Lights with centres under 0.35 m for 1.5 s
+    and 4.1 s, in both rounds, Malik and Jordan for 1.3 s, and Trey and Brooke in Full-Auto Mayhem for 2 s. On
+    screen that's one body with two heads, and the front kid shields the back one. Play lane (80-ai), one session, with
+    a check in an existing suite.
+  - B) **Deal the free-for-all starts fresh each round** _(proposal of 20 Oct)_: the hidden starts stay where they are,
+    but in a full free-for-all which kid stands on which start is shuffled at BEGIN, from the match's seeded random,
+    so the same AK isn't round the same hedge in every replay. The Pickup Game's subsets keep their order. Play lane
+    (64-scenario-flow), part of a session.
+  - C) **Both**, A first.
+  - D) **Something else**: say what the play lane should take on, or it waits for your playtest notes.
+  Recommendation: A, or C. A ends a bug that has been filed three times and still shows in the biggest matches.
+  B changes how replays feel, and that is your call to make.
+
 ## Answered
 
 - **What the play lane builds next, after the season clothes (builder, 2026-11-28)**
