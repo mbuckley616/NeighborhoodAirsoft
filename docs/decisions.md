@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **What the play lane builds next, after the range wobble (builder, 2026-11-30)**
   The play lane is out of work again. v1.500 (your A, 29 Nov) made a kid's BBs wobble past 20 m, and the four reds
   of 29 Nov are fixed in the tests. Every other open play item is done, is a Fable card, or waits on you. Two of the
@@ -25,8 +27,15 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - D) **Something else**: say what the play lane should take on, or it waits for your playtest notes.
   Recommendation: A, or C. A ends a bug that has been filed three times and still shows in the biggest matches.
   B changes how replays feel, and that is your call to make.
+  Michael: **A) Kids keep a body's width apart**. (2026-11-30, control room)
 
-## Answered
+- **Blocker — the maps lane has nothing it can take (producer, 2026-11-29)**
+  The maps builder has made no new version since v1.499 (28 Nov); every open maps item is done or waits on Michael's play.
+  - A) **The critic plays the maps Monday and files [maps] items** _(recommended)_: its 6am run plays the season maps and the
+    rebuilt D.51 maps and files what it finds under Found in play; the maps builder takes them from its next run.
+  - B) **Michael plays the maps and leaves notes** on the control room; the producer files them as [maps] items.
+  - C) **Pause the maps builder** until new work is filed.
+  Michael: **A) Critic plays the maps Monday and files maps items**. (2026-11-30, control room) Filed as backlog C.6.
 
 - **What the play lane builds next, after the season clothes (builder, 2026-11-28)**
   The play lane is out of work again: v1.498 dressed your kid for the season (your A, 28 Nov) and v1.499 sent the fall
