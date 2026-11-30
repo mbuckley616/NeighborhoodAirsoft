@@ -96,5 +96,29 @@ for (const [id, fn] of [['bunratty_sean', 'Bunratty'], ['lot_1v1_marcus', 'Marke
   check(`${fn}: walking out each way stops inside the bounds`, Object.values(r.walk).every(w => w[2]), r.walk);
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); enterBedroom(); });
 }
+// v1.502 (the critic's maps pass, 30 Nov): the five rebuilt maps whose box ended in the open mark it with a low post
+// every 3 m, 0.35 m past the edge, wherever nothing solid stands there (Hollins Ridge's look); one draw call, none solid.
+// The critic's spots: each had nothing visible at the edge, so each gets a post within 3 m of where you stop.
+const EDGE = [['buildBunrattyCourtScene', -1, 1], ['buildNorthcliffScene', 1, -3.5], ['buildHollowScene', -1, -30],
+  ['buildMarketLotScene', -1, 0], ['buildWinnmarkCourtScene', 0, 0]];   // Winnmark's west stop is at its hedge: no spot
+const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z]) => {
+  const built = withSeededRandom(fn, () => window[fn](undefined, 'day')), B = built.bounds, m = built.edgePosts;
+  if (!m) return { fn, none: true };
+  const p = new THREE.Vector3(), M = new THREE.Matrix4(), ex = side < 0 ? B.minX : B.maxX;
+  let out = 0, nearest = 1e9, solid = 0, onGround = 0;
+  for (let i = 0; i < m.count; i++) {
+    m.getMatrixAt(i, M); p.setFromMatrixPosition(M);
+    const dx = Math.max(B.minX - p.x, p.x - B.maxX, 0), dz = Math.max(B.minZ - p.z, p.z - B.maxZ, 0);
+    if (Math.max(dx, dz) > 0.3 && Math.max(dx, dz) < 0.4) out++;
+    if (Math.abs(p.y - 0.275 - (built.groundY ? built.groundY(p.x, p.z) : 0)) < 0.01) onGround++;
+    nearest = Math.min(nearest, Math.hypot(p.x - ex, p.z - z));
+  }
+  solid = built.obstacles.filter(o => o.mesh === m).length;
+  return { fn, side, count: m.count, out, onGround, nearest: +nearest.toFixed(2), solid, baked: !!m.userData.noBake && m.parent === built.scene };
+}), EDGE);
+for (const r of posts) {
+  check(`${r.fn}: the box's open edge has its posts, each 0.35 m out on the ground, none solid`, !r.none && r.count >= 15 && r.out === r.count && r.onGround === r.count && r.solid === 0 && r.baked, r);
+  if (r.side) check(`${r.fn}: a post within 3 m of the critic's stop`, r.nearest < 3, r);
+}
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

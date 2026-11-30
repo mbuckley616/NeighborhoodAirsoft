@@ -532,9 +532,9 @@ function buildMarketLotScene(variant, timeOfDay) {
 
   // === Edge blockers: keep the player in the area ===
   const edge = [
-    { minX: -90, maxX: A_.minX - 0.1, minZ: -90, maxZ: 60, h: 6, baseY: 0, surface: 'hard' },
-    { minX: A_.maxX + 0.1, maxX: 160, minZ: -90, maxZ: 60, h: 6, baseY: 0, surface: 'hard' },
-    { minX: -90, maxX: 160, minZ: 28.6, maxZ: 60, h: 6, baseY: 0, surface: 'hard' },
+    { minX: -90, maxX: A_.minX - 0.1, minZ: -90, maxZ: 60, h: 6, baseY: 0, surface: 'hard', edge: true },
+    { minX: A_.maxX + 0.1, maxX: 160, minZ: -90, maxZ: 60, h: 6, baseY: 0, surface: 'hard', edge: true },
+    { minX: -90, maxX: 160, minZ: 28.6, maxZ: 60, h: 6, baseY: 0, surface: 'hard', edge: true },
   ];
   // The painted lines, and the far view baked (none of it is solid)
   scene.add(buildMergedScenery(paint, false, 'marketPaint'));
@@ -619,7 +619,7 @@ function buildMarketLotScene(variant, timeOfDay) {
   };
 
   const allObs = [...obstacles, ...treeObs, ...lampObs, ...edge];
-  return {
+  return markAreaEdge({   // v1.502: posts mark the box's open sides
     scene,
     spawn: playerSpawns.team_b.pos.clone(), spawnYaw: playerSpawns.team_b.yaw, bounds,
     cover: coverList,
@@ -631,6 +631,6 @@ function buildMarketLotScene(variant, timeOfDay) {
     groundY,
     viewFar: 240,
     teamBases: { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -21.9 } },
-  };
+  });
 }
 function buildMarketLotSceneDefault(_v, tod) { return buildMarketLotScene('default', tod); }

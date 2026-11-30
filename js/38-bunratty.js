@@ -1750,7 +1750,7 @@ function buildBunrattyCourtScene(variant, timeOfDay) {
     ...curbsideBins, ...retWall, riverBlocker, ...lampObs,
   ];
 
-  return {
+  return markAreaEdge({   // v1.502: posts mark the box's open sides
     scene,
     spawn, spawnYaw, bounds,
     cover: coverList,
@@ -1762,7 +1762,7 @@ function buildBunrattyCourtScene(variant, timeOfDay) {
     groundY,   // v1.8: terrain height function for the generic physics systems
     viewFar: 450,   // v1.303 (D.51 step 1): the camera sees out to the far bank (the other maps keep 200)
     raceRoad: { point: bunrattyRoad.point, T0: bunrattyRoad.T0, end: BULB },   // v1.354 (D.71): the go-cart's line down the street
-  };
+  });
 }
 
 // Thin wrapper for the SCENARIOS table (mirrors the Winnmark wrappers).
