@@ -76,5 +76,50 @@ const hs = await page.evaluate(() => {
 console.log('  Hollins Ridge field', JSON.stringify(hs));
 check('the route field on Hollins Ridge equals the old fill, cell for cell', hs.reached > 50000 && hs.diff === 0, hs);
 check('a route field on Hollins Ridge takes under 40 ms (the old fill took 108-147)', hs.perCallMs < 40, hs);
+// v1.501 (backlog D.100): kids keep a body's width apart. First by hand, no step of the game: two kids on one spot in
+// the open, then one with a wall at his back, given 40 calls of the push. Then Friday Night Lights for 40 s, where Eric
+// and Joe stood inside each other (centres under 0.35 m) for 1.3-4.1 s at a time before.
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+await g.spin(60);
+await g.scenario('school_night_4v4');
+const apart = await page.evaluate(() => {
+  const ks = Game.scenario.enemies.filter(k => k && k.health > 0 && !k.remote), a = ks[0], b = ks[1], keep = Game.player.obstacles;
+  const others = ks.slice(2).map(k => [k, k.health]); for (const [k] of others) k.health = 0;   // only the two
+  const out = {};
+  for (const wall of [false, true]) {
+    const x = a.pos.x, z = a.pos.z, y = a.pos.y;
+    Game.player.obstacles = wall ? [{ minX: x - 3, maxX: x + 3, minZ: z - 0.45, maxZ: z - 0.37, h: 2, baseY: y - 1 }] : [];
+    b.pos.x = x + (wall ? 0 : 0.02); b.pos.z = z - 0.01; b.pos.y = y;   // b behind a, his back to the wall
+    for (let i = 0; i < 40; i++) kidSeparate(1 / 60);
+    out[wall ? 'wall' : 'open'] = { d: +Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z).toFixed(3),
+      aMoved: +Math.hypot(a.pos.x - x, a.pos.z - z).toFixed(3), bInWall: collidesObstacles(b.pos.x, b.pos.z, 0.35),
+      meshAt: +Math.hypot(b.mesh.group.position.x - b.pos.x, b.mesh.group.position.z - b.pos.z).toFixed(3) };
+    a.pos.x = x; a.pos.z = z;
+  }
+  Game.player.obstacles = keep; for (const [k, h] of others) k.health = h;
+  return out;
+});
+console.log('  by hand', JSON.stringify(apart));
+check('two kids on one spot are pushed to a body\'s width apart, half each (0.6 m; a moves 0.3)', apart.open.d > 0.58 && Math.abs(apart.open.aMoved - 0.3) < 0.03 && apart.open.meshAt < 1e-6, apart.open);
+check('a kid with a wall at his back is not pushed into it, and the other takes the whole gap', !apart.wall.bInWall && apart.wall.d > 0.58 && apart.wall.aMoved > 0.5, apart.wall);
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+await g.spin(60);
+await g.scenario('school_night_4v4');
+const fnl = await page.evaluate(() => {
+  const run = {}; let worst = 0, pair = '', f = 0;
+  for (; f < 40 * 60 && Game.mode === 'scenario'; f++) {
+    Game.player.health = 99; stepGame(1 / 60);
+    const ks = Game.scenario.enemies.filter(k => k && k.health > 0 && !k.remote);
+    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+      const a = ks[i], b = ks[j], key = a.name + '/' + b.name;
+      if (Math.abs((a.pos.y || 0) - (b.pos.y || 0)) > 1) continue;
+      if (Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < 0.35) { run[key] = (run[key] || 0) + 1 / 60; if (run[key] > worst) { worst = run[key]; pair = key; } }
+      else run[key] = 0;
+    }
+  }
+  return { secs: +(f / 60).toFixed(1), worst: +worst.toFixed(2), pair };
+});
+console.log('  Friday Night Lights', JSON.stringify(fnl));
+check('Friday Night Lights: no two kids stand inside each other (under 0.35 m) for 1 s or more', fnl.secs > 20 && fnl.worst < 1, fnl);
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

@@ -2925,4 +2925,43 @@ function updateEnemies(dt) {
       e.mesh.parts.torso.material.emissiveIntensity = 0;
     }
   }
+  kidSeparate(dt);   // v1.501 (D.100)
+}
+
+// v1.501 (backlog D.100, Michael: A, 30 Nov): kids keep a body's width apart. Each kid steers on his own, so two that
+// wanted the same corner stood inside each other (Eric and Joe in Friday Night Lights with their centres under 0.35 m
+// for 4.1 s). After every kid has moved, any two living kids on one level closer than KID_APART are pushed apart, half
+// the gap each (all of it to one when a wall stops the other), by at most KID_APART_STEP a second so two in a doorway ease off rather than bounce; each half is the
+// kid's own step, so a wall stops it the way it stops him (whole, then one axis). The player is left out (his own
+// collisions are his), and so are a kid online (his game moves him), one on a ladder or falling off it, and a body out.
+const KID_APART = 0.6, KID_APART_STEP = 2.5;
+function kidSeparate(dt) {
+  const ks = Game.scenario.enemies.filter(k => k && k.health > 0 && !k.remote && !k._lad && k._dropY == null && k.mesh);
+  if (ks.length < 2) return;
+  const cap = KID_APART_STEP * dt;
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+    const a = ks[i], b = ks[j];
+    if (Math.abs((a.pos.y || 0) - (b.pos.y || 0)) > 1) continue;   // one on a platform, one under it
+    let dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+    if (d >= KID_APART) continue;
+    if (d < 1e-4) { const t = (i * 2.399 + j * 0.7) % (2 * Math.PI); dx = Math.sin(t); dz = Math.cos(t); d = 0; }   // one on the other: a fixed way out
+    else { dx /= d; dz /= d; }
+    const push = Math.min((KID_APART - d) / 2, cap);
+    const gotB = kidApartStep(b, dx, dz, push);
+    kidApartStep(a, -dx, -dz, push + (push - gotB));   // what a wall kept b from taking, a takes
+  }
+}
+// one kid's half: his step along (ux, uz), stopped by a wall as his own step is; returns how far apart it took him
+function kidApartStep(k, ux, uz, s) {
+  const x0 = k.pos.x, z0 = k.pos.z, nx = x0 + ux * s, nz = z0 + uz * s, r = 0.35;
+  if (!collidesObstacles(nx, nz, r)) { k.pos.x = nx; k.pos.z = nz; }
+  else if (!collidesObstacles(nx, z0, r)) k.pos.x = nx;
+  else if (!collidesObstacles(x0, nz, r)) k.pos.z = nz;
+  if (k.perch) {   // a kid holding a perch stays on it (v1.138)
+    k.pos.x = Math.max(k.perch.minX, Math.min(k.perch.maxX, k.pos.x));
+    k.pos.z = Math.max(k.perch.minZ, Math.min(k.perch.maxZ, k.pos.z));
+  }
+  k.mesh.group.position.x = k.pos.x;
+  k.mesh.group.position.z = k.pos.z;
+  return Math.max(0, (k.pos.x - x0) * ux + (k.pos.z - z0) * uz);
 }
