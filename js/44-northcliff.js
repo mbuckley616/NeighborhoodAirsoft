@@ -401,7 +401,7 @@ function buildNorthcliffScene(variant, timeOfDay) {
     bulb_center: { pos: P(-41, -31), yaw: Math.PI },      // v1.421: their base up the west leg, facing down to the bend
     creek_fort:  { pos: P(-6, 30.4), yaw: 0 },            // v1.131: inside the twins' creek fort, facing up the hill
   };
-  return {
+  return markAreaEdge({   // v1.502: posts mark the box's open sides
     scene,
     spawn: playerSpawns.road_east.pos.clone(), spawnYaw: playerSpawns.road_east.yaw, bounds,
     cover: coverList,
@@ -411,7 +411,7 @@ function buildNorthcliffScene(variant, timeOfDay) {
     placements, playerSpawns, groundY,
     teamBases: { player: { x: 38, z: -3 }, enemy: { x: -41, z: -32 } },
     fieldAdvance: true,   // v1.429: an advancing kid walks round the houses by the field (js/80-ai.js), not along them
-  };
+  });
 }
 function buildNorthcliffSceneDefault(_v, tod) { return buildNorthcliffScene('default', tod); }
 

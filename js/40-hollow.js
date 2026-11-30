@@ -1100,7 +1100,7 @@ function buildHollowScene(variant, timeOfDay) {
     scene._riverBlocker,
   ];
 
-  return {
+  return markAreaEdge({   // v1.502: posts mark the box's open sides
     scene,
     spawn, spawnYaw, bounds,
     cover: coverList,
@@ -1118,7 +1118,7 @@ function buildHollowScene(variant, timeOfDay) {
     // lands out in the field in front of the north fort). Player default-spawns
     // Team B (south fort); enemies hold Team A (north fort).
     teamBases: { player: { x: 2, z: 30 }, enemy: { x: -2, z: -30 } },
-  };
+  });
 }
 
 // Thin wrapper for the SCENARIOS table (mirrors the street-map wrappers).

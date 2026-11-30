@@ -82,6 +82,7 @@ function raceSetup(built) {
     startS: s0, finishS: (xs.length - 1) * RACE.step - RACE.finishShort, mesh: buildGoCartMesh() };
   built.scene.add(R.mesh);
   Game.player.bounds = null;   // the road holds you, not the play box (the race starts west of it)
+  if (built.edgePosts) built.edgePosts.visible = false;   // v1.502: the box's edge posts would stand across the road
   raceSync(R, 0);
   const a = raceAt(R, R.s);
   Game.player.yaw = Math.atan2(-a.dx, -a.dz);   // looking down the road

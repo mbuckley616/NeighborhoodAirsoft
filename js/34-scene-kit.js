@@ -781,3 +781,36 @@ function buildStreetRoad(scene, opt) {
   for (const m of meshes) scene.add(m);
   return meshes;
 }
+
+// v1.502 (backlog Found in play, the critic's maps pass of 30 Nov): the play box's open sides were invisible walls (you
+// walked into nothing mid-street or mid-lawn and stopped). Mark them as Hollins Ridge marks its area (v1.453): a low
+// white post every 3 m, 0.35 m past the edge, on the ground, wherever nothing solid already stands at the edge. One
+// InstancedMesh, kept out of the bake; `built.edgePosts` so a race or ride that leaves the box can hide it.
+// Returns `built`, so a builder ends `return markAreaEdge({ ... });`.
+function markAreaEdge(built, opt = {}) {
+  const B = built && built.bounds;
+  if (!B || !built.scene) return built;
+  const gY = built.groundY || (() => 0);
+  const step = opt.step || 3, out = 0.35, H = 0.55, near = 0.45;
+  // what already shows the edge: anything solid 0.4 m tall or more at the post's spot. The sunk, tall blockers past
+  // the edge (rivers, the street on past the area) and the walls a builder marks `edge: true` are invisible, so they don't count.
+  const shown = (built.obstacles || []).filter(o => o && o.minX != null && (o.h || 0) >= 0.4 && !o.edge && !((o.baseY || 0) < -1 && (o.h || 0) >= 5));
+  const solidAt = (x, z) => shown.some(o => x > o.minX - near && x < o.maxX + near && z > o.minZ - near && z < o.maxZ + near);
+  const spots = [];
+  const add = (x, z) => { if (!solidAt(x, z)) spots.push([x, z]); };
+  for (let z = B.minZ; z <= B.maxZ + 0.01; z += step) { add(B.minX - out, z); add(B.maxX + out, z); }
+  for (let x = B.minX + step; x < B.maxX - 0.01; x += step) { add(x, B.minZ - out); add(x, B.maxZ + out); }
+  if (!spots.length) return built;
+  const geo = new THREE.BoxGeometry(0.1, H, 0.1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.9 });
+  const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
+  const m4 = new THREE.Matrix4();
+  spots.forEach(([x, z], i) => { m4.makeTranslation(x, gY(x, z) + H / 2, z); mesh.setMatrixAt(i, m4); });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.castShadow = false; mesh.receiveShadow = true;
+  mesh.userData.noBake = true; mesh.userData.areaEdge = true;
+  mesh.frustumCulled = false;   // the instances span the whole box; the box's own sphere is the base box's
+  built.scene.add(mesh);
+  built.edgePosts = mesh;
+  return built;
+}

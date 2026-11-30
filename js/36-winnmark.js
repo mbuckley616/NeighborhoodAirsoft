@@ -1924,7 +1924,7 @@ function buildWinnmarkCourtScene(variant, timeOfDay) {
     ...saObs,              // v1.341: Seth's area's trunks, shrubs, hedge and lamps (none in the box's matches)
   ];
 
-  return {
+  return markAreaEdge({   // v1.502: posts mark the box's open sides
     scene,
     spawn, spawnYaw, bounds,
     cover: coverList,
@@ -1938,7 +1938,7 @@ function buildWinnmarkCourtScene(variant, timeOfDay) {
     groundY,   // v1.28l: terrain height fn for the generic physics/spawn systems
     viewFar: 380,   // v1.338 (D.51 step 1): the camera sees down the street to Winnmark Dr (the other maps keep 200)
     wmSeth: wmLots.seth,   // v1.340 (D.51 step 3): Seth's house, hot tub and pool (WM_SETH has the levels)
-  };
+  });
 }
 
 // v1.341 (D.51 step 4): in a match in Seth's area the box down the street (its eight houses, cover, cars, trees and fort,
