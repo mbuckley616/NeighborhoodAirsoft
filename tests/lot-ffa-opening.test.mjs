@@ -32,11 +32,13 @@ for (let r = 0; r < 3; r++) {
   }
   const o = await page.evaluate(() => {
     const orig = applyBBHit; applyBBHit = (bb, who) => { if (who === Game.player) return; return orig(bb, who); };
+    // 30 Nov (play builder): each time is the round's own clock. g.scenario() lets the page's own frames run about 1.8 s
+    // past BEGIN, so the loop's frame count read early (a kid out at 5.8 s on the round's clock counted as "by 4")
     const kids = Game.scenario.enemies.slice(), out = kids.map(() => null);
     let f = 1;
     for (; f <= 60 * 60 && Game.mode === 'scenario'; f++) {
       stepGame(1 / 60);
-      kids.forEach((k, i) => { if (out[i] == null && (k.health <= 0 || k.lives < k.maxLives)) out[i] = +(f / 60).toFixed(1); });
+      kids.forEach((k, i) => { if (out[i] == null && (k.health <= 0 || k.lives < k.maxLives)) out[i] = +Game.scenario.roundTime.toFixed(1); });
     }
     applyBBHit = orig;
     return { out: kids.map((k, i) => [k.character.name, out[i]]), mode: Game.mode, secs: Math.round(f / 60) };
@@ -56,7 +58,7 @@ await g.scenario('lot_ffa');
 const tagged = await page.evaluate(() => {
   let f = 1;
   for (; f <= 30 * 60 && Game.mode === 'scenario' && !(Game.player.hitsTaken > 0); f++) stepGame(1 / 60);
-  return Game.player.hitsTaken > 0 || Game.mode !== 'scenario' ? +(f / 60).toFixed(1) : null;
+  return Game.player.hitsTaken > 0 || Game.mode !== 'scenario' ? +Game.scenario.roundTime.toFixed(1) : null;   // 30 Nov: the round's clock, as above
 });
 console.log('  standing at the start, first tagged at', tagged, 's');
 check('standing at your start, nobody tags you in the first 6 s', tagged === null || tagged > 6, tagged);

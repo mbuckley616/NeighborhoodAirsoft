@@ -18,8 +18,10 @@ const start = await page.evaluate(() => {
     anchor: [owen.anchorPos.x, owen.anchorPos.z] };
 });
 console.log('   start:', JSON.stringify(start));
+// 30 Nov (play builder): his start is `_spawnPos`. g.scenario() lets the page's own frames run about 1.8 s past BEGIN,
+// and by the read he had walked 1.3-2 m of the way to his anchor (red on main, 29 Nov); `pos` is logged, not checked
 check('Owen starts behind the east car and walks to his anchor',
-  Math.hypot(start.pos[0] - NEW[0], start.pos[1] - NEW[1]) < 0.6 && start.state === 'deploying', start);
+  Math.hypot(start.spawn[0] - NEW[0], start.spawn[1] - NEW[1]) < 0.6 && start.state === 'deploying', start);
 
 // --- Sean's fire at each spawn
 await g.spin(200);   // past the opening hold

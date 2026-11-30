@@ -19,12 +19,14 @@ for (let r = 0; r < 6; r++) {
   rounds.push(await page.evaluate(() => {
     // the player stands at the start, one life, real hits; log the first tag and when the first twin came within 7 m
     const E = Game.scenario.enemies, evan = E.find(e => e.holdUntilNear), P = Game.player.pos;
-    let t = 0, near = null, tagged = null, by = null, evanFirst = null;
+    // 30 Nov (play builder): t is the round's own clock. g.scenario() lets the page's own frames run about 1.8 s past
+    // BEGIN, so a loop counting its own frames read a tag at 5.2-5.3 s on the round's clock (the hold's end) as 3.4 s
+    let t = Game.scenario.roundTime || 0, near = null, tagged = null, by = null, evanFirst = null;
     const hit = applyBBHit, seen = new Set();
     window.applyBBHit = (bb, c) => { if (c === Game.player && tagged === null) { tagged = +t.toFixed(1); by = bb.enemyRef ? (bb.enemyRef.holdUntilNear ? 'evan' : bb.enemyRef.charId) : '?'; } return hit(bb, c); };
     try {
       for (let f = 0; f < 40 * 60 && Game.mode === 'scenario'; f++) {
-        stepGame(1 / 60); t += 1 / 60;
+        stepGame(1 / 60); t = Game.scenario.roundTime;
         if (near === null && E.some(e => e !== evan && e.team !== 'player' && e.health > 0 && Math.hypot(e.pos.x - P.x, e.pos.z - P.z) < 7)) near = +t.toFixed(1);
         for (const b of Game.scenario.bbs) if (b.enemyRef === evan && !seen.has(b)) { seen.add(b); if (evanFirst === null) evanFirst = +t.toFixed(1); }
       }
