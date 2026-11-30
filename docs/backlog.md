@@ -51,7 +51,7 @@ each builder works its own lane's items top-down and skips the other's. A new it
    and crouched (`tests/grip.test.mjs`)
 5. ~~Large-gun off hand sits 2.7–3.5 cm short of its foregrip in every pose (v1.95). Does it show on screen?~~ — checked,
    v1.97: no; the hand's centre is 0–1.8 cm from the gun body, so the hand box wraps it (`tests/grip.test.mjs`)
-6. The critic plays the maps (Michael: **A** on "Blocker — the maps lane has nothing it can take", control room, 2026-11-30): the critic's next weekday run (Mon 30 Nov) plays the fall and winter season maps and the rebuilt D.51 maps (Winnmark, Bunratty, the Hollow, the market lot, Northcliff, Willow Bend, Hollins Ridge) and files what it finds as `[maps]` lines under Found in play, with steps, so the maps builder has work from its next run. Owner: the critic.
+6. ~~The critic plays the maps (Michael: **A** on "Blocker — the maps lane has nothing it can take", control room, 2026-11-30): the critic's next weekday run (Mon 30 Nov) plays the fall and winter season maps and the rebuilt D.51 maps (Winnmark, Bunratty, the Hollow, the market lot, Northcliff, Willow Bend, Hollins Ridge) and files what it finds as `[maps]` lines under Found in play, with steps, so the maps builder has work from its next run.~~ — done (critic, 30 Nov, PR #384): 14 matches scanned and 18 rounds played; one `[maps]` item filed under Found in play (the play box ends in an invisible wall in the open on five rebuilt maps). The rest came back nearly clean.
 
 ## D. Michael's ideas
 <!-- the producer files Michael's notes here, in his words, with the date -->
