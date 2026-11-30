@@ -58,7 +58,9 @@ const fire = await page.evaluate(({ OLD, NEW, SPOTS }) => {
   return out;
 }, { OLD, NEW, SPOTS });
 console.log('   Sean, 720 shots from his six spots:', JSON.stringify(fire));
-check('control: Sean tags Owen at the old spawn in the fort, the barricade lifted out (over 20 of 720)', fire.bar && fire.old.hits > 20, fire.old);
+// 30 Nov (play builder): over 10, not 20. In 15 tallies here it ran 31-49, and once 16 (beside three other suites),
+// which failed the line; the new spawn and the barricade take 0, so over 10 still tells the exposed spawn apart
+check('control: Sean tags Owen at the old spawn in the fort, the barricade lifted out (over 10 of 720)', fire.bar && fire.old.hits > 10, fire.old);
 // v1.272 (Michael: A): with Priya's 1.5 m barricade in the fort, the same fire at the old spawn is stopped
 check('with the barricade in, none of the 720 reaches the old spawn in the fort', fire.oldBar.hits === 0, fire.oldBar);
 // (los is the kids' sight check, chest-high over the car's roof; the car's body stops every BB, which is what counts)
