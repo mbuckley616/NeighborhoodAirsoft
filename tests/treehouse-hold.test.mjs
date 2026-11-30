@@ -15,7 +15,9 @@ const info = await page.evaluate(() => {
   return { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), onGround: p.onGround, type: sc.scenarioType, timer: sc.timerSec, name: sc.scenarioName,
     ladders: (Game.scenario.ladders || []).length,
     // v1.393 (D.57 step 1): your crew plays it now, and the street adds to their side; the match's own three are checked
-    kids: Game.scenario.enemies.filter(e => e.team !== 'player' && (['haden', 'connor'].includes(e.charId) || e.holdUntilNear)).map(e => ({ id: e.holdUntilNear ? 'evan' : e.charId, who: e.charId, x: +e.pos.x.toFixed(1), y: +e.pos.y.toFixed(2), z: +e.pos.z.toFixed(1), role: e.role, perch: !!e.perch })),
+    // 30 Nov (play builder): where each kid started (`startAt`), not where he stands: g.scenario() lets the page's own
+    // frames run about 1.8 s past BEGIN, and Haden had walked from the patio (z > 8) to z 6.9 by the read
+    kids: Game.scenario.enemies.filter(e => e.team !== 'player' && (['haden', 'connor'].includes(e.charId) || e.holdUntilNear)).map(e => { const s = e.startAt || e.pos; return { id: e.holdUntilNear ? 'evan' : e.charId, who: e.charId, x: +s.x.toFixed(1), y: +e.pos.y.toFixed(2), z: +s.z.toFixed(1), role: e.role, perch: !!e.perch }; }),
     group: PIN_SCENARIO_GROUPS.northcliff.indexOf('stoneglen_hold_treehouse') - PIN_SCENARIO_GROUPS.northcliff.indexOf('stoneglen_treehouse') };
 });
 console.log('  start', JSON.stringify(info));
