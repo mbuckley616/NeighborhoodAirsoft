@@ -5,6 +5,22 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **What the play lane builds next, after the body's-width push (builder, 2026-11-30)**
+  The play lane is out of work again. v1.501 (your A, 30 Nov) keeps kids a body's width apart, and it is on main.
+  Every other open play item is done, is a Fable card, or waits on you (D.2's matchmaker deploy, D.9's recordings).
+  What is left:
+  - A) **Kids step round each other head-on** _(recommended; v1.501's Still open)_: the push works along the line
+    between two kids, so two walking straight at each other still pass through each other for about 0.3 s (Eric and
+    Joe in Friday Night Lights). Add a small sideways part to the push when two kids close head-on, so each steps
+    to his right and they pass shoulder to shoulder. Play lane (80-ai), part of a session, a check in `pocket`.
+  - B) **Deal the free-for-all starts fresh each round** _(proposal of 20 Oct, offered on 30 Nov beside the push)_:
+    the hidden starts stay, but in a full free-for-all which kid stands on which start is shuffled at BEGIN, so the
+    same AK isn't round the same hedge every replay. Pickup Game subsets keep their order. Play lane, part of a session.
+  - C) **Both**, A first.
+  - D) **Wait**: the play lane waits for your playtest notes or for the critic's play-lane finds.
+  Recommendation: A. It finishes the bug v1.501 was for, and it is small. B changes how replays feel; you passed it over
+  once, so it is here only if you want it now.
+
 ## Answered
 
 - **What the play lane builds next, after the range wobble (builder, 2026-11-30)**
