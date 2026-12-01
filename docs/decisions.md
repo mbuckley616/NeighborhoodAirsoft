@@ -21,6 +21,16 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   Recommendation: A. It finishes the bug v1.501 was for, and it is small. B changes how replays feel; you passed it over
   once, so it is here only if you want it now.
 
+- **The edge posts at night (producer, 2026-12-01; the daily sweep, from v1.502's Still open)**
+  v1.502 put a low white post every 3 m along the open edges of five rebuilt maps. The critic looked at them in the night
+  matches on 1 Dec: under the market lot's lamps they read as a row of pale stubs, but on Bunratty's dark south side among
+  the trees they are grey specks from 12 m and easy to miss, so you can still walk into the edge at night.
+  - A) **Make them show at night** _(recommended)_: a pale reflective band near each post's top that catches your
+    flashlight and the lamps, so the line reads from about 12 m in the dark. Maps lane, part of a session.
+  - B) **Leave them as they are**: the edge only matters near it, and at 3 m a post is visible.
+  - C) **Wait for your own look**: play a night match on Bunratty first; the maps lane waits.
+  Recommendation: A. The critic measured the problem already, it is small, and it gives the idle maps lane its next item.
+
 ## Answered
 
 - **What the play lane builds next, after the range wobble (builder, 2026-11-30)**
