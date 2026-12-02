@@ -114,11 +114,17 @@ const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z]) => {
     nearest = Math.min(nearest, Math.hypot(p.x - ex, p.z - z));
   }
   solid = built.obstacles.filter(o => o.mesh === m).length;
-  return { fn, side, count: m.count, out, onGround, nearest: +nearest.toFixed(2), solid, baked: !!m.userData.noBake && m.parent === built.scene };
+  // v1.503 (C.7): a band near each post's top, a child of the posts (the race's hide takes both), plain by day, glowing
+  // faintly by night so the line reads at 12 m where no lamp reaches
+  const b = built.edgeBands, night = withSeededRandom(fn, () => window[fn](undefined, 'night')).edgeBands;
+  const band = { n: b && b.count, child: !!b && b.parent === m, dayGlow: b && b.material.emissiveIntensity, nightGlow: night && night.material.emissiveIntensity,
+    solid: built.obstacles.filter(o => o.mesh === b).length };
+  return { fn, side, count: m.count, out, onGround, nearest: +nearest.toFixed(2), solid, baked: !!m.userData.noBake && m.parent === built.scene, band };
 }), EDGE);
 for (const r of posts) {
   check(`${r.fn}: the box's open edge has its posts, each 0.35 m out on the ground, none solid`, !r.none && r.count >= 15 && r.out === r.count && r.onGround === r.count && r.solid === 0 && r.baked, r);
   if (r.side) check(`${r.fn}: a post within 3 m of the critic's stop`, r.nearest < 3, r);
+  check(`${r.fn}: every post has its reflective band, glowing by night only, none solid`, r.band.n === r.count && r.band.child && r.band.dayGlow === 0 && r.band.nightGlow > 0 && r.band.solid === 0, r.band);
 }
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

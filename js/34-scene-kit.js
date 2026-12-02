@@ -70,6 +70,7 @@ function withSeededRandom(seedKey, fn) {
 // ----------------------------------------------------------------------
 function applyTimeOfDay(scene, timeOfDay, palette) {
   const isNight = (timeOfDay === 'night');
+  scene.userData.night = isNight;   // v1.503: for what reads differently by night (the edge posts' bands)
   const P = palette || {};
   const shadow = P.shadow || { size: 2048, extent: 40, far: 80 };
 
@@ -787,6 +788,7 @@ function buildStreetRoad(scene, opt) {
 // white post every 3 m, 0.35 m past the edge, on the ground, wherever nothing solid already stands at the edge. One
 // InstancedMesh, kept out of the bake; `built.edgePosts` so a race or ride that leaves the box can hide it.
 // Returns `built`, so a builder ends `return markAreaEdge({ ... });`.
+const EDGE_BAND_GLOW = 0.35;   // v1.503: the band's own glow by night (0 by day)
 function markAreaEdge(built, opt = {}) {
   const B = built && built.bounds;
   if (!B || !built.scene) return built;
@@ -812,5 +814,22 @@ function markAreaEdge(built, opt = {}) {
   mesh.frustumCulled = false;   // the instances span the whole box; the box's own sphere is the base box's
   built.scene.add(mesh);
   built.edgePosts = mesh;
+  // v1.503 (backlog C.7, Michael: A, 2 Dec): a pale reflective band near each post's top, so the line reads at night
+  // (unlit white posts were grey specks 3-4 px tall from 12 m among Bunratty's trees). Smooth and near white, so the
+  // flashlight and the lamps catch it bright; by night a faint pale glow of its own stands in for the light a real
+  // reflector throws back toward the eye, so it still shows at 12 m where no lamp or beam reaches. By day it is a plain
+  // white band. A second InstancedMesh, a child of the posts so the race's hide takes both; not solid, kept out of the bake.
+  const BAND_H = 0.09, BAND_Y = H - 0.1;
+  const night = !!(built.scene.userData && built.scene.userData.night);
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0xfffef6, roughness: 0.3, metalness: 0,
+    emissive: 0xe6ecf2, emissiveIntensity: night ? EDGE_BAND_GLOW : 0 });
+  const band = new THREE.InstancedMesh(new THREE.BoxGeometry(0.112, BAND_H, 0.112), bandMat, spots.length);
+  spots.forEach(([x, z], i) => { m4.makeTranslation(x, gY(x, z) + BAND_Y, z); band.setMatrixAt(i, m4); });   // the posts' own object sits at the origin
+  band.instanceMatrix.needsUpdate = true;
+  band.castShadow = false; band.receiveShadow = false;
+  band.userData.noBake = true; band.userData.areaEdgeBand = true;
+  band.frustumCulled = false;
+  mesh.add(band);
+  built.edgeBands = band;
   return built;
 }
