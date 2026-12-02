@@ -124,6 +124,28 @@ const headOn = await page.evaluate(() => {
   return out;
 });
 console.log('  head-on', JSON.stringify(headOn));
+// v1.505 (the critic, 2 Dec): a kid running at 6 m/s into one at 2.2 closed faster than the push eased them (5 m/s), so
+// where walls kept them from stepping aside they met (Ryan and Joe, 0.11 m). In a lane too narrow to step round, the push
+// now takes back the closing: they stop a body's width apart.
+const fast = await page.evaluate(() => {
+  const ks = Game.scenario.enemies.filter(k => k && k.health > 0 && !k.remote), a = ks[0], b = ks[1], keep = Game.player.obstacles;
+  const others = ks.slice(2).map(k => [k, k.health]); for (const [k] of others) k.health = 0;
+  const x = a.pos.x, z = a.pos.z, y = a.pos.y; a._sepPX = b._sepPX = null;
+  const wall = (x0, x1) => ({ minX: x0, maxX: x1, minZ: z - 9, maxZ: z + 1, h: 2, baseY: y - 1 });
+  Game.player.obstacles = [wall(x + 0.36, x + 0.5), wall(x - 0.5, x - 0.36)];
+  b.pos.x = x; b.pos.z = z - 7; b.pos.y = y;
+  let minD = 9, under = 0;
+  for (let f = 0; f < 90; f++) {
+    a.pos.z -= 6 / 60; b.pos.z += 2.2 / 60;
+    kidSeparate(1 / 60);
+    const d = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z); minD = Math.min(minD, d); if (d < 0.35) under++;
+  }
+  a.pos.x = x; a.pos.z = z;
+  Game.player.obstacles = keep; for (const [k, h] of others) k.health = h;
+  return { minD: +minD.toFixed(3), under };
+});
+console.log('  fast lane', JSON.stringify(fast));
+check('a kid running at 6 m/s into one at 2.2 in a lane too narrow to step round stops a body\'s width off (0.55 m or more)', fast.minD > 0.55 && fast.under === 0, fast);
 check('two kids walking head-on pass shoulder to shoulder, never under 0.5 m, each to his right (a walks -z, so +x)', headOn.off0.minD > 0.5 && headOn.off0.aSide > 0.2 && headOn.off0.bSide < -0.05, headOn.off0);
 check('two kids 0.2 m off a head-on line pass on the side they were already on', headOn['off0.2'].minD > 0.5 && headOn['off0.2'].aSide < -0.1, headOn['off0.2']);
 check('two kids on one spot are pushed to a body\'s width apart, half each (0.6 m; a moves 0.3)', apart.open.d > 0.58 && Math.abs(apart.open.aMoved - 0.3) < 0.03 && apart.open.meshAt < 1e-6, apart.open);
