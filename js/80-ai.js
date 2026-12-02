@@ -2946,7 +2946,11 @@ function kidSeparate(dt) {
     if (d >= KID_APART) continue;
     if (d < 1e-4) { const t = (i * 2.399 + j * 0.7) % (2 * Math.PI); dx = Math.sin(t); dz = Math.cos(t); d = 0; }   // one on the other: a fixed way out
     else { dx /= d; dz /= d; }
-    const push = Math.min((KID_APART - d) / 2, cap);
+    // v1.505: two kids still running into each other close faster than the push eases them (Ryan at 6 m/s into Joe at
+    // 2.2 beside a wall, 8 m/s against the push's 5), so each half also takes back his share of this frame's closing
+    const va = kidSepVel(a, dt), vb = kidSepVel(b, dt);
+    const closing = va && vb ? Math.max(0, ((va.x - vb.x) * dx + (va.z - vb.z) * dz)) * dt / 2 : 0;
+    const push = Math.min((KID_APART - d) / 2, cap + closing);
     const gotB = kidApartStep(b, dx, dz, push);
     kidApartStep(a, -dx, -dz, push + (push - gotB));   // what a wall kept b from taking, a takes
   }
@@ -2960,25 +2964,29 @@ function kidSeparate(dt) {
 // steps sideways, half the missing width each, spread over the time left before they meet and at most KID_SIDE_STEP a
 // second: to his right when they come dead on, else to the side he was already passing on, so they go by shoulder to
 // shoulder. The step is the push's own (a wall stops it; a perch holds).
-const KID_SIDE_CLOSE = 0.4, KID_SIDE_T = 0.9, KID_SIDE_STEP = 1.6, KID_SIDE_FAR = 2;
+// v1.505 (the critic, 2 Dec): a fixed 2 m reach gave a kid running at 6 m/s into one at 2.2 a quarter second to get out
+// of the way, by a wall that took some of each step, and they met. The reach now grows with the closing speed, to
+// KID_SIDE_T's worth of it, up to KID_SIDE_REACH, so a fast pair starts stepping as early as a walking one does.
+const KID_SIDE_CLOSE = 0.4, KID_SIDE_T = 0.9, KID_SIDE_STEP = 1.6, KID_SIDE_FAR = 2, KID_SIDE_REACH = 5;
+// a kid's own step this frame, from where the last kidSeparate left him (null on his first frame, or for a jump home)
+function kidSepVel(k, dt) {
+  if (k._sepPX == null || !(dt > 0)) return null;
+  const vx = (k.pos.x - k._sepPX) / dt, vz = (k.pos.z - k._sepPZ) / dt;
+  return Math.hypot(vx, vz) > 8 ? null : { x: vx, z: vz };   // a jump home is not a step
+}
 function kidSidestep(ks, dt) {
   if (!(dt > 0)) return;
-  const vel = k => {
-    if (k._sepPX == null) return null;
-    const vx = (k.pos.x - k._sepPX) / dt, vz = (k.pos.z - k._sepPZ) / dt;
-    return Math.hypot(vx, vz) > 8 ? null : { x: vx, z: vz };   // a jump home is not a step
-  };
   for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
     const a = ks[i], b = ks[j];
     if (Math.abs((a.pos.y || 0) - (b.pos.y || 0)) > 1) continue;
     const rx = b.pos.x - a.pos.x, rz = b.pos.z - a.pos.z;
-    if (rx * rx + rz * rz > KID_SIDE_FAR * KID_SIDE_FAR) continue;
-    const va = vel(a), vb = vel(b);
+    if (rx * rx + rz * rz > KID_SIDE_REACH * KID_SIDE_REACH) continue;
+    const va = kidSepVel(a, dt), vb = kidSepVel(b, dt);
     if (!va || !vb) continue;
     const wx = va.x - vb.x, wz = va.z - vb.z, w = Math.hypot(wx, wz);   // a's motion as b sees it
     if (w < KID_SIDE_CLOSE) continue;
     const ux = wx / w, uz = wz / w, s = rx * ux + rz * uz;              // how far a has to go to draw level with b
-    if (s <= 0 || s > KID_SIDE_FAR) continue;
+    if (s <= 0 || s > Math.min(KID_SIDE_REACH, Math.max(KID_SIDE_FAR, w * KID_SIDE_T))) continue;
     const t = s / w;
     if (t > KID_SIDE_T) continue;
     const qx = -uz, qz = ux, off = rx * qx + rz * qz, miss = Math.abs(off);   // q is a's right; off, b's side of a's track
