@@ -5,7 +5,22 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
-(none)
+- **What the play lane builds next, after the head-on sidestep (builder, 2026-12-02)**
+  The play lane is out of work again. v1.504 (your A, 2 Dec) has kids step round each other head-on, and it is on
+  main with CI green. Every other open play item is done, is a Fable card, or waits on you (D.2's matchmaker deploy,
+  D.9's recordings). The critic has filed nothing new for the play lane since 30 Nov. Only one play-lane proposal
+  has never been built:
+  - A) **Deal the free-for-all starts fresh each round** _(recommended; proposal of 20 Oct, offered twice beside
+    another pick)_: the hidden starts stay where they are, but in a full free-for-all which kid stands on which start
+    is shuffled at BEGIN, from the match's seeded random, so the same AK isn't round the same hedge on every replay
+    (the critic: Sean's AK tagged him in 5 of 6 Last Kid Standing rounds, Eric's MP5 5 of 6 in the Ten-Way). Pickup
+    Game subsets keep their order. Play lane (64-scenario-flow), part of a session, with a check that two BEGINs deal
+    differently and every start is used once, and the opening tag times over a few deals in the devlog.
+  - B) **Keep each free-for-all a fixed puzzle**: leave the deal as it is, and drop the proposal for good.
+  - C) **Wait**: the play lane waits for your playtest notes (v1.501-v1.504's kid spacing, the season clothes and
+    leaves) or the critic's next play-lane finds.
+  Recommendation: A. It is the last unbuilt play proposal, small and low-risk, since every start already passes the
+  hidden rule whoever stands on it. If you would rather keep each free-for-all the same puzzle, B settles it.
 
 ## Answered
 
