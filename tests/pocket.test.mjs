@@ -100,7 +100,7 @@ const apart = await page.evaluate(() => {
   return out;
 });
 console.log('  by hand', JSON.stringify(apart));
-// v1.503 (backlog D.101): two kids walking straight at each other, 2 m/s each, step round each other: each to his right
+// v1.504 (backlog D.101): two kids walking straight at each other, 2 m/s each, step round each other: each to his right
 // when dead on, to the side he was already passing on when 0.2 m off; the push alone let them through each other.
 const headOn = await page.evaluate(() => {
   const ks = Game.scenario.enemies.filter(k => k && k.health > 0 && !k.remote), a = ks[0], b = ks[1], keep = Game.player.obstacles;

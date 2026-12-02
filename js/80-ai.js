@@ -2950,10 +2950,10 @@ function kidSeparate(dt) {
     const gotB = kidApartStep(b, dx, dz, push);
     kidApartStep(a, -dx, -dz, push + (push - gotB));   // what a wall kept b from taking, a takes
   }
-  kidSidestep(ks, dt);   // v1.503 (D.101)
+  kidSidestep(ks, dt);   // v1.504 (D.101)
   for (const k of ks) { k._sepPX = k.pos.x; k._sepPZ = k.pos.z; }
 }
-// v1.503: (backlog D.101, Michael: A, 2 Dec): kids step round each other head-on. The push above works along the line
+// v1.504: (backlog D.101, Michael: A, 2 Dec): kids step round each other head-on. The push above works along the line
 // between two kids, so two walking straight at each other still went through each other for about 0.3 s (Eric and Joe in
 // Friday Night Lights). Each kid's own step this frame is read from where the last call left him; when two on one level
 // close at KID_SIDE_CLOSE or more, will meet within KID_SIDE_T and 2 m, and their tracks pass nearer than KID_APART, each
