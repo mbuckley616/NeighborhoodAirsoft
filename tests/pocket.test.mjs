@@ -100,6 +100,32 @@ const apart = await page.evaluate(() => {
   return out;
 });
 console.log('  by hand', JSON.stringify(apart));
+// v1.504 (backlog D.101): two kids walking straight at each other, 2 m/s each, step round each other: each to his right
+// when dead on, to the side he was already passing on when 0.2 m off; the push alone let them through each other.
+const headOn = await page.evaluate(() => {
+  const ks = Game.scenario.enemies.filter(k => k && k.health > 0 && !k.remote), a = ks[0], b = ks[1], keep = Game.player.obstacles;
+  const others = ks.slice(2).map(k => [k, k.health]); for (const [k] of others) k.health = 0;
+  Game.player.obstacles = [];
+  const out = {};
+  for (const off of [0, 0.2]) {
+    const x = a.pos.x, z = a.pos.z; a._sepPX = b._sepPX = null;
+    b.pos.x = x + off; b.pos.z = z - 4; b.pos.y = a.pos.y;
+    let minD = 9, aSide = null;
+    for (let f = 0; f < 150; f++) {
+      a.pos.z -= 2 / 60; b.pos.z += 2 / 60;
+      kidSeparate(1 / 60);
+      minD = Math.min(minD, Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z));
+      if (aSide == null && Math.abs(a.pos.z - b.pos.z) < 0.05) aSide = +(a.pos.x - x).toFixed(2);
+    }
+    out['off' + off] = { minD: +minD.toFixed(3), aSide, bSide: +(b.pos.x - x).toFixed(2) };
+    a.pos.x = x; a.pos.z = z;
+  }
+  Game.player.obstacles = keep; for (const [k, h] of others) k.health = h;
+  return out;
+});
+console.log('  head-on', JSON.stringify(headOn));
+check('two kids walking head-on pass shoulder to shoulder, never under 0.5 m, each to his right (a walks -z, so +x)', headOn.off0.minD > 0.5 && headOn.off0.aSide > 0.2 && headOn.off0.bSide < -0.05, headOn.off0);
+check('two kids 0.2 m off a head-on line pass on the side they were already on', headOn['off0.2'].minD > 0.5 && headOn['off0.2'].aSide < -0.1, headOn['off0.2']);
 check('two kids on one spot are pushed to a body\'s width apart, half each (0.6 m; a moves 0.3)', apart.open.d > 0.58 && Math.abs(apart.open.aMoved - 0.3) < 0.03 && apart.open.meshAt < 1e-6, apart.open);
 check('a kid with a wall at his back is not pushed into it, and the other takes the whole gap', !apart.wall.bInWall && apart.wall.d > 0.58 && apart.wall.aMoved > 0.5, apart.wall);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });

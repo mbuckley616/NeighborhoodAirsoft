@@ -2950,6 +2950,44 @@ function kidSeparate(dt) {
     const gotB = kidApartStep(b, dx, dz, push);
     kidApartStep(a, -dx, -dz, push + (push - gotB));   // what a wall kept b from taking, a takes
   }
+  kidSidestep(ks, dt);   // v1.504 (D.101)
+  for (const k of ks) { k._sepPX = k.pos.x; k._sepPZ = k.pos.z; }
+}
+// v1.504: (backlog D.101, Michael: A, 2 Dec): kids step round each other head-on. The push above works along the line
+// between two kids, so two walking straight at each other still went through each other for about 0.3 s (Eric and Joe in
+// Friday Night Lights). Each kid's own step this frame is read from where the last call left him; when two on one level
+// close at KID_SIDE_CLOSE or more, will meet within KID_SIDE_T and 2 m, and their tracks pass nearer than KID_APART, each
+// steps sideways, half the missing width each, spread over the time left before they meet and at most KID_SIDE_STEP a
+// second: to his right when they come dead on, else to the side he was already passing on, so they go by shoulder to
+// shoulder. The step is the push's own (a wall stops it; a perch holds).
+const KID_SIDE_CLOSE = 0.4, KID_SIDE_T = 0.9, KID_SIDE_STEP = 1.6, KID_SIDE_FAR = 2;
+function kidSidestep(ks, dt) {
+  if (!(dt > 0)) return;
+  const vel = k => {
+    if (k._sepPX == null) return null;
+    const vx = (k.pos.x - k._sepPX) / dt, vz = (k.pos.z - k._sepPZ) / dt;
+    return Math.hypot(vx, vz) > 8 ? null : { x: vx, z: vz };   // a jump home is not a step
+  };
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+    const a = ks[i], b = ks[j];
+    if (Math.abs((a.pos.y || 0) - (b.pos.y || 0)) > 1) continue;
+    const rx = b.pos.x - a.pos.x, rz = b.pos.z - a.pos.z;
+    if (rx * rx + rz * rz > KID_SIDE_FAR * KID_SIDE_FAR) continue;
+    const va = vel(a), vb = vel(b);
+    if (!va || !vb) continue;
+    const wx = va.x - vb.x, wz = va.z - vb.z, w = Math.hypot(wx, wz);   // a's motion as b sees it
+    if (w < KID_SIDE_CLOSE) continue;
+    const ux = wx / w, uz = wz / w, s = rx * ux + rz * uz;              // how far a has to go to draw level with b
+    if (s <= 0 || s > KID_SIDE_FAR) continue;
+    const t = s / w;
+    if (t > KID_SIDE_T) continue;
+    const qx = -uz, qz = ux, off = rx * qx + rz * qz, miss = Math.abs(off);   // q is a's right; off, b's side of a's track
+    if (miss >= KID_APART) continue;
+    const side = off > 0.05 ? -1 : 1;   // a steps right (+q) unless b is already on his right
+    const step = Math.min((KID_APART - miss) / 2 / Math.max(t, dt), KID_SIDE_STEP) * dt;
+    const gotA = kidApartStep(a, side * qx, side * qz, step);
+    kidApartStep(b, -side * qx, -side * qz, step + (step - gotA));
+  }
 }
 // one kid's half: his step along (ux, uz), stopped by a wall as his own step is; returns how far apart it took him
 function kidApartStep(k, ux, uz, s) {
