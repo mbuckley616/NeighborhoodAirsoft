@@ -5,6 +5,16 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Blocker — the maps lane is dry again (producer, 2026-12-03)**
+  The maps builder has made no new version since v1.503 (2 Dec, the edge posts' reflective band); every open [maps] item
+  is done or answered, and the critic's 2 Dec run looked at play, so nothing new was filed for maps.
+  - A) **The critic plays the maps the last pass skipped** _(recommended)_: its next weekday 6am run plays the fall and
+    winter season maps, Bellfield, the twins' course, the Northcliff pool and the range, and files what it finds under
+    Found in play as [maps] items with steps; the maps builder takes them from its next run.
+  - B) **Michael plays the maps and leaves notes** on the control room; the producer files them as [maps] items.
+  - C) **Let the maps lane rest**: it ends its runs in a minute until new map work is filed.
+  Recommendation: A. It gets the maps builder real work soonest with nothing for Michael to do.
+
 - **What the play lane builds next, after the head-on sidestep (builder, 2026-12-02)**
   The play lane is out of work again. v1.504 (your A, 2 Dec) has kids step round each other head-on, and it is on
   main with CI green. Every other open play item is done, is a Fable card, or waits on you (D.2's matchmaker deploy,
