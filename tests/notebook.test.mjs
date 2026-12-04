@@ -279,13 +279,13 @@ check('KEEP PLAYING and RESUME go back to the match', await page.evaluate(() => 
 const hud = await page.evaluate(() => {
   const ff = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).fontFamily : null; };
   const bg = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).backgroundColor : null; };
-  return { label: ff('#ammoHud .gun-name'), roster: ff('#rosterHud .label'), number: ff('#ammoHud .ammo-line'), panel: bg('#ammoHud') };
+  return { label: ff('#ammoHud .gun-name'), roster: ff('#rosterHud .r-side-name'), number: ff('#ammoHud .ammo-line'), panel: bg('#ammoHud') };
 });
 check('the HUD\'s labels are in the hand, its numbers in the type they had, its panels dark',
   /NB Hand/.test(hud.label) && /NB Hand/.test(hud.roster) && !/NB/.test(hud.number) && hud.panel === 'rgba(20, 24, 28, 0.92)', hud);
 const cost = await page.evaluate(() => {
   const panels = ['ammoHud', 'rosterHud', 'healthHud', 'loadoutHud', 'stanceHud'].map(id => document.getElementById(id)).filter(p => p && p.offsetParent);
-  const labels = [...document.querySelectorAll('#ammoHud .gun-name, #ammoHud .bag-line, #ammoHud .status, #rosterHud .label, #healthHud .label, #loadoutHud .label, #stanceHud span')]
+  const labels = [...document.querySelectorAll('#ammoHud .gun-name, #ammoHud .bag-line, #ammoHud .status, #rosterHud .r-side-name, #healthHud .label, #loadoutHud .label, #stanceHud span')]
     .map(e => [...e.childNodes].find(n => n.nodeType === 3 && n.data.trim())).filter(Boolean);
   const plain = document.createElement('style');
   plain.textContent = '#hud * { font-family: "Courier New", monospace !important; }';

@@ -276,6 +276,23 @@
   #rosterHud .roster-row.dead .r-dist {
     color: #555;
   }
+  /* v1.510 (D.107): the other side's strip head, and your side's party panel */
+  #rosterHud .roster-side { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 4px; border-bottom: 1px solid var(--ui-border); padding-bottom: 4px; }
+  #rosterHud .r-side-name { color: var(--ui-accent); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+  #partyHud { position: absolute; right: 24px; bottom: 150px; display: none; gap: 6px; flex-direction: row-reverse;
+    flex-wrap: wrap-reverse; max-width: 46vw; pointer-events: none; }
+  #partyHud .pt-kid { background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: 4px; padding: 4px;
+    width: 62px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
+  #partyHud .pt-face { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #4caf64; background: #f3eedd; }
+  #partyHud .pt-name { color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60px; }
+  #partyHud .pt-lives { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; min-height: 7px; }
+  #partyHud .pt-lives .r-pip { width: 6px; height: 6px; border-radius: 50%; background: #4caf64; }
+  #partyHud .pt-lives .r-pip.empty { background: transparent; border: 1px solid #3a6b46; box-sizing: border-box; }
+  #partyHud .pt-lives .r-inf { color: #ddd; font-size: 12px; line-height: 1; }
+  #partyHud .pt-state { color: #bbb; font-size: 9px; letter-spacing: 0; min-height: 10px; white-space: nowrap; overflow: hidden; max-width: 62px; }
+  #partyHud .pt-kid.down { opacity: 0.55; }
+  #partyHud .pt-kid.down .pt-face { filter: grayscale(1); border-color: #666; }
 
   /* === Scenario timer HUD (v1.9) — for survive_timer defend scenarios === */
   #timerHud {
@@ -2549,7 +2566,7 @@
   /* -- v1.288 (D.46): the in-match HUD keeps its dark panels (they read against any sky) and takes the hand for its
      labels only; the numbers stay in the type they had. The bedroom's prompts are on paper: the "E to …" prompt is a
      strip torn off a page, one rule with its line under the words, and the labels over the room are paper tags. -- */
-  #hud :is(#rosterHud .label, #timerHud .timer-label, #healthHud .label, #loadoutHud .label, #ammoHud .gun-name,
+  #hud :is(#rosterHud .label, #rosterHud .r-side-name, #partyHud .pt-name, #timerHud .timer-label, #healthHud .label, #loadoutHud .label, #ammoHud .gun-name,
     #ammoHud .bag-line, #ammoHud .cash-line, #ammoHud .status, #stanceHud, #squadHud .sq-k, #squadHud .sq-hint,
     #rangeHud .rg-k, #rangeHud .rg-hint, #loadoutHud .hint, #tutorialHud .tut-step, #bedroomHud .cash-label, #bedroomHud .bag-label,
     #bedroomHud .pad-line) {
@@ -2636,13 +2653,13 @@
     <div class="status ready" id="ammoStatus">READY</div>
   </div>
   <div id="healthHud">
-    <div class="label">Hits Taken</div>
+    <div class="label" id="healthLabel">Hits Taken</div>
     <div class="hits" id="hitSlots"></div>
   </div>
   <div id="rosterHud">
-    <div class="label">Players on the Field</div>
-    <div id="rosterList"></div>
+    <div id="rosterList"></div>   <!-- v1.510 (D.107): the other side's strip; the label is its first row -->
   </div>
+  <div id="partyHud"></div>   <!-- v1.510 (D.107): your side, faces along the bottom-right corner -->
   <div id="squadHud"></div>   <!-- v1.248 (D.35): the standing order and the walkie's answer -->
   <div id="squadWheel"></div>  <!-- v1.248: hold Q -->
   <div id="rangeHud"></div>  <!-- v1.257: the backyard range -->

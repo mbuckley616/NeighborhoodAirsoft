@@ -795,6 +795,9 @@ function startScenario(built) {
   const _baseLives = (_scDefLives && typeof _scDefLives.playerLives === 'number')
     ? _scDefLives.playerLives : 1;
   Game.player.maxHits = _baseLives + getArmorBonusHits();
+  // v1.509 (D.104): in a team battle you have the kids' lives, each one a full hit pool (one hit plus your armor's)
+  Game.player.livesLeft = livesTeamBattle(Game.scenario.active) ? livesTeamBattleLives(Game.scenario.active) : 0;
+  if (Game.player.livesLeft) Game.player.maxHits = 1 + getArmorBonusHits();
   // v1.26: reset stamina full at match start.
   Game.player.staminaMax = STAMINA_MAX_BASE * (getEquippedShoeStats().staminaMult || 1);
   Game.player.stamina = Game.player.staminaMax;
@@ -1205,6 +1208,7 @@ function endScenario(outcome) {
   document.getElementById('homeHud').style.display = 'none';   // v1.290
   document.getElementById('loadoutHud').style.display = 'none';
   document.getElementById('rosterHud').style.display = 'none';
+  { const pt = document.getElementById('partyHud'); if (pt) { pt.style.display = 'none'; pt._key = null; } }   // v1.510 (D.107)
   if (Game.squadWheel || Game.squadFlashT > 0) closeSquadWheel(false); document.getElementById('squadHud').style.display = 'none';   // v1.248
   document.getElementById('timerHud').style.display = 'none';
   document.getElementById('crosshair').style.display = 'none';
