@@ -182,7 +182,7 @@ function getScenarioBriefing(scenarioId) {
     captainScore: captainOfMatch(scenarioId) ? captainScore(captainOfMatch(scenarioId)) : null,
     tutorial: !!sc.tutorial,                                  // v1.200: no crew name over Seth in the tutorial
     // v1.274 (D.28 step 2): a team match takes your crew; who you left out
-    crewMatch: crewTeamMatch(scenarioId) && crewMembers().length > 0 && matchType(scenarioId) !== 'clutch',   // v1.393: nobody to bench in a CLUTCH
+    crewMatch: crewTeamMatch(scenarioId) && crewMembers().length > 0,   // v1.524 (D.106): no CLUTCH any more, so nobody is out to bench
     benched: crewTeamMatch(scenarioId) ? crewMembers().filter(id => crewBench.has(id)).map(id => CHARACTERS[id].name) : [],
     // v1.393 (D.57 step 1): the match's type, its chip and its one line (why your crew plays, or why not)
     matchType: matchType(scenarioId),
@@ -1322,14 +1322,14 @@ const SCENARIOS = {
   hollow_defend_south_fort_night: {
     region: 'east_roswell', street: 'the_hollow',
     name: 'Chattahoochee River', scenarioName: 'Last One in the Fort',   // v1.406 (D.57 step 4): was Hold the Fort (Night)
-    desc: "Your crew's already tagged out on the sideline. It's you alone in the south fort, pitch dark, and six of Seth's crew are coming, most running full-auto with lights and lasers; they stage close, so a tagged kid is back in seconds. They'll rush the front port and flank through the creek at the same time. Pick a wall, use the windows, swing to whichever side lights up, and survive 90 seconds in the dark.",   // v1.406 (D.57 step 4): for its new sides
+    desc: "You and your crew in the south fort, pitch dark, and Seth's crew are coming, most running full-auto with lights and lasers; they stage close, so a tagged kid is back in seconds. They'll rush the front port and flank through the creek at the same time. Pick a wall, use the windows, swing to whichever side lights up, and survive 90 seconds in the dark.",   // v1.406 (D.57 step 4): for its new sides; v1.524 (D.106): your crew holds it with you
     builderFn: 'buildHollowScene',
     builderArg: 'default',
     timeOfDay: 'night',
     scenarioType: 'defend',
     playerSpawn: 'team_b',
     enemySpawnCluster: 'redoubt_e',
-    crewPosts: ['ffa_7', 'ffa_6'],   // v1.393 (D.57 step 1): CLUTCH, your crew already out on the sideline here
+    crewPosts: ['b_fort', 'ffa_6', 'ffa_7', 'cluster_south', 'b_center'],   // v1.524 (D.106): no CLUTCH; your crew holds it with you, from the day defend's posts
     enemySetup: [
       { charId: 'seth',     weapon: 'ump',     anchor: 'b_center', role: 'attacker' },
       { charId: 'mitchell', weapon: 'ak47',    anchor: 'b_left',   role: 'attacker' },
@@ -2062,7 +2062,7 @@ const SCENARIOS = {
     resultHold: 'the service desk',
     playerSpawn: 'desk',
     enemySpawnCluster: 'cluster_north',
-    crewPosts: ['b_endcap', 'cluster_south'],   // v1.393 (D.57 step 1): CLUTCH, your crew already out on the sideline here
+    crewPosts: ['b_endcap', 'cluster_south'],   // v1.524 (D.106): no CLUTCH; your crew holds the desk with you (they spread round it)
     enemySetup: [
       { charId: 'marcus', weapon: 'ump',     anchor: 'b_deli_s',  role: 'attacker', flank: 'L' },
       { charId: 'jamie',  weapon: 'shotgun', anchor: 'b_frozen_s', role: 'attacker', flank: 'C' },

@@ -2584,6 +2584,13 @@
   #worldMap .sc-card.polaroid .sc-type-crew { background: #c9ecc4; }
   #worldMap .sc-card.polaroid .sc-type-callout { background: #ffd3c4; }
   #worldMap .sc-card.polaroid .sc-type-ffa { background: #d9d0f5; }
+  #worldMap .sc-card.polaroid .sc-type-ffa { max-width: 62%; white-space: normal; text-align: center; line-height: 1.15; }   /* v1.524: EVERYBODY FOR THEMSELVES, on two lines */
+  #worldMap .sc-card.polaroid .sc-type-nocrew { background: #e4e0d4; }
+  /* v1.524 (D.106): who is coming, small faces under the picture; a callout's crew greyed, on the curb */
+  #worldMap .sc-card.polaroid .sc-card-faces { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: -2px 0 3px; min-height: 24px; }
+  #worldMap .sc-card.polaroid .sc-face { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(40,30,20,0.45); }
+  #worldMap .sc-card.polaroid .sc-card-faces.curb .sc-face { filter: grayscale(1); opacity: 0.55; }
+  #worldMap .sc-card.polaroid .sc-faces-note { font-family: var(--nb-hand); font-size: 11px; color: #6a6258; margin-left: 3px; }
   #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-meta { font-size: 12px; }
   #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-foot { display: flex; align-items: flex-end; gap: 4px; margin-top: 2px; }
   #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-pay { font-size: 10px; flex: 1; }

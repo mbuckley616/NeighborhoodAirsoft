@@ -777,14 +777,13 @@ function comesBackMatch() {
 // walks you back to your start as it walks a kid back to his. A life is your whole hit pool: one hit, plus what your
 // armor and head protection add, so in armor a life still takes more than one BB, and each life starts with the full pool.
 // The kinds that already come back keep their own rules (VIP, capture the flag, the Pickup Game, The Last Saturday), and
-// so do the go-cart race, the tutorial, a CLUTCH (your crew starts out: D.106 makes those crew matches or callouts) and
-// online play. Out-is-out matches (1v1s, attacks, defends, free-for-alls, infections) are unchanged: one tag, you're out.
+// so do the go-cart race, the tutorial and online play (v1.524: CLUTCH, which kept its own, is gone, D.106).
+// Out-is-out matches (1v1s, attacks, defends, free-for-alls, infections) are unchanged: one tag, you're out.
 function livesTeamBattle(id) {
   const sc = SCENARIOS[id];
   if (!sc || sc.winCondition !== 'last_team_standing' || sc.ffa) return false;
   if (sc.vip || sc.ctf || sc.pickup || sc.tagSendsHome || sc.race || sc.tutorial) return false;
   if (typeof Net !== 'undefined' && Net.active) return false;
-  if (typeof matchType === 'function' && matchType(id) === 'clutch') return false;
   return true;
 }
 function livesTeamBattleLives(id) {
