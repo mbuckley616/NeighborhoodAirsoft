@@ -1,21 +1,21 @@
 // v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec): every Lives match placed so far
-// (v1.511 Winnmark and Bunratty; v1.512 the Hollow, the market lot and the store; v1.514 Northcliff, the twins' course,
-// Bellfield and the pool, capture the flag's bases being its flag stands; v1.515 Hollins Ridge and Willow Bend; v1.516
+// (v1.511 Winnmark and Bunratty; v1.512 the Hollow, the market lot and the store; v1.516 Northcliff, the twins' course,
+// Bellfield and the pool, capture the flag's bases being its flag stands; v1.517 Hollins Ridge and Willow Bend; v1.518
 // the Pickup Game's team match on every map, day and night, on its template's bases) has its bases in `SCENARIO_BASES`,
 // one a side (a defend's attackers only). For each: the base is inside the play box with room for its 4.2 m disc,
 // nothing a kid bumps into stands within 3 m of its centre (a fort's floor: its `clear`), a kid can walk to it from
 // every start of its side (a 0.5 m grid of the ground a kid's 0.4 m body fits, flooded from the base), and the markers
 // stand there: blue on yours, red on theirs, and no blue in a defend. A one-life match draws no markers.
-// Loading a match takes about 12 s here, so the suite is five parts, bases-1 to bases-5 (every fifth match each; three until v1.516), to
+// Loading a match takes about 12 s here, so the suite is five parts, bases-1 to bases-5 (every fifth match each; three until v1.518), to
 // stay well inside run.mjs's 10 minutes. `ONLY=<id>[,<id>]` checks just those.
 import { boot, check } from './lib/game.mjs';
-export const PARTS = 5;   // v1.516: five, with the Pickup Game's 18 (three ran past the 10 minutes under load)
+export const PARTS = 5;   // v1.518: five, with the Pickup Game's 18 (three ran past the 10 minutes under load)
 export async function checkBases(part) {
 const g = await boot(); const { page } = g;
 await g.bedroom();
 await page.evaluate(() => { Game.persist.crew = CREW_ROSTER.slice(); });   // the most starts each side can have
 let ids = await page.evaluate(() => Object.keys(SCENARIO_BASES));
-// v1.516: the Pickup Game's team match on each map, by day and by night, takes its template's bases
+// v1.518: the Pickup Game's team match on each map, by day and by night, takes its template's bases
 const pickups = (await page.evaluate(() => PICKUP_MAPS.map(m => m.key))).flatMap(k => ['day', 'night'].map(tod => `pickup:${k}:${tod}`));
 ids = ids.concat(pickups);
 if (process.env.ONLY) ids = process.env.ONLY.split(',');
@@ -48,7 +48,7 @@ for (const label of ids) {
     for (const side of ['player', 'enemy']) {
       const b = bases[side], m = marks.filter(k => k.c === COL[side]);
       if (!b) { if (m.length) out.push(`${side}: a marker with no base`); continue; }
-      if (bases.stands) {   // v1.514: capture the flag's bases are its flag stands, with no disc over them
+      if (bases.stands) {   // v1.516: capture the flag's bases are its flag stands, with no disc over them
         const f = Game.scenario.ctf && Game.scenario.ctf.flags[side === 'player' ? 'ours' : 'theirs'];
         if (m.length) out.push(`${side}: a disc over the flag stand`);
         if (!f || Math.hypot(f.base.x - b.x, f.base.z - b.z) > 0.01) out.push(`${side}: stand ${f && [f.base.x, f.base.z]}, base ${b.x},${b.z}`);
@@ -80,7 +80,7 @@ if (!process.env.ONLY && part === 1) {
   const n = await page.evaluate(() => { let n = 0; Game.scene.traverse(o => { if (o.userData && o.userData.baseMarker) n++; }); return n; });
   check('a one-life callout draws no base markers', n === 0, n);
 }
-// v1.516: a pickup free-for-all has no sides, and no bases or markers
+// v1.518: a pickup free-for-all has no sides, and no bases or markers
 if (!process.env.ONLY && part === 2) {
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
   await page.evaluate(() => buildPickupScenario({ map: 'bunratty', mode: 'ffa', ways: 4, tod: 'day', lives: 3, clock: 0 }));
