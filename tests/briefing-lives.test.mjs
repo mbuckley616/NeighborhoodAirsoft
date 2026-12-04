@@ -92,5 +92,47 @@ await g.spin(10);
 const o = await page.evaluate(() => ({ lives: Game.player.livesLeft, team: livesTeamBattle('lot_1v1_marcus') }));
 check('out is out: a 1v1 has no lives for you', !o.team && !o.lives, o);
 
+// v1.510 (D.107, audit 3, Michael: B): the party panel. Your side's faces along the bottom-right corner with pips, the
+// other side a strip ("Seth's crew: 3 left") over each of their kids and his distance; nothing of yours in the strip.
+const party = async () => page.evaluate(() => {
+  stepGame(1 / 60);
+  const box = document.getElementById('partyHud'), strip = document.getElementById('rosterList');
+  const cards = [...box.querySelectorAll('.pt-kid')].map(c => {
+    const cv = c.querySelector('canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let ink = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 0xf3) + Math.abs(d[i + 1] - 0xee) + Math.abs(d[i + 2] - 0xdd) > 60) ink++;
+    return { name: c.querySelector('.pt-name').textContent, pips: c.querySelectorAll('.r-pip:not(.empty)').length, state: c.querySelector('.pt-state').textContent,
+      down: c.classList.contains('down'), ink: +(ink / (cv.width * cv.height)).toFixed(2) };
+  });
+  const S = Game.scenario, mates = S.enemies.filter(e => e.team === 'player'), foes = S.enemies.filter(e => e.team !== 'player');
+  const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+  const over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const pb = r('partyHud');
+  return { shown: getComputedStyle(box).display, cards, mates: mates.map(e => e.name), head: strip.querySelector('.r-side-name')?.textContent,
+    rows: [...strip.querySelectorAll('.roster-row')].map(x => x.querySelector('.r-name').textContent + ' ' + x.querySelector('.r-dist').textContent),
+    foes: foes.map(e => e.name), overlaps: ['ammoHud', 'healthHud', 'rosterHud', 'loadoutHud', 'stanceHud'].filter(id => { const el = document.getElementById(id); return getComputedStyle(el).display !== 'none' && over(pb, r(id)); }) };
+});
+await g.scenario('winnmark_team_3v3');
+await g.spin(10);
+const p0 = await party();
+console.log('   party', JSON.stringify(p0));
+check('the party panel shows you and each kid on your side, each with a face drawn', p0.shown === 'flex' && p0.cards.length === p0.mates.length + 1 && p0.cards[0].name === 'You' && p0.cards.every(c => c.ink > 0.15), p0.cards);
+check('you and your crew carry your lives as pips (3 each)', p0.cards.every(c => c.pips === 3), p0.cards.map(c => c.pips));
+check('the strip is their side ("Their side: 3 left": Seth is with you here), their kids with distances, none of yours', /^Their side: 3 left$/.test(p0.head) && p0.rows.length === p0.foes.length && p0.rows.every(t => /\d(\.\d)?m$/.test(t)) && !p0.mates.some(n => p0.rows.some(t => t.startsWith(n + ' '))), { head: p0.head, rows: p0.rows });
+check('the party panel overlaps no other panel', p0.overlaps.length === 0, p0.overlaps);
+await page.evaluate(() => { Game.player.pos.x += 6; applyBBHit({ canDamage: true, team: 'enemy', owner: 'enemy' }, Game.player);
+  const m = Game.scenario.enemies.find(e => e.team === 'player'); m._graceT = 0; eliminateEnemy(m); });
+const p1 = await party();
+check('tagged, your card and the tagged kid\'s say "walking back", greyed, a pip gone', p1.cards[0].state === 'walking back' && p1.cards[0].down && p1.cards[0].pips === 2 && p1.cards[1].state === 'walking back' && p1.cards[1].pips === 2, p1.cards.slice(0, 2));
+for (const [w, h] of [[1024, 576], [1280, 720]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await g.scenario('hollow_big_battle');
+  await g.spin(10);
+  const big = await party();
+  check(`the biggest battle at ${w}×${h}: ${big.cards.length} cards, overlapping no other panel`, big.cards.length === big.mates.length + 1 && big.overlaps.length === 0, big.overlaps);
+}
+await page.evaluate(() => { Game.mode = 'result'; enterBedroom(); });
+await g.spin(5);
+check('back in the bedroom the party panel is gone', await page.evaluate(() => getComputedStyle(document.getElementById('partyHud')).display === 'none'));
+
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
