@@ -1,26 +1,35 @@
 // v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec): every Lives match placed so far
 // (v1.511 Winnmark and Bunratty; v1.512 the Hollow, the market lot and the store; v1.514 Northcliff, the twins' course,
-// Bellfield and the pool, capture the flag's bases being its flag stands) has its bases in `SCENARIO_BASES`,
+// Bellfield and the pool, capture the flag's bases being its flag stands; v1.515 Hollins Ridge and Willow Bend; v1.516
+// the Pickup Game's team match on every map, day and night, on its template's bases) has its bases in `SCENARIO_BASES`,
 // one a side (a defend's attackers only). For each: the base is inside the play box with room for its 4.2 m disc,
 // nothing a kid bumps into stands within 3 m of its centre (a fort's floor: its `clear`), a kid can walk to it from
 // every start of its side (a 0.5 m grid of the ground a kid's 0.4 m body fits, flooded from the base), and the markers
 // stand there: blue on yours, red on theirs, and no blue in a defend. A one-life match draws no markers.
-// Loading a match takes about 12 s here, so the suite is three parts, bases-1 to bases-3 (every third match each), to
+// Loading a match takes about 12 s here, so the suite is five parts, bases-1 to bases-5 (every fifth match each; three until v1.516), to
 // stay well inside run.mjs's 10 minutes. `ONLY=<id>[,<id>]` checks just those.
 import { boot, check } from './lib/game.mjs';
-export const PARTS = 3;
+export const PARTS = 5;   // v1.516: five, with the Pickup Game's 18 (three ran past the 10 minutes under load)
 export async function checkBases(part) {
 const g = await boot(); const { page } = g;
 await g.bedroom();
 await page.evaluate(() => { Game.persist.crew = CREW_ROSTER.slice(); });   // the most starts each side can have
 let ids = await page.evaluate(() => Object.keys(SCENARIO_BASES));
+// v1.516: the Pickup Game's team match on each map, by day and by night, takes its template's bases
+const pickups = (await page.evaluate(() => PICKUP_MAPS.map(m => m.key))).flatMap(k => ['day', 'night'].map(tod => `pickup:${k}:${tod}`));
+ids = ids.concat(pickups);
 if (process.env.ONLY) ids = process.env.ONLY.split(',');
 else ids = ids.filter((_, i) => i % PARTS === part - 1);
 const bad = [];
-for (const id of ids) {
+for (const label of ids) {
+  let id = label;
+  if (label.startsWith('pickup:')) {
+    const [, map, tod] = label.split(':'); id = 'pickup_game';
+    await page.evaluate(([map, tod]) => buildPickupScenario({ map, mode: 'teams', size: pickupMaxSize(PICKUP_MAPS.find(m => m.key === map)), tod, lives: 3, clock: 0 }), [map, tod]);
+  }
   await g.scenario(id);
   const r = await page.evaluate((id) => {
-    const bases = scenarioBases(id), B = Game.scenario.bounds, S = 0.5, out = [];
+    const bases = scenarioBases(id) || {}, B = Game.scenario.bounds, S = 0.5, out = [];
     const nx = Math.ceil((B.maxX - B.minX) / S), nz = Math.ceil((B.maxZ - B.minZ) / S);
     // each cell is tested when the flood first reaches it (2 = not yet), so a base near its starts costs a few hundred
     const fc = new Uint8Array(nx * nz).fill(2);
@@ -57,10 +66,11 @@ for (const id of ids) {
           if (!seen[k] && isFree(k)) { seen[k] = 1; q.push(k); want.delete(k); } } }
       for (const s of want.values()) out.push(`${side}: start ${s.x.toFixed(1)},${s.z.toFixed(1)} can't walk to the base`);
     }
+    if (!scenarioBases(id)) out.push('no bases');
     return { out, n: starts.player.length + starts.enemy.length };
   }, id);
-  if (r.out.length) bad.push(`${id}: ${r.out.join('; ')}`);
-  console.log(`  ${id}: ${r.n} starts${r.out.length ? ' — ' + r.out.join('; ') : ', ok'}`);
+  if (r.out.length) bad.push(`${label}: ${r.out.join('; ')}`);
+  console.log(`  ${label}: ${r.n} starts${r.out.length ? ' — ' + r.out.join('; ') : ', ok'}`);
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
 }
 check(`part ${part}: every base of ${ids.length} matches is clear, in the box, walkable from its side's starts, and marked`, bad.length === 0, bad);
@@ -69,6 +79,14 @@ if (!process.env.ONLY && part === 1) {
   await g.scenario('winnmark_seth_shotgun_duel');
   const n = await page.evaluate(() => { let n = 0; Game.scene.traverse(o => { if (o.userData && o.userData.baseMarker) n++; }); return n; });
   check('a one-life callout draws no base markers', n === 0, n);
+}
+// v1.516: a pickup free-for-all has no sides, and no bases or markers
+if (!process.env.ONLY && part === 2) {
+  await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
+  await page.evaluate(() => buildPickupScenario({ map: 'bunratty', mode: 'ffa', ways: 4, tod: 'day', lives: 3, clock: 0 }));
+  await g.scenario('pickup_game');
+  const r = await page.evaluate(() => { let n = 0; Game.scene.traverse(o => { if (o.userData && o.userData.baseMarker) n++; }); return { n, b: scenarioBases('pickup_game') }; });
+  check('a pickup free-for-all has no bases and draws no markers', r.n === 0 && r.b === null, r);
 }
 check('no page errors', g.errs.length === 0, g.errs.slice(0, 3));
 await g.close();

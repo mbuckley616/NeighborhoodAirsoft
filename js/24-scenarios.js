@@ -2295,5 +2295,11 @@ const SCENARIO_BASES = {
 };
 // v1.511 (D.105): a match's bases, or null where none are placed yet
 function scenarioBases(id) {
+  // v1.516 (D.105, the last part): the Pickup Game's team match is its map's template match (`PICKUP_MAPS`, its starts
+  // and huddle), so it takes that match's bases, day or night; its free-for-all has no sides and no bases
+  if (id === 'pickup_game') {
+    const sc = SCENARIOS.pickup_game, m = sc && sc.pickup && !sc.ffa && typeof PICKUP_MAPS !== 'undefined' && PICKUP_MAPS.find(k => k.key === sc.pickup.map);
+    return (m && SCENARIO_BASES[m.template]) || null;
+  }
   return SCENARIO_BASES[id] || null;
 }
