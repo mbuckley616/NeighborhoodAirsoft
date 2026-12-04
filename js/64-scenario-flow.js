@@ -176,8 +176,10 @@ function enterScenario(scenarioId) {
     // off the first kid's, not on it: the two walked to one point and stood in each other (Friday Night Lights' Nathan
     // and Malik 0.01 m apart for 6-8 s in 8 of 8 rounds, later Caleb and Brooke for up to 4.5 s).
     const takenPosts = {};
+    const dealt = ffaDealStarts(sc, built, playerSpawnPos, scenarioId);   // v1.506 (D.102): a full free-for-all deals its hidden starts fresh each round
+    Game.scenario.ffaDeal = dealt ? dealt.map(es => { const p = built.placements[es.anchor].pos; return [es.charId, es.anchor, p.x, p.z]; }) : null;
 
-    for (const es of sc.enemySetup) {
+    for (const es of (dealt || sc.enemySetup)) {
       const placement = built.placements[es.anchor];
       if (!placement) {
         console.warn(`Scenario ${scenarioId}: unknown anchor "${es.anchor}"`);
@@ -724,6 +726,37 @@ function drawIntroFieldMap(built, playerSpawnPos) {
       ctx.stroke();
     }
   }
+}
+
+// v1.506 (D.102, the critic's proposal of 20 Oct, Michael: A): in a full free-for-all the hidden starts stay where they
+// are, but which kid stands on which is shuffled every time the match is entered, so the same AK isn't round the same
+// hedge on every replay (Sean's AK tagged the critic in 5 of 6 Last Kid Standing rounds, Eric's MP5 5 of 6 in the
+// Ten-Way). Every start passes the hidden rule whoever stands on it. The Pickup Game keeps its order (its subsets are
+// laid out in that order), and so does a match online, where both games must place the same kid on the same start.
+// The start nearest yours keeps the kid the match puts there: whoever stands on it sets how soon a player standing at his
+// start is found (the rule is nobody in 8 s, on the lot 6 s), and a probe of 12 deals each way had an AK or a shotgun
+// dealt there tag you in 2.4-5.1 s on the lot and 6.9 s in the Hollow. The others are dealt among the rest of the starts.
+// So does a start listed in FFA_KEEP: Bunratty's ffa_5 sends its kid at Mitchell along a line past your start, and with
+// Chris dealt there he tagged a player standing at his start in 4.1-6.0 s in 3 of 12 rounds (v1.389 put Owen there for
+// that). The kids' setup is copied, never the shared scenario's own. Returns the dealt setup, or null for no deal.
+const FFA_KEEP = { bunratty_ffa: ['ffa_5'] };
+function ffaDealStarts(sc, built, youAt, id) {
+  if (!sc || !sc.ffa || sc.pickup || sc.net || sc.online || sc.coop || (typeof Net !== 'undefined' && Net.active)) return null;
+  const es = sc.enemySetup || [];
+  if (es.length < 2 || !es.every(e => /^ffa_\d+$/.test(e.anchor || '') && !e.spawnAt && !e.perch && built.placements[e.anchor])) return null;
+  const anchors = es.map(e => e.anchor);
+  let keep = -1;
+  if (youAt) {
+    const d = a => { const p = built.placements[a].pos; return Math.hypot(p.x - youAt.x, p.z - youAt.z); };
+    keep = anchors.reduce((b, a, i) => b < 0 || d(a) < d(anchors[b]) ? i : b, -1);
+  }
+  const held = FFA_KEEP[id] || [];
+  const free = anchors.map((a, i) => i).filter(i => i !== keep && !held.includes(anchors[i]));
+  for (let k = free.length - 1; k > 0; k--) {
+    const j = Math.floor(gameRandom() * (k + 1)), x = free[k], y = free[j];
+    const t = anchors[x]; anchors[x] = anchors[y]; anchors[y] = t;
+  }
+  return es.map((e, i) => Object.assign({}, e, { anchor: anchors[i] }));
 }
 
 function startScenario(built) {
