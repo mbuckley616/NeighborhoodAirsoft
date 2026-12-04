@@ -781,7 +781,8 @@ function ffaDealStarts(sc, built, youAt, id) {
 // chosen to keep it out of a line of fire: Protect Ryan's red side comes back behind the east car (v1.178, D.18,
 // Michael: C), where Sean's fire from his six spots lands 0 of 720 BBs; at the red base (28.5, 7) 29 of 720 land.
 // Until the maps lane moves that base (Found in play), they keep their start.
-const BASE_WALK_KEEPS_START = { 'bunratty_vip:enemy': true };
+// v1.522: the maps lane moved it behind the car (24-scenarios), so no side keeps its start now; the table stays for the next.
+const BASE_WALK_KEEPS_START = {};
 function startScenario(built) {
   if (Game.paused) closePauseMenu();   // v1.239
   Game.mode = 'scenario';

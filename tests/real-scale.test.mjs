@@ -143,6 +143,18 @@ check('Bunratty: Michael\'s house is the big one (main block 15 x 12 m, the gara
 check('Bunratty: his terrace lies a storey (3.2 m) under the main floor, the lawn a metre and more under that', Math.abs(hero.F - hero.T - 3.2) < 0.05 && hero.lawn < hero.T - 1.1, hero);
 check('Bunratty: from the bulb a kid can walk to the motor court, down the side yard, under the deck, to the terrace\'s end and the lawn', Object.entries(hero.reach).every(([k, v]) => k === 'pool' ? !v : v), hero.reach);
 check('Bunratty: nowhere a kid can walk on the lot does the ground step more than 0.45 m in half a metre', hero.step <= 0.45, hero);
+// v1.521 (the critic's maps pass, 4 Dec): the patio umbrellas' poles on his pool deck stop you (you walked 6.2 m east
+// straight through the one at (26.4, 34.4)); stood 0.8 m west of it facing east, 3 s of W leaves you short of the pole
+const pole = await page.evaluate(() => {
+  for (const e of Game.scenario.enemies || []) e.update = () => {};
+  const P = Game.player, T = Game.scenario.groundY(25.6, 34.4);
+  P.pos.set(25.6, T, 34.4); if (P.vel) P.vel.set(0, 0, 0); P.onGround = true; P.yaw = -Math.PI / 2; stepGame(1 / 60);
+  const x0 = P.pos.x;
+  for (let f = 0; f < 180; f++) { Game.keys.KeyW = true; P.yaw = -Math.PI / 2; stepGame(1 / 60); }
+  Game.keys.KeyW = false;
+  return { x0: +x0.toFixed(2), x: +P.pos.x.toFixed(2), z: +P.pos.z.toFixed(2), y: +(P.pos.y - T).toFixed(2), poles: P.obstacles.filter(o => o.umbrellaPole).length };
+});
+check('Bunratty: the two patio umbrellas on his pool deck have poles you can\'t walk through', pole.poles === 2 && pole.x < 26.4 && Math.abs(pole.x0 - 25.6) < 0.2, pole);
 // v1.305 (D.51 step 2): the street's other six houses at about real size, in the guide's three styles; every lot's
 // backyard anchor and every start stands clear of them, and a kid can walk to each from the bulb
 const street = await page.evaluate(() => {

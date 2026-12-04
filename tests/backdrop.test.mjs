@@ -100,8 +100,11 @@ for (const [id, fn] of [['bunratty_sean', 'Bunratty'], ['lot_1v1_marcus', 'Marke
 // every 3 m, 0.35 m past the edge, wherever nothing solid stands there (Hollins Ridge's look); one draw call, none solid.
 // The critic's spots: each had nothing visible at the edge, so each gets a post within 3 m of where you stop.
 const EDGE = [['buildBunrattyCourtScene', -1, 1], ['buildNorthcliffScene', 1, -3.5], ['buildHollowScene', -1, -30],
-  ['buildMarketLotScene', -1, 0], ['buildWinnmarkCourtScene', 0, 0]];   // Winnmark's west stop is at its hedge: no spot
-const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z]) => {
+  ['buildMarketLotScene', -1, 0], ['buildWinnmarkCourtScene', 0, 0],   // Winnmark's west stop is at its hedge: no spot
+  // v1.520 (the critic's maps pass, 4 Dec): the pool and Stoneglen Close; each stop [x, z] gets a post within 3 m
+  ['buildNorthcliffPoolScene', 1, 0, [[3.5, -21], [-33, -17], [-33, 5]]],
+  ['buildTwinsCourseScene', 1, 0, [[-8.8, 16.4], [17.5, 0], [-17.5, 0]]]];
+const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z, stops]) => {
   const built = withSeededRandom(fn, () => window[fn](undefined, 'day')), B = built.bounds, m = built.edgePosts;
   if (!m) return { fn, none: true };
   const p = new THREE.Vector3(), M = new THREE.Matrix4(), ex = side < 0 ? B.minX : B.maxX;
@@ -113,6 +116,11 @@ const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z]) => {
     if (Math.abs(p.y - 0.275 - (built.groundY ? built.groundY(p.x, p.z) : 0)) < 0.01) onGround++;
     nearest = Math.min(nearest, Math.hypot(p.x - ex, p.z - z));
   }
+  if (stops) nearest = Math.max(...stops.map(([sx, sz]) => {   // the farthest of the stops from its nearest post
+    let n = 1e9;
+    for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); p.setFromMatrixPosition(M); n = Math.min(n, Math.hypot(p.x - sx, p.z - sz)); }
+    return n;
+  }));
   solid = built.obstacles.filter(o => o.mesh === m).length;
   // v1.503 (C.7): a band near each post's top, a child of the posts (the race's hide takes both), plain by day, glowing
   // faintly by night so the line reads at 12 m where no lamp reaches

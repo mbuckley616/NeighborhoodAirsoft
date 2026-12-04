@@ -2222,7 +2222,10 @@ const SCENARIO_BASES = {
   bunratty_team_2v4:        { player: { x: -22, z: -1 },    enemy: { x: 25.5, z: 2 } },
   bunratty_team_4v4:        { player: { x: -22, z: -1 },    enemy: { x: 30, z: -3 } },
   bunratty_night_team_2v2:  { player: { x: -20.5, z: -1.5 },enemy: { x: 33, z: -17.5 } },
-  bunratty_vip:             { player: { x: -25, z: -1.5 },  enemy: { x: 28.5, z: 7 } },
+  // v1.522 (Found in play, from v1.514): the red base behind the east car, 1.7 m east of Owen's start (v1.178, D.18,
+  // Michael: C), where the car's body is in every line from Sean's six spots: 0 of 720 of his BBs reach a kid on it, 9-63
+  // at the old (28.5, 7). 2 m of room there (the car west, the trunks east), as a fort floor's own room.
+  bunratty_vip:             { player: { x: -25, z: -1.5 },  enemy: { x: 39.2, z: -1.8, clear: 2 } },
   last_saturday:            { player: { x: -22, z: -1.5 },  enemy: { x: 31.5, z: -5 } },
   bunratty_hold_the_fort:   {                               enemy: { x: -34.5, z: 0 } },
   bunratty_pincer:          {                               enemy: { x: -34.5, z: 1 } },
@@ -2241,7 +2244,11 @@ const SCENARIO_BASES = {
   hollow_full_auto_mayhem:  { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
   fall_hw_leaves:           { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
   fall_hw_big:              { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
-  hollow_defend_south_fort: {                               enemy: { x: 26, z: -2 } },
+  // v1.523 (Found in play, from v1.514): the day defend's tagged attackers run back to the north fort (B.13,
+  // `enemyRespawnCluster`), so their marker stands there, on the fort's floor as in the Hollow's team matches, 3.6 m
+  // from cluster_north where their ring is (too near the box's edge for the disc); they still open from the east bank.
+  // The night one has no such run: they come back where they huddle, and its base stays there.
+  hollow_defend_south_fort: {                               enemy: { x: -2, z: -30, clear: 1.5 } },
   hollow_defend_south_fort_night: {                         enemy: { x: 23.5, z: -3.5 } },
   // v1.512 (D.105): the Riverside Market lot: yours at the road end, theirs at their huddle by the box truck or the store
   lot_team_3v3:             { player: { x: 36.5, z: 14.5 }, enemy: { x: 4, z: -22.5 } },

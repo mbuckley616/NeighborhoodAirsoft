@@ -177,9 +177,11 @@ check('tagged, you walk to your side\'s base ("BACK TO YOUR BASE · N m") and ar
 await g.scenario('hollow_defend_south_fort');
 const hdf = await page.evaluate(() => {
   const a = Game.scenario.enemies.filter(e => (e.team || 'enemy') === 'enemy'), c = Scenes.scenarios.hollow_defend_south_fort.placements.cluster_north.pos;
-  return { far: Math.max(...a.map(e => Math.hypot(e._respawnPos.x - c.x, e._respawnPos.z - c.z))).toFixed(1) };
+  const b = scenarioBases('hollow_defend_south_fort').enemy;
+  return { far: Math.max(...a.map(e => Math.hypot(e._respawnPos.x - c.x, e._respawnPos.z - c.z))).toFixed(1), base: +Math.hypot(b.x - c.x, b.z - c.z).toFixed(1) };
 });
-check('the Hollow\'s south fort: tagged attackers still run to the north fort (B.13), not to their base on the bank', +hdf.far < 4, hdf);
+// v1.523: their marker moved from the bank to the north fort, where they come back (it had stood where they open)
+check('the Hollow\'s south fort: tagged attackers still run to the north fort (B.13), where their marker now stands', +hdf.far < 4 && hdf.base < 4, hdf);
 // v1.518: every Lives match has its bases now (D.105); a pickup free-for-all, with lives and no sides, has none
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
 await page.evaluate(() => buildPickupScenario({ map: 'bunratty', mode: 'ffa', ways: 4, tod: 'day', lives: 3, clock: 0 }));
