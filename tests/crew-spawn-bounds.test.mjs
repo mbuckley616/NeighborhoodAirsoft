@@ -27,7 +27,9 @@ let ids = await page.evaluate(([posts, season, name]) => Object.keys(SCENARIOS).
 // v1.524 (D.106): the two CLUTCH defends turned crew made it 14 matches with posts, 28 entries, past run.mjs's 10 minutes:
 // tests/crew-spawn-bounds-posts.test.mjs takes the first 7 in ladder order, -posts-2 (CSB_POSTS = 2) the last 7
 const postsAll = ids.length;
-if (POSTS && !SEASON) ids = globalThis.CSB_POSTS === 2 ? ids.slice(7) : ids.slice(0, 7);
+// v1.526 (D.111): Winnmark's three holds turned crew make it 17: -posts takes the first 6, -posts-2 the next 6, -posts-3
+// (CSB_POSTS = 3) the last 5
+if (POSTS && !SEASON) ids = globalThis.CSB_POSTS === 3 ? ids.slice(12) : globalThis.CSB_POSTS === 2 ? ids.slice(6, 12) : ids.slice(0, 6);
 const out = [], near = [];
 for (const crew of ['all', 'first']) for (const id of ids) {
   await page.evaluate(([all, crew, id]) => { Game.persist.crew = crew === 'all' ? all.slice() : crewFirstTime(id); Game.persist.completed = {}; crewBench.clear(); }, [ALL, crew, id]);
@@ -69,7 +71,7 @@ for (const crew of ['all', 'first']) for (const id of ids) {
 }
 const bad = out.filter(r => r.out.length);
 console.log('   allies with all five:', JSON.stringify(Object.fromEntries(out.map(r => [r.id, r.allies]))));
-check(`${ids.length} team matches entered with all five in the crew`, (SEASON ? ids.length >= 1 : (POSTS ? postsAll === 14 && ids.length === 7 : ids.length === 32)) && /* v1.318: + Night Swim */ out.every(r => r.kids > 0), ids.length);
+check(`${ids.length} team matches entered with all five in the crew`, (SEASON ? ids.length >= 1 : (POSTS ? postsAll === 17 && ids.length === (globalThis.CSB_POSTS === 3 ? 5 : 6) : ids.length === 32)) && /* v1.318: + Night Swim */ out.every(r => r.kids > 0), ids.length);
 check('every kid starts inside the field in every one', bad.length === 0, bad);
 check('no two kids start under 1.4 m apart (all five, and the first-time crew; 1.0 m beside the huddle, 0.75 m inside it), nor two of one side hold one post', near.length === 0, near);
 

@@ -34,7 +34,7 @@ const fin = Object.fromEntries(finales.map(r => [r.id, `${r.ours}v${r.theirs}`])
 console.log('   finales, first time:', JSON.stringify(fin));
 // v1.393 (D.57 step 1): + the 12 solo matches your crew now plays and the 2 CLUTCH, which have their own rules
 // (tests/match-type.test.mjs): their side at least yours, and a CLUTCH's sides as its own
-check('46 team matches on the ladder (v1.318: + Night Swim; v1.393: + 14 with crewPosts), 8 of them a zone\'s finale', rule.length === 46 && finales.length === 8 && rule.filter(r => r.posts).length === 14, rule.length);
+check('49 team matches on the ladder (v1.318: + Night Swim; v1.393: + 14 with crewPosts; v1.526: + Winnmark\'s 3 holds), 8 of them a zone\'s finale', rule.length === 49 && finales.length === 8 && rule.filter(r => r.posts).length === 17, rule.length);
 // v1.490 (D.96): the fall's and winter's team matches are the summer's replayed (SEASON_CHAPTERS) with your whole crew by
 // then; their side is sized for that crew as the summer's is for yours, never less than the match's own margin (First Snow
 // is the summer's 2 v 1, so one short), and in an attack or a defence (crewPosts) at least yours, as the summer's rule
@@ -76,12 +76,16 @@ const fixed = await page.evaluate(() => {
     const n = crew => { Game.persist.crew = crew; return crewSetup(id).filter(e => e.team !== 'player').length; };
     Game.persist.completed = {};
     const a = n([]), b = n(crewFirstTime(id)), c = n(CREW_ROSTER.slice());
+    // v1.526 (D.111, Michael: A, 4 Dec): Winnmark's three holds have no first-time crew (Eric joins after them), so their side
+    // grows to yours on a replay with your crew, as the season copies' six: never fewer than their own, never fewer than yours
+    const grows = SCENARIOS[id].crewPosts && !crewFirstTime(id).length;
+    if (grows) { if (a !== b || c < a || c < CREW_ROSTER.length + 1) bad.push(`${id}: ${a}/${b}/${c} (grows)`); continue; }
     if ((a !== b || b !== c) && !DOWN_TWO.has(id)) bad.push(`${id}: ${a}/${b}/${c}`);   // v1.406: Down Two grows with you
   }
   Game.persist.crew = [];
   return bad;
 });
-check('their side is fixed in every team match: the same with nobody, the first-time crew or all five', fixed.length === 0, fixed);
+check('their side is fixed in every team match: the same with nobody, the first-time crew or all five (Winnmark\'s three holds grow to yours)', fixed.length === 0, fixed);
 
 // A replay with all five is easy, as the spec says; your side is never smaller than the first time
 let s = await count('bunratty_team_2v4', ALL, []);

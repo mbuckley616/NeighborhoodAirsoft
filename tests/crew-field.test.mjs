@@ -32,7 +32,8 @@ check(`with all five in, the ${same.solo} solo matches (the tutorial among them)
 // 32 since v1.318's Night Swim (the twins on your side at the pool); 46 since v1.393 (D.57 step 1): + the 12 solo matches
 // your crew now plays and the 2 CLUTCH ones (`crewPosts`), so 32 solo matches are left, none changed by the crew
 // v1.486 (D.96): the 46 and 32 are the summer's; the fall and winter add 22 team matches and 2 solo ones
-check(`${same.team} team matches take the crew (+ ${same.seasonTeam} in the fall and winter), Juggernauts and Two Against the World among them`, same.team === 46 && same.solo === 32 && same.seasonTeam >= 1 && same.jugg && same.out, same);
+// v1.526 (D.111): 49 and 29, with Winnmark's three holds your crew plays once Eric has joined
+check(`${same.team} team matches take the crew (+ ${same.seasonTeam} in the fall and winter), Juggernauts and Two Against the World among them`, same.team === 49 && same.solo === 29 && same.seasonTeam >= 1 && same.jugg && same.out, same);
 
 const sides = (id, crew, bench) => page.evaluate(([id, crew, bench]) => {
   Game.persist.crew = crew; crewBench.clear(); (bench || []).forEach(k => crewBench.add(k));

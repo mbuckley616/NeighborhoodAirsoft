@@ -23,8 +23,8 @@ check(`every one of the ${all.length} ladder matches but the tutorials has a typ
 const n = t => all.filter(r => r.type === t).length;
 const counts = { crew: n('crew'), callout: n('callout'), ffa: n('ffa'), nocrew: n('nocrew'), other: all.filter(r => r.type && !['crew', 'callout', 'ffa', 'nocrew'].includes(r.type)).length };
 // (Winnmark's four team matches with Seth are CREW on a replay with your crew in, NO CREW YET before)
-check('three kinds, with Eric, Sean and Nick in: 47 crew (the two old CLUTCH defends among them), 22 callouts (Winnmark\'s 10 solos and the night lane among them), 7 everybody for themselves, no other kind',
-  counts.crew === 47 && counts.callout === 22 && counts.ffa === 7 && counts.nocrew === 0 && counts.other === 0, counts);
+check('three kinds, with Eric, Sean and Nick in: 50 crew (the two old CLUTCH defends and, v1.526, Winnmark\'s three holds among them), 19 callouts (Winnmark\'s 7 solos and the night lane among them), 7 everybody for themselves, no other kind',
+  counts.crew === 50 && counts.callout === 19 && counts.ffa === 7 && counts.nocrew === 0 && counts.other === 0, counts);
 const fresh = await page.evaluate(() => { Game.persist.crew = []; return ZONE_LADDER.flatMap(z => PIN_SCENARIO_GROUPS[z.key]).filter(id => matchType(id) === 'nocrew').map(id => [id, matchTypeLine(id), findScenarioListContext(id).group]); });
 check('before Eric joins, Winnmark\'s matches (and only Winnmark\'s) say NO CREW YET, "the new kid"', fresh.length >= 10 &&
   fresh.every(r => r[2] === 'winnmark_court') && fresh.find(([id]) => id === 'winnmark_cul_de_sac')[1] === "You're the new kid on Seth's street.", fresh);
@@ -55,10 +55,10 @@ const turned = await page.evaluate(() => {
 });
 const badTurned = turned.filter(t => !t.posts || !t.noCrewThere || t.ours.split(',').length < t.crew || t.theirs < t.own || (t.first && t.theirs < t.ours.split(',').length + 1));
 // v1.490 (D.96): the fall's and winter's copies of these (SEASON_CHAPTERS) are held to the same rule; the summer's were 12
-// (v1.524: 14, with the two old CLUTCH defends)
+// (v1.524: 14, with the two old CLUTCH defends; v1.526: 17, with Winnmark's three holds)
 const summerTurned = turned.filter(t => !t.season).length / 2, seasonTurned = turned.filter(t => t.season).length / 2;
 check(`the ${summerTurned} solo matches turned crew (+ ${seasonTurned} in the fall and winter): your crew at the match's posts, none of them on the other side, their side at least yours the first time through`,
-  summerTurned === 14 && seasonTurned >= 1 && badTurned.length === 0, badTurned.length ? badTurned : turned.filter(t => t.crew === 5).map(t => `${t.id} ${t.ours.split(',').length + 1}v${t.theirs}`));
+  summerTurned === 17 && seasonTurned >= 1 && badTurned.length === 0, badTurned.length ? badTurned : turned.filter(t => t.crew === 5).map(t => `${t.id} ${t.ours.split(',').length + 1}v${t.theirs}`));
 
 // v1.507 (Found in play, the consistency audit §3): the Leaf-Pile Fort and the Treehouse in the Snow are holds your crew
 // plays (they wore 1V1 CALLOUT, from summer matches with no allies): CREW on the card, your crew at the season's posts
@@ -73,6 +73,23 @@ const seasonHolds = await page.evaluate(() => ['fall_wk_leaf_fort', 'winter_wk_t
 }));
 check('the two season holds: CREW, "Your crew\'s in", all five at the posts, 6 v 6', seasonHolds.every(r => r.type === 'crew' && r.chip === 'CREW' &&
   /^Your crew's in/.test(r.line) && r.ours === 5 && r.posts && r.theirs === 6), seasonHolds);
+
+// v1.526 (D.111, Michael: A on "Winnmark's three solo defends", 4 Dec): The Treehouse, the Cul-de-Sac and Last Stand are
+// solo holds (NO CREW YET) until Eric joins; after, your crew holds each fort with you from its posts, and the street's side
+// grows to at least yours as it takes the field (Eric joins after them, so they have no first-time crew to size it)
+const wkHolds = await page.evaluate(() => ['winnmark_defend_treehouse', 'winnmark_defend_culdesac', 'winnmark_last_stand'].map(id => {
+  const side = () => { const s = crewSetup(id), ours = s.filter(e => e.team === 'player');
+    return { type: matchType(id), ours: ours.length, posts: ours.every(e => SCENARIOS[id].crewPosts.includes(e.anchor)), theirs: s.length - ours.length }; };
+  Game.persist.crew = []; const solo = side();
+  Game.persist.crew = ['eric']; const one = side();
+  Game.persist.crew = CREW_ROSTER.slice(); const all = side();
+  Game.persist.crew = [];
+  return { id, own: SCENARIOS[id].enemySetup.length, solo, one, all };
+}));
+check("Winnmark's three holds: NO CREW YET and alone before Eric; CREW with him, your crew at the posts, their side at least yours (6 v 6 with all five)",
+  wkHolds.every(r => r.solo.type === 'nocrew' && r.solo.ours === 0 && r.solo.theirs === r.own &&
+    r.one.type === 'crew' && r.one.ours === 1 && r.one.posts && r.one.theirs === Math.max(r.own, 2) &&
+    r.all.type === 'crew' && r.all.ours === 5 && r.all.posts && r.all.theirs === 6), wkHolds);
 
 // Each map card shows its chip; the briefing shows its line
 const cards = await page.evaluate(() => {
@@ -159,6 +176,18 @@ await g.spin(1800);
 const fought = await page.evaluate(() => { [spawnEnemyBB, applyBBHit] = window._mtOrig; return { shots: window._mtShots, mode: Game.mode, t: +Game.scenario.roundTime.toFixed(1) }; });
 check('Customer Service with all five: they start round the desk, in the fight (not out on a sideline), and fire on the push',
   cl.n === 5 && cl.live === 5 && cl.near < 12 && cl.theirs >= 5 && cl.hasAlly && fought.shots > 0, { cl, fought });
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+await g.spin(3);
+// v1.526 (D.111): Defend the Treehouse with all five: they take the field round the fort, alive, against six
+await g.scenario('winnmark_defend_treehouse');
+const th = await page.evaluate(() => {
+  const p = Game.player.pos, ours = Game.scenario.enemies.filter(e => e.team === 'player');
+  return { n: ours.length, near: +Math.max(...ours.map(e => { const s = e.startAt || e.pos; return Math.hypot(s.x - p.x, s.z - p.z); })).toFixed(1),
+    theirs: Game.scenario.enemies.filter(e => e.team !== 'player').length };
+});
+await g.spin(600);
+const th2 = await page.evaluate(() => ({ mode: Game.mode, live: Game.scenario.enemies.filter(e => e.team === 'player' && e.health > 0).length }));
+check('Defend the Treehouse with all five: your five start round the fort, 6 v 6, and the hold runs', th.n === 5 && th.near < 15 && th.theirs === 6 && th2.live >= 1, { th, th2 });
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
