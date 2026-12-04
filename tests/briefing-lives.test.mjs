@@ -190,5 +190,25 @@ const nc = await page.evaluate(() => ({ home: Game.scenario.playerHome, bases: s
   kids: Game.scenario.enemies.filter(e => e._respawnPos).length }));
 check('a match with no bases (a pickup free-for-all) keeps the walk to your start and the kids\' own starts', nc.home === null && nc.bases === null && nc.kids === 0, nc);
 
+// v1.525 (D.104, its last piece): the map card's lives line. Every Lives match says "back to base", an Out-is-out one its
+// lives; in armor the card says how many hits a life is (or the whole pool, out is out)
+const cards = await page.evaluate(() => {
+  const meta = id => { const m = renderScenarioCard(id, 1, false, []).match(/sc-card-meta">([\s\S]*?)<\/div>/); return m ? m[1].replace(/<[^>]+>/g, '') : ''; };
+  const ids = Object.keys(SCENARIOS).filter(id => !SCENARIOS[id].pickup);
+  const team = ids.filter(id => livesTeamBattle(id) && livesTeamBattleLives(id) > 1);
+  const wrongTeam = team.filter(id => !meta(id).includes('♥ ' + livesTeamBattleLives(id) + ', back to base'));
+  const vip = ids.filter(id => SCENARIOS[id].vip || SCENARIOS[id].ctf).filter(id => !/♥ ∞, back to base/.test(meta(id)));
+  const out = ['lot_1v1_marcus', 'winnmark_seth_house', 'winnmark_ffa'].map(meta);
+  const bare = { team: meta('winnmark_team_3v3'), last: meta('last_saturday') };
+  const real = getArmorBonusHits; getArmorBonusHits = () => 2;
+  const armor = { team: meta('winnmark_team_3v3'), out: meta('lot_1v1_marcus') };
+  getArmorBonusHits = real;
+  return { team: team.length, wrongTeam, vip, out, bare, armor };
+});
+check('every team battle\'s card says its lives, "♥ N, back to base" (was "♥ 1 life" since v1.509)', cards.team >= 40 && cards.wrongTeam.length === 0, cards);
+check('VIP and capture the flag say "♥ ∞, back to base"; The Last Saturday "♥ 3, back to base"', cards.vip.length === 0 && /♥ 3, back to base$/.test(cards.bare.last), cards);
+check('an Out-is-out card keeps "♥ 1 life"', cards.out.every(t => /♥ 1 life$/.test(t)), cards.out);
+check('in armor (+2) the card says each life is 3 hits, and a 1v1\'s life 3 hits in all', /♥ 3, back to base \(3 hits a life with armor\)$/.test(cards.armor.team) && /♥ 1 life \(3 hits with armor\)$/.test(cards.armor.out), cards.armor);
+
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

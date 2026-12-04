@@ -5,6 +5,17 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Winnmark's three solo defends: your crew watches, or holds with you? (play builder, 2026-12-04; v1.524's Still open)**
+  Since v1.524 (audit 2, your A) every match is Crew, Callout or Everybody for themselves. Winnmark's three solo defends,
+  The Treehouse, the Cul-de-Sac and Last Stand, became callouts once you have a crew: "your crew watches from the curb",
+  you hold alone. Audit 2's own list put "every team match **and defend**" under Crew, and the two season
+  copies of these holds (The Leaf-Pile Fort, The Treehouse in the Snow) already play 6 v 6 with your crew since v1.507.
+  A) Your crew holds with you once you have one: posts round each fort (maps lane, `crewPosts`), the street making the
+     other side at least as big as yours, as the season copies; the first time through, before Eric, they stay solo
+     _(recommended: it matches the audit's list and the season copies)_
+  B) Leave them callouts: early Winnmark keeps its solo holds, the crew watches
+  C) Crew for the Cul-de-Sac and Last Stand only; The Treehouse stays a solo hold (it is Seth's lesson in holding)
+
 ## Answered
 
 - **Audit 1 of 7 — Bases, and what a tag does (local session, 2026-12-03; `docs/audit_consistency.md` §1–2)**
