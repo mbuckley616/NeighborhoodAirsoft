@@ -21,7 +21,7 @@ function paintMapTablePaper(paper) {
     for (const pin of document.querySelectorAll('#worldMap .pin')) {
       const key = pin.dataset.scenario, x = parseFloat(pin.style.left) / 100 * W, y = parseFloat(pin.style.top) / 100 * H;
       if (!isFinite(x) || !isFinite(y)) continue;
-      const open = key !== 'locked' && PIN_SCENARIO_GROUPS[key] && isZoneUnlocked(key);
+      const open = isMapPin(key) && isMapPinOpen(key, 'summer');   // v1.508 (D.109): a place, open when a match there is
       const r = 11 * MAP_TABLE_PX;   // the map screen's teardrop marker, point down on the place
       const cy = y - r * 1.41, a = Math.PI / 4;   // a round head, its two tangents meeting at the point
       c.beginPath(); c.moveTo(x, y); c.lineTo(x - r * Math.cos(a), cy + r * Math.sin(a));
