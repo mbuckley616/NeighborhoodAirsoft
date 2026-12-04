@@ -60,7 +60,8 @@ function drawSummerCalendar(canvas, today) {
   const season = seasonCalendarNow();   // v1.490 (D.96): past August the page turns to the fall or the winter
   if (season) return drawSeasonCalendar(canvas, season);
   const W = canvas.width, H = canvas.height, c = canvas.getContext('2d');
-  const t = summerDate(today), mo = SUMMER_MONTHS[t.month];
+  const t = summerDate(today), mo = SUMMER_MONTHS[t.month];   // v1.515: the month of the summer's latest page, not "today"
+  const wins = summerWinDays(), stuck = new Map(summerStickers().map(s => [s.day, s.kind]));
   c.fillStyle = '#f7f2e6'; c.fillRect(0, 0, W, H);
   // the picture: a creek under pines in the summer sun
   const ph = H * 0.38;
@@ -95,46 +96,98 @@ function drawSummerCalendar(canvas, today) {
       c.fillStyle = '#4a5a8a'; c.font = 'italic 11px Arial, sans-serif';
       c.fillText(SUMMER_PENCIL[zk] || '', x + 3, y + ch - 6);
     }
-    if (day < today) {                                 // crossed off
+    // v1.515 (D.108): no day crossed off and no "today": a red dot on each day you won, a sticker on each day something
+    // happened (summerStickers), and the last Saturday ringed twice
+    if (wins.has(day)) { c.fillStyle = '#d0302a'; c.beginPath(); c.arc(x + cw - 9, y + 9, 5, 0, Math.PI * 2); c.fill(); }
+    if (stuck.has(day)) drawCalendarSticker(c, x + cw - 13, y + ch - 13, 9, SUMMER_STICKER_COLOR[stuck.get(day)]);
+    if (day === SUMMER_BIG_DAY) {
       c.strokeStyle = '#c0302a'; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(x + 6, y + 6); c.lineTo(x + cw - 6, y + ch - 6);
-      c.moveTo(x + cw - 6, y + 6); c.lineTo(x + 6, y + ch - 6); c.stroke();
-    }
-    if (day === today || day === SUMMER_BIG_DAY) {     // today ringed; the last Saturday ringed twice
-      c.strokeStyle = day === SUMMER_BIG_DAY ? '#c0302a' : '#1f5fb0'; c.lineWidth = 3;
-      for (let r = 0; r < (day === SUMMER_BIG_DAY ? 2 : 1); r++) {
+      for (let r = 0; r < 2; r++) {
         c.beginPath(); c.ellipse(x + cw / 2, y + ch / 2, cw / 2 - 3 - r * 4, ch / 2 - 3 - r * 4, 0, 0, Math.PI * 2); c.stroke();
       }
     }
   }
   c.textAlign = 'left';
 }
+// v1.515 (D.108): a round sticker with a star on it, as a kid presses one on a calendar
+function drawCalendarSticker(c, x, y, r, color) {
+  c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = '#ffffff'; c.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.3 : r * 0.7; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  c.fill();
+}
 // The three-month view the calendar opens (in the modal shell).
+// v1.515 (backlog D.108, audit 4 of 7, Michael: A, 4 Dec: "the summer's scrapbook"): the view no longer says "Today is …"
+// or crosses days off, since the date never gated anything and the map is where you are. It keeps what happened on which
+// day: a sticker for each moment (summerStickers), a red dot on each day you won, the last Saturday ringed twice, and
+// under the months the latest stickers written out. Where it happened lives on the map; when, on the calendar.
+const SUMMER_STICKER = { sun: '☀', crew: '★', beat: '✌', big: '♛' };
+const SUMMER_STICKER_COLOR = { sun: '#9a5a00', crew: '#1f5fb0', beat: '#2a7a36', big: '#b02a24' };   // dark enough to read on the notebook's paper
+const SUMMER_STICKER_LINES = 4;   // the latest ones written out under the months
 function summerCalendarHTML(today) {
-  const t = summerDate(today);
-  const zone = summerZoneKey();
-  const left = SUMMER_BIG_DAY - today;
   const rivalDays = new Set(rivalWinDays());   // v1.196: the days you beat Seth's crew
+  const wins = summerWinDays(), stickers = summerStickers(), byDay = new Map();
+  for (const st of stickers) { if (!byDay.has(st.day)) byDay.set(st.day, []); byDay.get(st.day).push(st); }
   const months = SUMMER_MONTHS.map(mo => {
     let cells = '';
     for (let i = 0; i < mo.first % 7; i++) cells += '<span class="sm-day blank"></span>';
     for (let d = 1; d <= mo.days; d++) {
-      const day = mo.first + d - 1, zk = summerZoneOfDay(day);
-      const cls = ['sm-day', day < today ? 'past' : '', day === today ? 'today' : '', day === SUMMER_BIG_DAY ? 'big' : '',
-        zk === zone ? 'here' : '', rivalDays.has(day) ? 'rival' : ''].filter(Boolean).join(' ');
+      const day = mo.first + d - 1, zk = summerZoneOfDay(day), stk = byDay.get(day) || [], won = (wins.get(day) || []).length;
+      const cls = ['sm-day', day === SUMMER_BIG_DAY ? 'big' : '', won ? 'won' : '', rivalDays.has(day) ? 'rival' : '', stk.length ? 'stk' : ''].filter(Boolean).join(' ');
       // v1.205: the big day is on your street, Bunratty Court
-      const tip = (zk ? summerZoneName(zk) : day === SUMMER_BIG_DAY ? 'The last Saturday of summer · Bunratty Court' : 'Labor Day weekend') + (rivalDays.has(day) ? ` · you beat ${RIVAL_CREW}` : '');
-      cells += `<span class="${cls}" data-day="${day}" title="${tip}">${d}</span>`;
+      const tip = [zk ? summerZoneName(zk) : day === SUMMER_BIG_DAY ? 'The last Saturday of summer · Bunratty Court' : 'Labor Day weekend',
+        ...stk.map(st => st.text), won ? `${won} win${won === 1 ? '' : 's'}` : '', rivalDays.has(day) ? `you beat ${RIVAL_CREW}` : ''].filter(Boolean).join(' · ');
+      cells += `<span class="${cls}" data-day="${day}"${stk.length ? ` data-stk="${SUMMER_STICKER[stk[0].kind]}"` : ''} title="${tip}">${d}</span>`;
     }
     return `<div class="sm-month"><div class="sm-name">${mo.name}</div>
       <div class="sm-grid">${'SMTWTFS'.split('').map(w => `<span class="sm-dow">${w}</span>`).join('')}${cells}</div></div>`;
   }).join('');
-  const span = SUMMER_SPANS[zone];
-  return `<div class="sm-today">Today is <b>${t.label}</b>.</div>
+  const shown = stickers.slice(-SUMMER_STICKER_LINES), earlier = stickers.length - shown.length;
+  const lines = shown.map(st => `<div class="sm-note sm-stk-line"><i class="sm-stk" style="color:${SUMMER_STICKER_COLOR[st.kind]}">${SUMMER_STICKER[st.kind]}</i> ${summerDate(st.day).label}: ${st.text}${st === shown[0] && earlier ? ` <span class="sm-earlier">(and ${earlier} before)</span>` : ''}</div>`).join('');
+  const winCount = [...wins.values()].reduce((n, ids) => n + ids.length, 0);
+  return `<div class="sm-today">The summer so far, a sticker for each day something happened.</div>
     <div class="sm-months">${months}</div>
-    <div class="sm-note">${summerZoneName(zone)}: ${summerDate(span[0]).label.replace(/^\w+ /, '')} to ${summerDate(span[1]).label.replace(/^\w+ /, '')}.
-      Saturday 30 August is ringed twice: the last Saturday of summer, ${left > 0 ? `${left} day${left === 1 ? '' : 's'} away` : 'won on your street'}.</div>
-    <div class="sm-note sm-rival">${rivalDays.size ? `A red dot is a day you beat ${RIVAL_CREW}: ${rivalDays.size} so far` : `No wins over ${RIVAL_CREW} yet`}; ${rivalScoreText(rivalScore())}.</div>`;
+    ${lines}
+    <div class="sm-note">Saturday 30 August is ringed twice: the last Saturday of summer, ${Game.persist.completed[SUMMER_FINALE] ? 'won on your street' : 'still to come'}.</div>
+    <div class="sm-note sm-rival">${winCount ? `A red dot is a day you won: ${winCount} win${winCount === 1 ? '' : 's'} so far` : 'No wins yet'}; ${RIVAL_CREW} ${rivalScoreText(rivalScore())}.</div>`;
+}
+// v1.515 (D.108): the day a summer win is pasted on (the day it brings, as the texts are dated), or null for a match
+// that is not the summer's
+function summerWonDay(id) {
+  if (!Game.persist.completed[id] || !SCENARIOS[id]) return null;
+  if (id === SUMMER_FINALE) return SUMMER_BIG_DAY;
+  const ctx = findScenarioListContext(id);
+  return ctx && SUMMER_SPANS[ctx.group] ? summerDayAfter(id) : null;
+}
+// day → the summer's matches won on it
+function summerWinDays() {
+  const out = new Map();
+  for (const id of Object.keys(Game.persist.completed)) {
+    const d = summerWonDay(id);
+    if (d == null) continue;
+    if (!out.has(d)) out.set(d, []);
+    out.get(d).push(id);
+  }
+  return out;
+}
+// The stickers, in the summer's order: school out, each crew kid's yes (the day his text asked), each kid you beat one
+// on one, and the last Saturday won
+function summerStickers() {
+  const name = k => (CHARACTERS[k] && CHARACTERS[k].name) || k;
+  const out = [{ day: 0, kind: 'sun', text: 'School’s out' }];
+  for (const kid of crewMembers()) {
+    const t = SUMMER_TEXTS.find(t => t.ask === kid);
+    if (t) out.push({ day: summerDayAfter(t.after), kind: 'crew', text: `${name(kid)} joined your crew` });
+  }
+  for (const id of Object.keys(Game.persist.completed)) {
+    const d = summerWonDay(id), es = d == null || id === SUMMER_FINALE ? null : (SCENARIOS[id].enemySetup || []);
+    if (!es || es.some(e => e.team === 'player')) continue;
+    const foes = es.filter(e => CHARACTERS[e.charId]);
+    if (foes.length === 1) out.push({ day: d, kind: 'beat', text: `You beat ${name(foes[0].charId)}` });
+  }
+  if (Game.persist.completed[SUMMER_FINALE]) out.push({ day: SUMMER_BIG_DAY, kind: 'big', text: 'The last Saturday, won on your street' });
+  return out.sort((a, b) => a.day - b.day);
 }
 function openSummerCalendar() {
   Game.prevMode = Game.mode;
