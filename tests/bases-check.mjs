@@ -1,5 +1,6 @@
 // v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec): every Lives match placed so far
-// (v1.511 Winnmark and Bunratty; v1.512 the Hollow, the market lot and the store) has its bases in `SCENARIO_BASES`,
+// (v1.511 Winnmark and Bunratty; v1.512 the Hollow, the market lot and the store; v1.514 Northcliff, the twins' course,
+// Bellfield and the pool, capture the flag's bases being its flag stands) has its bases in `SCENARIO_BASES`,
 // one a side (a defend's attackers only). For each: the base is inside the play box with room for its 4.2 m disc,
 // nothing a kid bumps into stands within 3 m of its centre (a fort's floor: its `clear`), a kid can walk to it from
 // every start of its side (a 0.5 m grid of the ground a kid's 0.4 m body fits, flooded from the base), and the markers
@@ -38,7 +39,11 @@ for (const id of ids) {
     for (const side of ['player', 'enemy']) {
       const b = bases[side], m = marks.filter(k => k.c === COL[side]);
       if (!b) { if (m.length) out.push(`${side}: a marker with no base`); continue; }
-      if (m.length !== 1 || Math.hypot(m[0].x - b.x, m[0].z - b.z) > 0.01) out.push(`${side}: marker ${JSON.stringify(m.map(k => [k.x, k.z]))}, base ${b.x},${b.z}`);
+      if (bases.stands) {   // v1.514: capture the flag's bases are its flag stands, with no disc over them
+        const f = Game.scenario.ctf && Game.scenario.ctf.flags[side === 'player' ? 'ours' : 'theirs'];
+        if (m.length) out.push(`${side}: a disc over the flag stand`);
+        if (!f || Math.hypot(f.base.x - b.x, f.base.z - b.z) > 0.01) out.push(`${side}: stand ${f && [f.base.x, f.base.z]}, base ${b.x},${b.z}`);
+      } else if (m.length !== 1 || Math.hypot(m[0].x - b.x, m[0].z - b.z) > 0.01) out.push(`${side}: marker ${JSON.stringify(m.map(k => [k.x, k.z]))}, base ${b.x},${b.z}`);
       if (b.x < B.minX + 4.2 || b.x > B.maxX - 4.2 || b.z < B.minZ + 4.2 || b.z > B.maxZ - 4.2) out.push(`${side}: base ${b.x},${b.z} too near the box's edge`);
       if (collidesObstacles(b.x, b.z, b.clear || 3)) out.push(`${side}: cover within ${b.clear || 3} m of base ${b.x},${b.z}`);   // v1.512: a fort floor's own room
       const k0 = near(b.x, b.z);

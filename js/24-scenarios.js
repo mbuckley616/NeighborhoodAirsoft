@@ -2255,6 +2255,28 @@ const SCENARIO_BASES = {
   store_price_check_3v3:    { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
   store_night_4v4:          { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
   store_defend_desk:        {                               enemy: { x: 6, z: -25 } },
+  // v1.514 (D.105): Northcliff Trace. Yours at your start by the east edge, theirs up the west leg where they gather
+  // (2 m off their day huddle, 1.3 m off the night one); the creek defend's attackers where they start
+  northcliff_twins_3v3:     { player: { x: 37.5, z: -3 },   enemy: { x: -38, z: -31.5 } },
+  northcliff_night_4v4:     { player: { x: 37.5, z: -3 },   enemy: { x: -42.5, z: -35.5 } },
+  northcliff_defend_creek:  {                               enemy: { x: 8, z: -0.5 } },
+  // v1.514 (D.105): the twins' course: the treehouse's attackers gather north of it, on the lawn by the box's north end
+  stoneglen_hold_treehouse: {                               enemy: { x: 0, z: 12 } },
+  // v1.514 (D.105): Bellfield Court. Yours at the east entry (the box's edge 4.5 m behind it); theirs in the bulb, 6 m
+  // east of their huddle between the end house, the car and the little fort, where no 3 m of clear ground is; the
+  // fort defends' attackers at the entry where they start
+  bellfield_3v3:            { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  bellfield_night_4v4:      { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  winter_bf_bulb:           { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  winter_bf_lamplight:      { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  bellfield_defend_fort:    {                               enemy: { x: 31.5, z: 1 } },
+  winter_bf_fort:           {                               enemy: { x: 31.5, z: 1 } },
+  // capture the flag's bases are its flag stands, where `ctfSetup` puts them (its `ctf` points cleared of cover), and
+  // their rings mark them: no disc is drawn over a stand. `clear` is the room a stand has (theirs is 0.9 m off the car)
+  bellfield_ctf:            { player: { x: 30.5, z: 0, clear: 1.5 }, enemy: { x: -23, z: -4.645, clear: 0.5 }, stands: true },
+  // v1.514 (D.105): the Northcliff pool, at night: yours 2.6 m from your start, theirs 4.3 m in from their huddle in the
+  // far corner, the nearest ground with 3 m clear inside the box
+  pool_night_3v3:           { player: { x: -28.5, z: -12.5 },enemy: { x: 34.5, z: 14.5 } },
 };
 // v1.511 (D.105): a match's bases, or null where none are placed yet
 function scenarioBases(id) {
