@@ -2277,6 +2277,21 @@ const SCENARIO_BASES = {
   // v1.514 (D.105): the Northcliff pool, at night: yours 2.6 m from your start, theirs 4.3 m in from their huddle in the
   // far corner, the nearest ground with 3 m clear inside the box
   pool_night_3v3:           { player: { x: -28.5, z: -12.5 },enemy: { x: 34.5, z: 14.5 } },
+  // v1.515 (D.105): Hollins Ridge. The Portables (the west lot): yours at your start at one end, theirs at their huddle
+  // at the other; Hold the Portables' attackers where they gather, at The Portables' start. Friday Night Lights (the
+  // stadium): yours 1.5 m behind your start, theirs 3 m off their huddle on open ground (one of them starts 20 m south)
+  school_portables_3v3:     { player: { x: -11.5, z: -20.5 },enemy: { x: -11.5, z: -70 } },
+  fall_hs_portables:        { player: { x: -11.5, z: -20.5 },enemy: { x: -11.5, z: -70 } },
+  school_defend_portables:  {                               enemy: { x: -12, z: -20.5 } },
+  fall_hs_homecoming:       {                               enemy: { x: -12, z: -20.5 } },
+  school_night_4v4:         { player: { x: -54.5, z: 0 },   enemy: { x: -113.5, z: -2 } },
+  fall_hs_lights:           { player: { x: -54.5, z: 0 },   enemy: { x: -113.5, z: -2 } },
+  // v1.515 (D.105): Willow Bend. The Eighteenth: yours 1 m off your start, theirs at their huddle; Hold the Shelter's
+  // attackers where they gather west of the courts' shelter; Night Swim: yours 2.8 m off your start (the box's edge is
+  // 4 m behind it), theirs 4.7 m from their huddle, the nearest ground with 3 m clear
+  club_eighteenth_3v3:      { player: { x: -80, z: -2.5 },  enemy: { x: -46, z: -73 } },
+  club_defend_gazebo:       {                               enemy: { x: -86, z: -29 } },
+  club_night_4v4:           { player: { x: -17, z: 5.5 },   enemy: { x: 24, z: 0 } },
 };
 // v1.511 (D.105): a match's bases, or null where none are placed yet
 function scenarioBases(id) {
