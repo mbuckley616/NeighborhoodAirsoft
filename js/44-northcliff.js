@@ -830,7 +830,7 @@ function buildTwinsCourseScene(variant, timeOfDay) {
     behind_shed: { pos: V(14.5, -12), yaw: 2.5 },
     bunker: { pos: V(BK.x + 0.6, BK.z), yaw: Math.PI },              // Hold the Bunker: inside it, facing the house (v1.331: it faced Evan's nest behind)
   };
-  return {
+  return markAreaEdge({   // v1.520: posts mark the box's open sides, as v1.502's maps (the critic's maps pass, 4 Dec)
     scene,
     spawn: playerSpawns.side_gate.pos.clone(), spawnYaw: playerSpawns.side_gate.yaw,
     bounds: { minX: -17.5, maxX: 17.5, minZ: -24, maxZ: 16.4 },
@@ -838,7 +838,7 @@ function buildTwinsCourseScene(variant, timeOfDay) {
     name: 'Stoneglen Close', scenarioName: '', desc: '',
     placements, playerSpawns, groundY,
     teamBases: { player: { x: -13, z: 14 }, enemy: { x: BK.x, z: BK.z } },
-  };
+});
 }
 
 // =====================================================================
@@ -1023,7 +1023,7 @@ function buildNorthcliffPoolScene(variant, timeOfDay) {
     // facing past its south-west corner toward the courts' west gates
     pump_house_w: { pos: V(0.9, -5), yaw: -2.2 },   // v1.331: 0.5 m further west, the pump house's corner 2.5 m ahead (1.9 before)
   };
-  return {
+  return markAreaEdge({   // v1.520: posts mark the box's open sides, as v1.502's maps (the critic's maps pass, 4 Dec)
     scene,
     spawn: playerSpawns.parking_west.pos.clone(), spawnYaw: playerSpawns.parking_west.yaw,
     bounds: { minX: -33, maxX: 40, minZ: -21, maxZ: 22 },
@@ -1031,5 +1031,5 @@ function buildNorthcliffPoolScene(variant, timeOfDay) {
     name: 'Northcliff Pool', scenarioName: '', desc: '',
     placements, playerSpawns, groundY,
     teamBases: { player: { x: -29, z: -15 }, enemy: { x: 33, z: 15.5 } },
-  };
+});
 }
