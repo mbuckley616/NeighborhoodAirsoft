@@ -41,7 +41,12 @@ const res = await page.evaluate(() => ({ r: Game.scenario.lastResult, outcome: d
   text: document.getElementById('resultStats').innerText, cells: document.querySelectorAll('#resultStats .rs-cell').length }));
 check('the round is won', /GOT/.test(res.outcome), res.outcome);
 check('four numbers: 1 tag, 2 shots, 0 hits on you, the time', res.cells === 4 && res.r.tags === 1 && res.r.shots === 2 && res.r.hitOnYou === 0, res.r);
-check('the time is the match time (about 3.8 s → 0:04)', /0:0[34]/.test(res.text) && res.r.time > 3 && res.r.time < 5, { t: res.r.time, text: res.text });
+// (play builder, 4 Dec: the round's clock already runs about 1.4-1.8 s before g.scenario hands over, as in lot-ffa-opening
+// and vip, so the time is read against the tag's own time on that clock: the win shows 0.6 s after it, plus a frame or two)
+const tagT = mid.stats.tags[0] ? mid.stats.tags[0].t : -1;
+const wantTxt = await page.evaluate(t => fmtMatchTime(t), res.r.time);
+check('the time is the match time (the tag + about 0.6 s, on the card as m:ss)', tagT > 3 && res.r.time - tagT > 0.5 && res.r.time - tagT < 1.5
+  && res.text.includes(wantTxt), { tagT, t: res.r.time, wantTxt, text: res.text });
 check(`best moment: the 20 m tag on ${mid.name}`, res.r.best === `A 20 m tag on ${mid.name}.`, res.r.best);
 check('OPENED names the next match', res.r.opened.length === 1 && res.r.opened[0] === setup.nextName, res.r.opened);
 // (the Break-Barrel, v1.447, is $60 too: IN REACH lists every gun the pay reached, so both are named)

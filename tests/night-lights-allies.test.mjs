@@ -13,7 +13,9 @@ for (let r = 0; r < R; r++) {
     const p = Game.player;
     const orig = applyBBHit; applyBBHit = (bb, who) => { if (who === p) return; return orig(bb, who); };
     const allies = Game.scenario.enemies.filter(e => e.team === 'player');
-    const st = allies.map(k => ({ n: k.name, start: Math.hypot(k.pos.x - p.pos.x, k.pos.z - p.pos.z), state0: k.state, walked: 0, fired: 0, nearPost: 1e9, prev: [k.pos.x, k.pos.z] }));
+    // (play builder, 4 Dec: the page runs about 1.8 s before g.scenario hands over, so the kids have set off: their start is
+    // `_spawnPos`, as in vip and lot-ffa-opening, 30 Nov)
+    const st = allies.map(k => { const s0 = k._spawnPos || k.pos; return { n: k.name, start: Math.hypot(s0.x - p.pos.x, s0.z - p.pos.z), state0: k.state, walked: 0, fired: 0, nearPost: 1e9, prev: [k.pos.x, k.pos.z] }; });
     const o = spawnEnemyBB; spawnEnemyBB = (e, t) => { const i = allies.indexOf(e); if (i >= 0) st[i].fired++; return o(e, t); };
     for (let f = 1; f <= 60 * 60 && Game.mode === 'scenario'; f++) {
       stepGame(1 / 60);

@@ -2420,6 +2420,68 @@
   /* v1.460 (D.2 step 3): the room list, a room a line */
   #modalBody .pk-room-list { display: flex; flex-direction: column; align-items: flex-start; }
   #modalBody .pk-room { display: flex; align-items: center; gap: 8px; min-height: var(--nb-rule, 26px); }
+  /* v1.519 (D.110): the online room as a console lobby, a dark panel taped onto the page: GAME, MAP and OPTIONS as big bars
+     on the left, each opening its picker under it; the players column on the right, each side in its colour, with faces */
+  #modalBody .lb-lobby { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin: 10px 0;
+    padding: 14px; border-radius: 6px; background: linear-gradient(160deg, #1d2633, #121820); color: #e8eef6;
+    box-shadow: 0 3px 10px rgba(0,0,0,.35); font-family: system-ui, sans-serif; line-height: 1.3; }
+  @media (max-width: 640px) { #modalBody .lb-lobby { grid-template-columns: minmax(0, 1fr); } }
+  #modalBody .lb-left, #modalBody .lb-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #modalBody .lb-big { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 14px; text-align: left;
+    font: inherit; color: inherit; cursor: pointer; border: 1px solid rgba(140,180,230,.25); border-radius: 4px;
+    background: linear-gradient(90deg, rgba(70,110,160,.45), rgba(40,60,90,.25)); }
+  #modalBody .lb-big:hover:not(:disabled), #modalBody .lb-big.open { border-color: #9cc8ff; background: linear-gradient(90deg, rgba(90,140,200,.6), rgba(50,80,120,.35)); }
+  #modalBody .lb-big:disabled { cursor: default; }
+  #modalBody .lb-big-label { font-weight: 800; font-size: 19px; letter-spacing: .12em; min-width: 5.2em; }
+  #modalBody .lb-big-value { flex: 1; min-width: 0; font-size: 14px; opacity: .9; }
+  #modalBody .lb-big-arrow { opacity: .7; }
+  #modalBody .lb-big .lb-thumb { width: 64px; height: 36px; flex: none; order: 2; }
+  #modalBody .lb-big .lb-thumb-name { display: none; }
+  #modalBody .lb-picker { padding: 10px; border-radius: 4px; background: rgba(0,0,0,.28); display: flex; flex-direction: column; gap: 8px; }
+  #modalBody .lb-picker .pk-label { color: #9cc8ff; font-size: 12px; margin: 0; }
+  #modalBody .lb-game { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer;
+    border-radius: 4px; border: 1px solid rgba(140,180,230,.3); background: rgba(255,255,255,.05); }
+  #modalBody .lb-game.on { border-color: #ffd27a; background: rgba(255,210,122,.12); }
+  #modalBody .lb-game span, #modalBody .lb-soon { font-size: 12px; opacity: .75; }
+  #modalBody .lb-preview { display: flex; flex-direction: column; gap: 4px; }
+  #modalBody .lb-preview-name { font-weight: 800; font-size: 16px; letter-spacing: .04em; }
+  #modalBody .lb-preview-line { font-size: 13px; opacity: .85; min-height: 2.6em; }
+  #modalBody .lb-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  #modalBody .lb-map { display: flex; flex-direction: column; gap: 3px; padding: 4px; font: inherit; font-size: 11px; color: inherit; cursor: pointer;
+    border-radius: 4px; border: 2px solid transparent; background: rgba(255,255,255,.05); text-align: left; }
+  #modalBody .lb-map.on { border-color: #ffd27a; }
+  #modalBody .lb-map:hover:not(:disabled) { border-color: #9cc8ff; }
+  #modalBody .lb-map:disabled { opacity: .35; cursor: default; }
+  #modalBody .lb-map .lb-thumb-name { display: none; }
+  #modalBody .lb-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; background-size: cover; background-position: center;
+    background-color: hsl(var(--lb-hue), 35%, 32%);
+    background-image: linear-gradient(160deg, hsla(var(--lb-hue), 55%, 60%, .55), transparent 60%), repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px); }
+  #modalBody .lb-thumb.shot .lb-thumb-name { display: none; }
+  #modalBody .lb-thumb-name { position: absolute; left: 8px; bottom: 6px; font-weight: 800; font-size: 18px; text-shadow: 0 1px 3px #000; }
+  #modalBody .lb-team { border-radius: 4px; background: rgba(255,255,255,.04); border-left: 4px solid #4d8fe0; overflow: hidden; }
+  #modalBody .lb-team.lb-side-B { border-left-color: #e05a4d; }
+  #modalBody .lb-team-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-weight: 800; letter-spacing: .08em;
+    background: linear-gradient(90deg, rgba(77,143,224,.45), transparent); }
+  #modalBody .lb-side-B .lb-team-head { background: linear-gradient(90deg, rgba(224,90,77,.45), transparent); }
+  #modalBody .lb-team-name { flex: 1; }
+  #modalBody .lb-team-head .pk-count { color: inherit; }
+  #modalBody .lb-player { display: flex; align-items: center; gap: 10px; padding: 3px 10px; border-top: 1px solid rgba(255,255,255,.06); }
+  #modalBody .lb-player.me { background: rgba(255,210,122,.1); }
+  #modalBody .lb-face { width: 34px; height: 34px; flex: none; border-radius: 50%; background: rgba(255,255,255,.12); object-fit: cover; object-position: 50% 4%; }   /* the kid drawn tall, his head and shoulders shown */
+  #modalBody .lb-face-empty { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px dashed rgba(255,255,255,.25); }
+  #modalBody .lb-pname { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #modalBody .lb-empty .lb-pname { font-weight: 400; opacity: .5; font-style: italic; }
+  #modalBody .lb-ptag { font-size: 10px; letter-spacing: .1em; opacity: .65; }
+  #modalBody .lb-wait { text-align: center; font-size: 13px; opacity: .7; padding: 8px; }
+  #modalBody .lb-start { display: flex; justify-content: center; }
+  #modalBody .lb-start .pk-play { width: 100%; font-size: 18px; letter-spacing: .2em; }
+  #modalScreen .nb-paper .lb-lobby .pk-opt { font-family: inherit; font-size: 13px; height: auto; line-height: 1.4 !important; padding: 3px 10px;
+    color: #e8eef6; background: rgba(255,255,255,.08); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(140,180,230,.35); }
+  #modalScreen .nb-paper .lb-lobby .pk-opt.on { background: #ffd27a; color: #1d2633; box-shadow: none; }
+  #modalScreen .nb-paper .lb-lobby .pk-label { color: #9cc8ff; font-size: 12px; }
+  #modalScreen .nb-paper .lb-lobby .pk-count { color: inherit; opacity: .75; }
+  #modalScreen .nb-paper .lb-lobby .pk-note { color: #e8eef6; font-size: 13px; }
+  #modalScreen .nb-paper .lb-lobby .pk-row:has(.pk-play) { margin-top: 4px; }
   /* -- v1.286 (D.46): the map screen on paper. The map's drawing stays as it is, a printed map taped onto the page (a
      filled block); the header, the zone's name and count are written on the rules; each scenario card is a filled
      block three rules high, and the list (a whole number of rules tall) scrolls a whole rule at a time. -- */
