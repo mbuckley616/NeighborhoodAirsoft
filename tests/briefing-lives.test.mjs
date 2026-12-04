@@ -15,33 +15,82 @@ const scan = await page.evaluate(() => {
     read++;
     const one = (sc.playerLives ?? 1) === 1;
     if (one && /everyone(?:'s| has)? got \w+ lives|everyone respawn|both teams respawn|everyone(?:'s| is)? respawning/i.test(sc.desc)) promises.push(id);
-    const m = sc.desc.match(/\b(\w+) lives for every kid but you/i);
+    // v1.509 (D.104): "N lives for every kid, you too": the kids' lives, and yours (livesTeamBattleLives)
+    const m = sc.desc.match(/\b(\w+) lives for every kid, you too/i);
     if (m) {
       const n = words[m[1].toLowerCase()] ?? Number(m[1]);
       const kids = (sc.enemySetup || []).filter(e => typeof e.lives !== 'number').map(e => setupEntryLives(sc, e));
-      if (!kids.length || kids.some(k => k !== n)) wrongCount.push({ id, said: n, kids });
+      const you = livesTeamBattle(id) ? livesTeamBattleLives(id) : 0;
+      if (!kids.length || kids.some(k => k !== n) || you !== n) wrongCount.push({ id, said: n, kids, you });
     }
+    if (/every kid but you/i.test(sc.desc)) wrongCount.push({ id, said: 'every kid but you' });
   }
   return { read, promises, wrongCount };
 });
 console.log('   briefings read:', scan.read, 'promising lives to everyone:', JSON.stringify(scan.promises),
   'wrong count:', JSON.stringify(scan.wrongCount));
 check('no one-life briefing promises everyone lives or respawns', scan.promises.length === 0, scan.promises);
-check('every "N lives for every kid but you" names the kids\' real lives', scan.wrongCount.length === 0, scan.wrongCount);
+check('every "N lives for every kid, you too" names the kids\' real lives and yours, and none says "but you" (v1.509)', scan.wrongCount.length === 0, scan.wrongCount);
 
 // v1.407 (D.57 step 4): Winnmark's finale, Seth Picks Teams, gives you three lives too, and its card says so
 await g.scenario('winnmark_night_team_2v2');
 const spt = await page.evaluate(() => ({ desc: document.getElementById('introDesc').textContent, playerLives: SCENARIOS.winnmark_night_team_2v2.playerLives }));
 check('Seth Picks Teams: three lives for you, and the card says three lives for every kid, you too', spt.playerLives === 3 && /three lives for every kid, you too/i.test(spt.desc), spt);
+// v1.509 (D.104, audit 1, Michael: A): in these team battles you now have the kids' lives, and the card says so
 for (const [id, lives] of [['hollow_2v4_night', 5], ['hollow_skirmish_3v3', 5], ['bunratty_night_team_2v2', 3]]) {
   await g.scenario(id);
-  const card = await page.evaluate(id => ({ desc: document.getElementById('introDesc').textContent, playerLives: SCENARIOS[id].playerLives }), id);
-  check(`${id} gives the player one life`, card.playerLives === 1, card.playerLives);
+  const card = await page.evaluate(id => ({ desc: document.getElementById('introDesc').textContent, you: livesTeamBattleLives(id), lives: livesTeamBattle(id) }), id);
+  check(`${id} gives you the kids' ${lives} lives`, card.lives && card.you === lives, card);
   const word = ['', 'one', 'two', 'three', 'four', 'five'][lives];
   console.log(`   ${id}: ${card.desc.slice(0, 140)}…`);
-  check(`${id}'s card says ${word} lives for every kid but you`, new RegExp(`${word} lives for every kid but you`, 'i').test(card.desc), card.desc);
+  check(`${id}'s card says ${word} lives for every kid, you too`, new RegExp(`${word} lives for every kid, you too`, 'i').test(card.desc), card.desc);
   check(`${id}'s card no longer promises everyone respawns`, !/everyone(?:'s got| respawn)|both teams respawn/i.test(card.desc), card.desc);
 }
+
+// v1.509 (D.104): the rule, scripted, in a team battle with 3 lives. A life is your whole hit pool: one hit bare, and
+// armor's bonus hits on top; the hit that empties it walks you home with the pool full; the last life's loses the round.
+const ID = 'winnmark_team_3v3';
+const hit = (n = 1) => page.evaluate(n => {
+  for (let i = 0; i < n; i++) applyBBHit({ canDamage: true, team: 'enemy', owner: 'enemy' }, Game.player);
+  const P = Game.player, st = Game.scenario.playerStart, home = !!P._goingHome;
+  if (home) { P.pos.copy(st.pos); playerWalkHomeStep(0); }
+  return { mode: Game.mode, home, lives: P.livesLeft, hits: P.hitsTaken, max: P.maxHits, grace: +P._graceT.toFixed(2),
+    label: document.getElementById('healthLabel').textContent, respawns: Game.scenario.playerRespawns || 0 };
+}, n);
+const away = () => page.evaluate(() => { Game.player.pos.x += 6; Game.player.pos.z += 2; });
+const brief = await page.evaluate(ID => { const b = getScenarioBriefing(ID); return { teamLives: b.teamLives, html: renderBriefingRosterHTML(b, {}) }; }, ID);
+check('the briefing gives you ♥ 3, back to base', brief.teamLives === 3 && /♥ 3, back to base/.test(brief.html), brief.teamLives);
+await g.scenario(ID);
+await g.spin(10);
+const h0 = await page.evaluate(() => ({ lives: Game.player.livesLeft, max: Game.player.maxHits, label: document.getElementById('healthLabel').textContent }));
+check('bare, you start with 3 lives of one hit each, and the panel says ♥ 3 lives', h0.lives === 3 && h0.max === 1 && /♥ 3 lives/.test(h0.label), h0);
+await away();
+const h1 = await hit();
+check('a tag costs a life and walks you home with the pool full, 3 s of cover once there', h1.mode === 'scenario' && h1.home && h1.lives === 2 && h1.hits === 0 && h1.grace === 3 && h1.respawns === 1 && /♥ 2 lives/.test(h1.label), h1);
+const h2 = await hit(4);
+check('the rest of a burst lands in the cover', h2.lives === 2 && h2.hits === 0 && h2.mode === 'scenario', h2);
+await g.spin(185); await away();
+const h3 = await hit();
+check('a second tag, a second life', h3.lives === 1 && h3.mode === 'scenario' && /♥ 1 life/.test(h3.label), h3);
+await g.spin(185);
+await hit();
+await g.spin(60);
+check('the third tag is your last: the round is lost', (await page.evaluate(() => Game.mode)) === 'result');
+// in armor (a plate carrier's bonus hits), a life takes 1 + bonus hits before you walk home
+await page.evaluate(() => { window.__realArmor = getArmorBonusHits; getArmorBonusHits = () => 2; });
+await g.scenario(ID);
+await g.spin(10);
+await away();
+const a1 = await hit(2);
+check('in armor (+2), two hits leave you standing on the same life', a1.max === 3 && a1.hits === 2 && a1.lives === 3 && !a1.home, a1);
+const a2 = await hit();
+check('the third empties the pool: a life gone, home with all three hits back', a2.home && a2.lives === 2 && a2.hits === 0 && a2.max === 3, a2);
+await page.evaluate(() => { getArmorBonusHits = window.__realArmor || getArmorBonusHits; });
+// a one-life match keeps one tag, you're out (a 1v1 callout)
+await g.scenario('lot_1v1_marcus');
+await g.spin(10);
+const o = await page.evaluate(() => ({ lives: Game.player.livesLeft, team: livesTeamBattle('lot_1v1_marcus') }));
+check('out is out: a 1v1 has no lives for you', !o.team && !o.lives, o);
 
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

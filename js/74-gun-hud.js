@@ -810,6 +810,13 @@ function updateHealthHud() {
     s.className = 'hit-slot' + (i < Game.player.hitsTaken ? ' taken' : '');
     slots.appendChild(s);
   }
+  // v1.509 (D.104): in a team battle the panel also counts your lives (each life is the row of hits under it)
+  const lab = document.getElementById('healthLabel');
+  if (lab) {
+    const n = Game.mode === 'scenario' || Game.mode === 'scenario_intro' ? (Game.player.livesLeft | 0) : 0;
+    const t = n ? `♥ ${n} ${n === 1 ? 'life' : 'lives'} · hits` : 'Hits Taken';
+    if (lab.textContent !== t) lab.textContent = t;
+  }
 }
 
 // Roster HUD — list of opposing kids with name, lives (red pips), distance.
