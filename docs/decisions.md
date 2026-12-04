@@ -5,6 +5,115 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Audit 1 of 7 — Bases, and what a tag does (local session, 2026-12-03; `docs/audit_consistency.md` §1–2)**
+  The game has no real bases. Team battles draw a blue and a red disc with a pennant that the code calls "purely
+  decorative". A tagged kid walks back to his own start, not to the marker. Only capture the flag's flag stands do
+  anything. Who comes back is lopsided: in every team battle the other kids have 3-5 lives and walk back, while you have
+  one life (or hits you soak where you stand). Only the Pickup Game, The Last Saturday, VIP and CTF send you home
+  (your D.48 B, 20 Oct). Seth Picks Teams' card promises "three lives for every kid, you too, respawning at your flags",
+  and it doesn't do that.
+  - A) **Two kinds of match, and the ground says which** _(recommended)_: **Out is out** (1v1s, attacks, one-life
+    free-for-alls, infections, defenders): one tag and you walk off, no bases drawn. **Lives** (every team battle, VIP,
+    CTF, The Last Saturday, Pickup, and attackers in a defend): everyone, you included, has the same lives, and a tag
+    walks the tagged kid back to his side's base, a real one where the marker stands. Cards and briefings say "♥ 3, back
+    to base". The critic re-measures the about 40 team battles after, and kids' lives or numbers are re-tuned where a
+    match got too easy. Play lane (rules), with the maps lane placing bases on Winnmark and Bunratty.
+  - B) **Real bases for the kids only**: markers become where kids actually respawn, and the card says "they have 3
+    lives, you have 1". Your one life stays as it is.
+  - C) **No bases**: drop the decorative markers and keep the flag stands. The rules stay as they are; only the cards
+    say each match's lives.
+  - D) **Leave it**, and only make Seth Picks Teams' text true.
+  Recommendation: A. It is the rule kids actually play by, and it ends "why does he come back and I don't". With any
+  answer, Seth Picks Teams' card and its play are made to agree.
+
+- **Audit 2 of 7 — When your crew comes along (local session, 2026-12-03; `docs/audit_consistency.md` §3)**
+  The crew-first ladder (D.57, 22 Oct) gave every match a chip: CREW, NO CREW YET, 1V1 CALLOUT, FREE-FOR-ALL,
+  CLUTCH, SNUCK OUT, and the cart ride. It is shown on the card, the briefing and the loading screen. It still doesn't
+  read: seven kinds is a lot to decode, and the chip is a small word among emoji badges. You only see who is coming once
+  you open the briefing. In the match your crew is lost in one mixed list of every kid. The Winnmark solo matches still
+  say "you're the new kid" on a replay with five friends.
+  - A) **Fewer kinds, and faces** _(recommended)_: three kinds only. **Crew** (every team match and defend), **Callout**
+    (1v1s: "your crew watches from the curb"), **Everybody for themselves** (free-for-alls and infections). CLUTCH and
+    SNUCK OUT become crew matches or callouts. Winnmark's solo matches say NO CREW YET only until Eric joins. Each card
+    shows the faces of who is coming, or greyed faces on the curb. Play lane (`92-summer-crew`), with the card in the
+    maps lane's `97-map-screen`.
+  - B) **Faces only**: keep the seven kinds, and put the faces of who's coming on each card.
+  - C) **Leave it**: the chips stay as they are (the two mislabelled season matches are fixed either way; filed under
+    Found in play).
+  Recommendation: A. The clearest answer to "when will I have my crew" is "almost always, and the card shows them".
+
+- **Audit 3 of 7 — The "radar" and a teammate panel (local session, 2026-12-03; `docs/audit_consistency.md` §4)**
+  There is no radar or minimap. What works like one is the top-right "Players on the Field" list: every kid in the
+  match, with life pips and a live distance in metres, **enemies included**, even ones hidden behind a house at night.
+  That is a wallhack, and it undercuts hiding and the night matches. It has no sections, no faces and no crew mark. The
+  game can already draw any kid's face small (`drawKidPortrait`, used on the briefing and the New Teammate card).
+  - A) **A party panel, Kingdom Hearts style** _(recommended)_: your side along the bottom corner, each kid with a
+    face, name and life pips, greying when tagged and showing "walking back" in a lives match. The other side gets a
+    small strip, "Seth's crew: 3 left", with pips and **no distances**. The list goes. Play lane (`74-gun-hud`, the HUD
+    CSS), one session.
+  - B) **A, and keep enemy distances** in the strip.
+  - C) **A, and add a small radar**: a corner circle with your side's dots only (no enemies).
+  - D) **Leave the list**, only split it into your side and theirs.
+  Recommendation: A. It shows your crew in the match (answers audit 2 too) and takes the distances off hidden enemies.
+
+- **Audit 4 of 7 — The calendar on the wall (local session, 2026-12-03; `docs/audit_consistency.md` §5)**
+  The calendar ("A light summer story told in the bedroom", your A, 12 Oct) shows "Today is …", but the date is worked
+  out from how far up the ladder you are. It doesn't advance, gate or pick anything; only the map starts a match. So the
+  room tells two stories about progress, a date and a map, and only the map is true: you can replay June matches, jump
+  zones and open the Fall and Winter tabs while the calendar says mid-July.
+  - A) **Make it the summer's scrapbook** _(recommended)_: no "today". It marks what happened on which day: the day Eric
+    joined, the day you beat Mitchell, Halloween Night, and the last Saturday ringed twice, with small stickers and your
+    wins as red dots. *Where* lives on the map; *when it happened* lives on the calendar. The bed's "Today" row goes.
+    Play lane (`92-summer-crew`, `63-seasons`), small.
+  - B) **Take it down**: the map's season tabs carry the summer, fall and winter, and the wall gets a poster instead.
+  - C) **Make it matter**: each day offers "today's game", one match picked for the date with bonus pay, as a second
+    way into the map.
+  - D) **Leave it**.
+  Recommendation: A. It keeps the 2003 summer feeling and stops contradicting the map.
+
+- **Audit 5 of 7 — How matches are listed (local session, 2026-12-03; `docs/audit_consistency.md` §6)**
+  A pin opens a grid of same-sized text tiles in ladder order (17 on Winnmark), each with a number, a chip, up to seven
+  emoji badges, a title, pay and START. There are no pictures. The matches already fall into stories (the captain's
+  callout, crew fights, holding the fort, night games, the showdown); the list doesn't show it.
+  - A) **A kid's corkboard** _(recommended)_: a zone's matches are Polaroids pinned under doodled headings (Callouts,
+    Crew Fights, Hold the Fort, After Dark, The Showdown). Each picture is the kid you're up against, or a shot of the
+    spot, with a handwritten title and a sticker for the kind. Locked ones are blank Polaroids marked "???". Your next
+    match has a thumbtack. Maps lane (`97-map-screen`, CSS), one or two sessions, and it makes the map thumbnails audits
+    6 and 7 can reuse.
+  - B) **A trail on the map**: open a pin and the map zooms into that zone. Its matches are stops along a dotted bike
+    route, board-game style, with side matches branching off. Bigger: a Fable card.
+  - C) **Tidy the list**: group it under headings and add a thumbnail to each card, keeping the grid.
+  Recommendation: A, decided with audit 6, since it changes what the pins hold.
+
+- **Audit 6 of 7 — One zone, one map? (local session, 2026-12-03; `docs/audit_consistency.md` §7)**
+  Northcliff's 13 summer matches are on four maps: Northcliff Trace, the twins' (Haden and Connor's) course at
+  Stoneglen, Bellfield Court (5 + 3 winter) and the pool (2). Only each card's small meta line names the place. The Last
+  Saturday sits under Inside Riverside Market but plays on Bunratty, your street (your B, 13 Oct). Each map was your call
+  when it was made, and each landed under Northcliff because that was the zone being built.
+  - A) **Every map is its own pin** _(recommended)_: Stoneglen Close (the twins' course), Bellfield Court and the pool
+    become pins of their own on the paper map, in today's ladder order, so a pin always means one place. The Last
+    Saturday moves to Bunratty's pin as its finale. Touches the map SVG, `PIN_SCENARIO_GROUPS`, the ladder and the season
+    tabs: a Fable card, with audit 5 if it is A or B.
+  - B) **Places inside a zone**: Northcliff stays one pin, but its panel shows each place as its own heading ("Stoneglen
+    Close — Haden and Connor's yard"), and the briefing opens with where you are. Maps lane, small.
+  - C) **Fold them into Northcliff Trace**: rebuild the course, Bellfield and the pool as parts of the one Northcliff map.
+    Large, and it loses three maps' own feel.
+  Recommendation: A. It keeps the maps you chose and restores "a pin is a place".
+
+- **Audit 7 of 7 — A Halo-style room for playing with friends (local session, 2026-12-03; `docs/audit_consistency.md` §8)**
+  The online room is a column of small text toggles: Where, How many, When, Lives, Clock, Who sees it. Then Blue and Red
+  and START. It has no map pictures and no faces, and plays Teams only. Free-for-all, CTF, VIP and infection are
+  single-player. The open-rooms list needs the matchmaker deploy that still waits on you (D.2).
+  - A) **The lobby first, game types after** _(recommended)_: a Halo 3-style lobby. On the left are three big rows,
+    **Game**, **Map** and **Options**, each opening a picker. Map is a grid of thumbnails with a big preview and a line
+    about the place; Options holds lives, clock, day or night and team size. On the right is the players column, each
+    with their kid's face and team colour, and START. It shows the game types that are online today; each new type
+    online (free-for-all first) becomes its own later card. Play lane (`94-pickup-online`, CSS), a session or two.
+  - B) **Lobby and every game type online together**: one Fable card that also networks free-for-all, CTF, VIP and
+    infection.
+  - C) **Wait for the matchmaker**: build the lobby after D.2's deploy, so the room list is in it from the start.
+  Recommendation: A. It gives you the Halo feel now with what already works online; game types follow one at a time.
+
 ## Answered
 
 - **What the play lane builds next, after the head-on sidestep (builder, 2026-12-02)**
