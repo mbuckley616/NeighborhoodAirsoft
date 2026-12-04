@@ -462,7 +462,9 @@ function enterScenario(scenarioId) {
   // v1.511 (D.105): a match with its bases in `SCENARIO_BASES` draws its markers there, whatever its kind: both in a
   // team battle, VIP or The Last Saturday, the attackers' only in a defend. The rest keep the rule below.
   const _bases = scenarioBases(scenarioId);
-  if (_bases && built.spawn && built.scene) {
+  if (_bases && _bases.stands) {
+    // v1.516: capture the flag's bases are its flag stands, ringed by `ctfSetup`: no disc over them
+  } else if (_bases && built.spawn && built.scene) {
     const gfn = built.groundY || ((x, z) => 0);
     if (_bases.player) addBaseMarker(built.scene, _bases.player.x, _bases.player.z, 0x3d7bd6, gfn, { poleAt: basePoleClearOfStart(_bases.player, built.spawn, built.spawnYaw) });
     if (_bases.enemy) addBaseMarker(built.scene, _bases.enemy.x, _bases.enemy.z, 0xd6453d, gfn);

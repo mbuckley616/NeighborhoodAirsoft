@@ -2255,9 +2255,52 @@ const SCENARIO_BASES = {
   store_price_check_3v3:    { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
   store_night_4v4:          { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
   store_defend_desk:        {                               enemy: { x: 6, z: -25 } },
+  // v1.516 (D.105): Northcliff Trace. Yours at your start by the east edge, theirs up the west leg where they gather
+  // (2 m off their day huddle, 1.3 m off the night one); the creek defend's attackers where they start
+  northcliff_twins_3v3:     { player: { x: 37.5, z: -3 },   enemy: { x: -38, z: -31.5 } },
+  northcliff_night_4v4:     { player: { x: 37.5, z: -3 },   enemy: { x: -42.5, z: -35.5 } },
+  northcliff_defend_creek:  {                               enemy: { x: 8, z: -0.5 } },
+  // v1.516 (D.105): the twins' course: the treehouse's attackers gather north of it, on the lawn by the box's north end
+  stoneglen_hold_treehouse: {                               enemy: { x: 0, z: 12 } },
+  // v1.516 (D.105): Bellfield Court. Yours at the east entry (the box's edge 4.5 m behind it); theirs in the bulb, 6 m
+  // east of their huddle between the end house, the car and the little fort, where no 3 m of clear ground is; the
+  // fort defends' attackers at the entry where they start
+  bellfield_3v3:            { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  bellfield_night_4v4:      { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  winter_bf_bulb:           { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  winter_bf_lamplight:      { player: { x: 31.5, z: 1 },    enemy: { x: -18.5, z: -2.5 } },
+  bellfield_defend_fort:    {                               enemy: { x: 31.5, z: 1 } },
+  winter_bf_fort:           {                               enemy: { x: 31.5, z: 1 } },
+  // capture the flag's bases are its flag stands, where `ctfSetup` puts them (its `ctf` points cleared of cover), and
+  // their rings mark them: no disc is drawn over a stand. `clear` is the room a stand has (theirs is 0.9 m off the car)
+  bellfield_ctf:            { player: { x: 30.5, z: 0, clear: 1.5 }, enemy: { x: -23, z: -4.645, clear: 0.5 }, stands: true },
+  // v1.516 (D.105): the Northcliff pool, at night: yours 2.6 m from your start, theirs 4.3 m in from their huddle in the
+  // far corner, the nearest ground with 3 m clear inside the box
+  pool_night_3v3:           { player: { x: -28.5, z: -12.5 },enemy: { x: 34.5, z: 14.5 } },
+  // v1.517 (D.105): Hollins Ridge. The Portables (the west lot): yours at your start at one end, theirs at their huddle
+  // at the other; Hold the Portables' attackers where they gather, at The Portables' start. Friday Night Lights (the
+  // stadium): yours 1.5 m behind your start, theirs 3 m off their huddle on open ground (one of them starts 20 m south)
+  school_portables_3v3:     { player: { x: -11.5, z: -20.5 },enemy: { x: -11.5, z: -70 } },
+  fall_hs_portables:        { player: { x: -11.5, z: -20.5 },enemy: { x: -11.5, z: -70 } },
+  school_defend_portables:  {                               enemy: { x: -12, z: -20.5 } },
+  fall_hs_homecoming:       {                               enemy: { x: -12, z: -20.5 } },
+  school_night_4v4:         { player: { x: -54.5, z: 0 },   enemy: { x: -113.5, z: -2 } },
+  fall_hs_lights:           { player: { x: -54.5, z: 0 },   enemy: { x: -113.5, z: -2 } },
+  // v1.517 (D.105): Willow Bend. The Eighteenth: yours 1 m off your start, theirs at their huddle; Hold the Shelter's
+  // attackers where they gather west of the courts' shelter; Night Swim: yours 2.8 m off your start (the box's edge is
+  // 4 m behind it), theirs 4.7 m from their huddle, the nearest ground with 3 m clear
+  club_eighteenth_3v3:      { player: { x: -80, z: -2.5 },  enemy: { x: -46, z: -73 } },
+  club_defend_gazebo:       {                               enemy: { x: -86, z: -29 } },
+  club_night_4v4:           { player: { x: -17, z: 5.5 },   enemy: { x: 24, z: 0 } },
 };
 // v1.511 (D.105): a match's bases, or null where none are placed yet
 function scenarioBases(id) {
+  // v1.518 (D.105, the last part): the Pickup Game's team match is its map's template match (`PICKUP_MAPS`, its starts
+  // and huddle), so it takes that match's bases, day or night; its free-for-all has no sides and no bases
+  if (id === 'pickup_game') {
+    const sc = SCENARIOS.pickup_game, m = sc && sc.pickup && !sc.ffa && typeof PICKUP_MAPS !== 'undefined' && PICKUP_MAPS.find(k => k.key === sc.pickup.map);
+    return (m && SCENARIO_BASES[m.template]) || null;
+  }
   return SCENARIO_BASES[id] || null;
 }
 // v1.514 (D.104): one side's base, by the team a kid plays on ('player' your side, 'enemy' the other), or null

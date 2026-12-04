@@ -180,10 +180,13 @@ const hdf = await page.evaluate(() => {
   return { far: Math.max(...a.map(e => Math.hypot(e._respawnPos.x - c.x, e._respawnPos.z - c.z))).toFixed(1) };
 });
 check('the Hollow\'s south fort: tagged attackers still run to the north fort (B.13), not to their base on the bank', +hdf.far < 4, hdf);
-await g.scenario('northcliff_twins_3v3');
-const nc = await page.evaluate(() => ({ home: Game.scenario.playerHome, bases: scenarioBases('northcliff_twins_3v3'),
+// v1.518: every Lives match has its bases now (D.105); a pickup free-for-all, with lives and no sides, has none
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
+await page.evaluate(() => buildPickupScenario({ map: 'bunratty', mode: 'ffa', ways: 4, tod: 'day', lives: 3, clock: 0 }));
+await g.scenario('pickup_game');
+const nc = await page.evaluate(() => ({ home: Game.scenario.playerHome, bases: scenarioBases('pickup_game'),
   kids: Game.scenario.enemies.filter(e => e._respawnPos).length }));
-check('a match with no bases placed yet keeps the walk to your start and the kids\' own starts', nc.home === null && nc.bases === null && nc.kids === 0, nc);
+check('a match with no bases (a pickup free-for-all) keeps the walk to your start and the kids\' own starts', nc.home === null && nc.bases === null && nc.kids === 0, nc);
 
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
