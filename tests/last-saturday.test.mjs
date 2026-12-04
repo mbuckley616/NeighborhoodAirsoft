@@ -34,17 +34,20 @@ check('Eric, Rebecca, Brooke, Sean and Trey with you; Seth, Devon, Mitchell, Mas
   ours.join() === 'eric,rebecca,brooke,sean,trey' && theirs.join() === 'seth,devon,mitchell,mason,marcus,ryan', { ours, theirs });
 check('three lives each, you included, and it is a match against Seth\'s crew', lad.lives === 3 && lad.kids.every(k => k.lives === 3) && lad.rival, lad);
 
-// The map screen: the store's zone shows it as card 5, NEXT
+// The map screen: v1.508 (D.109, audit 6): it is on Bunratty's pin, where it is played, as that pin's last card, NEXT;
+// the store's pin no longer lists it
 const card = await page.evaluate(() => {
   openMap(); selectMapZone('grocery_store');
-  const c = document.querySelector('#worldMap .sc-card[data-id="last_saturday"]');
-  const out = c ? { num: c.querySelector('.sc-card-num').textContent, title: c.querySelector('.sc-card-title').textContent,
-    meta: c.querySelector('.sc-card-meta').textContent, next: c.classList.contains('next'), locked: c.classList.contains('locked') } : null;
+  const onStore = !!document.querySelector('#worldMap .sc-card[data-id="last_saturday"]');
+  selectMapZone('bunratty_court');
+  const all = [...document.querySelectorAll('#worldMap .sc-card')], c = all.find(c => c.dataset.id === 'last_saturday');
+  const out = c ? { onStore, last: all[all.length - 1] === c, title: c.querySelector('.sc-card-title').textContent,
+    meta: c.querySelector('.sc-card-meta').textContent, next: c.classList.contains('next'), locked: c.classList.contains('locked') } : { onStore };
   closeMap();
   return out;
 });
-check('the map shows it as the store\'s card 5, NEXT: "The Last Saturday", Bunratty Court, 3 lives', card && card.num === '5'
-  && card.title === 'The Last Saturday' && /Bunratty Court · ♥ 3 lives/.test(card.meta) && card.next && !card.locked, card);
+check('the map shows it on Bunratty\'s pin as its last card, NEXT: "The Last Saturday", Bunratty Court, 3 lives; not on the store\'s',
+  card.last && !card.onStore && card.title === 'The Last Saturday' && /Bunratty Court · ♥ 3 lives/.test(card.meta) && card.next && !card.locked, card);
 
 // The briefing heads the other side SETH'S CREW
 const brief = await page.evaluate(() => { const d = document.createElement('div');

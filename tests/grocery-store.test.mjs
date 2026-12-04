@@ -52,8 +52,9 @@ const pin = await page.evaluate(() => {
 });
 check('the store pin is locked on a new save and says to clear Willow Bend', pin.lockedNew && /Willow Bend/.test(pin.lockedInfo), pin);
 check('the pin sits inside the map and covers no other pin', pin.inside && pin.overlaps === 0, pin);
-check('after the club the pin is live and lists every scenario, only the opener playable',
-  !pin.lockedAfter && pin.rows.length === ladder.ids.length && pin.rows[0].id === 'store_1v1_tyler' && !pin.rows[0].locked
+// v1.508 (D.109): the pin lists the store's own matches; the Last Saturday, the zone's last, is on Bunratty's pin
+check('after the club the pin is live and lists every scenario played inside, only the opener playable',
+  !pin.lockedAfter && pin.rows.length === ladder.ids.filter(id => id !== 'last_saturday').length && pin.rows[0].id === 'store_1v1_tyler' && !pin.rows[0].locked
   && pin.rows.slice(1).every(r => r.locked), pin);
 await g.shot('grocery-store-map');
 await page.evaluate(() => { delete Game.persist.completed[zoneCapstoneId('country_club')]; closeMap(); });

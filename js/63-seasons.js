@@ -317,7 +317,8 @@ const SEASON_CHAPTERS = [
       { id: 'winter_bn_crew', base: 'bunratty_team_4v4', scenarioName: 'Christmas Break', holiday: 'christmas',
         desc: "No school for two weeks. Mitchell's whole crew is out in their new coats, and so is yours." },
     ] },
-    { key: 'winter_northcliff', pin: 'northcliff', name: "Northcliff / Martin's Landing", region: 'northcliff', when: 'Christmas week', matches: [
+    // v1.508 (D.109): named for where it is played, Bellfield Court (its own pin now); `pin` stays the summer zone it echoes
+    { key: 'winter_northcliff', pin: 'northcliff', name: 'Bellfield Court', region: 'northcliff', when: 'Christmas week', matches: [
       { id: 'winter_bf_bulb', base: 'bellfield_3v3', scenarioName: 'Bellfield in the Snow', holiday: 'christmas',
         // v1.497: your crew, as on the summer's card (v1.408): the crew takes the old allies' places, so Andrew and Evan
         // were never on the field

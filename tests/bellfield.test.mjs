@@ -41,7 +41,7 @@ const chain = await page.evaluate((IDS) => {
   const afterPool = { creek: isScenarioUnlocked('northcliff_defend_creek'), reason: scenarioLockReason('northcliff_defend_creek') };
   // the map card for the 1v1 names the street
   openMap(); refreshMapPinStates();
-  document.querySelector('#worldMap .pin[data-scenario="northcliff"]').click();
+  document.querySelector('#worldMap .pin[data-scenario="bellfield"] .marker').click();   // v1.508 (D.109): its own pin
   const card = [...document.querySelectorAll('#scenarioInfo .sc-card')].find(c => c.dataset.id === IDS[0]);
   const cardText = card ? card.textContent.replace(/\s+/g, ' ') : '';
   closeMap();
