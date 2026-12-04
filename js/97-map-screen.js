@@ -59,7 +59,7 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
   const lives = brief ? brief.player.lives : 1;
   const stamp = locked ? '' : completed ? '<span class="sc-card-stamp done">✓ DONE</span>'
               : isNext ? '<span class="sc-card-stamp next">NEXT</span>' : '';
-  const cls = 'sc-card polaroid' + (locked ? ' locked' : '') + (completed ? ' done' : '') + (isNext && !locked ? ' next' : '');   // v1.510: a Polaroid
+  const cls = 'sc-card polaroid' + (locked ? ' locked' : '') + (completed ? ' done' : '') + (isNext && !locked ? ' next' : '');   // v1.513: a Polaroid
   const foot = locked
     ? `<div class="sc-card-lock">${(n => n ? 'Win #' + n + ' to unlock' : scenarioLockReason(scenarioId))(isZoneUnlocked((findScenarioListContext(scenarioId) || {}).group) && scenarioOpenerNum(scenarioId, num, shown))}</div>`
     : `<div class="sc-card-foot">
@@ -85,7 +85,7 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
 }
 
 // ---------------------------------------------------------------------
-// v1.510 (D.109, audit 5 of 7, Michael: A, 4 Dec: "A kid's corkboard of Polaroids"): a pin's matches are Polaroids
+// v1.513 (D.109, audit 5 of 7, Michael: A, 4 Dec: "A kid's corkboard of Polaroids"): a pin's matches are Polaroids
 // pinned to a corkboard under doodled headings. Each picture is the kid you're up against (a callout) or a shot of the
 // spot (`mapShot`, below); a locked one is a blank Polaroid marked "???"; your next match has a thumbtack, the rest
 // are taped. The pay and START stay on each one. Which heading a match goes under:
@@ -297,7 +297,7 @@ function selectMapPin(pinKey, season) {
     ${sz ? `<div class="sc-season-when">${ch.name} · ${sz.when}</div>` : ''}
     <div class="sc-zone-count">${doneN} of ${ids.length} won</div>
     <div class="sc-list sc-cork nb-box">${corkBoardHTML(ids, nextId)}</div>
-  `;   // v1.510 (D.109): the corkboard (was a grid of cards in ladder order)
+  `;   // v1.513 (D.109): the corkboard (was a grid of cards in ladder order)
   info.querySelectorAll('.sc-card:not(.locked)').forEach(card => {
     card.addEventListener('click', () => openScenarioBrief(card.dataset.id));
   });
@@ -367,7 +367,7 @@ function mapSeasonPinStates() {
 }
 
 // ---------------------------------------------------------------------
-// v1.510 (D.109, audit 5): a shot of the spot, for a Polaroid (and D.110's map picker after it). The match's map is
+// v1.513 (D.109, audit 5): a shot of the spot, for a Polaroid (and D.110's map picker after it). The match's map is
 // built as a match builds it (its builder, under its base match's seed, the edge's scenery and the season's look), with
 // no kids in it, and photographed from behind your start, a little above head height, toward where the other side
 // starts. It is drawn by the game's own renderer into a small target (no new WebGL context), read back as a JPEG and

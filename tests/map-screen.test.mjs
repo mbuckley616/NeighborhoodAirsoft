@@ -49,7 +49,7 @@ for (const [w, h] of [[1280, 720], [1366, 768], [1920, 1080], [1024, 640]]) {
   check(`${w}x${h}: map left, scenarios right`, m.area.r <= m.info.l && m.info.t < m.area.b, { area: m.area, info: m.info });
   check(`${w}x${h}: every pin sits on the map`, m.pinsIn);
   check(`${w}x${h}: opens on Winnmark, its pin marked`, /Winnmark/.test(m.name) && m.selected.join() === 'winnmark_court' && !m.empty, m);
-  // v1.510 (D.109, audit 5): the cards are Polaroids on a corkboard, bigger than the grid's text tiles (10 in view at
+  // v1.513 (D.109, audit 5): the cards are Polaroids on a corkboard, bigger than the grid's text tiles (10 in view at
   // 1280x720 before), so a window shows a row or two of them and the rest scroll
   const row = w <= 1024 ? 2 : 3;
   check(`${w}x${h}: all 17 Winnmark scenarios listed, at least a row of ${row} in view, the rest scroll (or all fit)`, m.rows === 17 && m.visible >= row && (m.scroll || m.visible === 17), m);
@@ -123,7 +123,7 @@ const cards = await page.evaluate(() => {
     nums: all.map(c => t(c.querySelector('.sc-card-num'))),
     // v1.402 (D.57 step 4): a locked card names the main match that opens it (a side match opens nothing)
     openers: Object.fromEntries(w.map((id, i) => [id, w.indexOf(prevMainMatchId(w, i)) + 1])),
-    heads: CORK_HEADINGS.map(h => h[0]), headOf: Object.fromEntries(w.map(id => [id, corkHeadingOf(id)])) };   // v1.510
+    heads: CORK_HEADINGS.map(h => h[0]), headOf: Object.fromEntries(w.map(id => [id, corkHeadingOf(id)])) };   // v1.513
   const night = Object.keys(SCENARIOS).find(id => w.includes(id) && SCENARIOS[id].timeOfDay === 'night');
   const defend = Object.keys(SCENARIOS).find(id => w.includes(id) && SCENARIOS[id].scenarioType === 'defend');
   out.night = night; out.defend = defend;
@@ -133,7 +133,7 @@ const cards = await page.evaluate(() => {
   return out;
 });
 console.log(`   cards: ${cards.count}; next ${cards.next}; ${cards.locked.length} locked; #1 reads "${cards.texts[cards.ids[0]]}"`);
-// v1.510 (D.109): the Polaroids are grouped under the corkboard's headings, in the zone's order within each, and each
+// v1.513 (D.109): the Polaroids are grouped under the corkboard's headings, in the zone's order within each, and each
 // keeps its number on the ladder
 check('cards are grouped by heading, in the zone order within each, numbered by their place in the zone',
   cards.ids.length === 17 && cards.ids.join() === cards.heads.map(h => cards.group.filter(id => cards.headOf[id] === h).join()).filter(Boolean).join()
