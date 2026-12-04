@@ -2189,3 +2189,48 @@ const SCENARIOS = {
     playerLives: 1, armorMult: 1,
   },
 };
+
+// v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec: "Out is out, or Lives with real bases"):
+// each Lives match's bases, one a side, where its blue and red markers stand. `player` is your side's, `enemy` the other's;
+// a defend has the attackers' only (its defenders are out is out). Each base is on ground clear of walls and cover for
+// 3 m round its centre, inside the play box, and a kid can walk to it from every start of its side
+// (`tests/bases.test.mjs`). Your side's is your start; the other's is its huddle, nudged to clear ground. Winnmark and
+// Bunratty first, with their fall and winter matches; the other maps keep their builders' `teamBases` until theirs land.
+// D.104's walk home reads these through `scenarioBases`.
+const SCENARIO_BASES = {
+  // Winnmark, the bulb (the box's old names at the real lots)
+  winnmark_squad_basics:    { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 1.5 } },
+  winnmark_team_2v3:        { player: { x: 32, z: 0 },      enemy: { x: -24, z: 1 } },
+  winnmark_team_3v3:        { player: { x: 32, z: 0 },      enemy: { x: -24, z: 1 } },
+  winnmark_defend_culdesac: {                               enemy: { x: 32.5, z: 0.5 } },
+  winnmark_last_stand:      {                               enemy: { x: 32.5, z: 0.5 } },
+  fall_wk_squad:            { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 1.5 } },
+  fall_wk_leaf_fort:        {                               enemy: { x: 31, z: 1.5 } },
+  winter_wk_short:          { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 0 } },
+  winter_wk_snow_day:       { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 1.5 } },
+  // Winnmark, round Seth's lot
+  winnmark_team_2v2:        { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
+  winnmark_night_team_2v2:  { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
+  winnmark_defend_treehouse:{                               enemy: { x: 101.5, z: 57 } },
+  fall_wk_wingman:          { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
+  winter_wk_treehouse:      {                               enemy: { x: 100, z: 58 } },
+  // Bunratty Court
+  bunratty_team_2v1:        { player: { x: -22, z: -1.5 },  enemy: { x: 19.5, z: 0.5 } },
+  bunratty_team_2v2:        { player: { x: -22, z: -1 },    enemy: { x: 20, z: 1 } },
+  bunratty_team_2v4:        { player: { x: -22, z: -1 },    enemy: { x: 25.5, z: 2 } },
+  bunratty_team_4v4:        { player: { x: -22, z: -1 },    enemy: { x: 30, z: -3 } },
+  bunratty_night_team_2v2:  { player: { x: -20.5, z: -1.5 },enemy: { x: 33, z: -17.5 } },
+  bunratty_vip:             { player: { x: -25, z: -1.5 },  enemy: { x: 28.5, z: 7 } },
+  last_saturday:            { player: { x: -22, z: -1.5 },  enemy: { x: 31.5, z: -5 } },
+  bunratty_hold_the_fort:   {                               enemy: { x: -34.5, z: 0 } },
+  bunratty_pincer:          {                               enemy: { x: -34.5, z: 1 } },
+  fall_bn_raking:           { player: { x: -22, z: -1 },    enemy: { x: 15.5, z: -2 } },
+  fall_bn_halloween:        { player: { x: -20.5, z: -1.5 },enemy: { x: 33, z: -17.5 } },
+  fall_bn_hold:             {                               enemy: { x: -35.5, z: 0.5 } },
+  winter_bn_first_snow:     { player: { x: -22, z: -1.5 },  enemy: { x: 19, z: 1.5 } },
+  winter_bn_crew:           { player: { x: -22, z: -1 },    enemy: { x: 34.5, z: -5.5 } },
+};
+// v1.511 (D.105): a match's bases, or null where none are placed yet
+function scenarioBases(id) {
+  return SCENARIO_BASES[id] || null;
+}
