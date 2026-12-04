@@ -53,11 +53,11 @@ const lives = await page.evaluate(() => {
   const words = { one: 1, two: 2, three: 3, four: 4, five: 5 }, bad = [];
   let n = 0;
   for (const [id, sc] of Object.entries(SCENARIOS)) {
-    const m = /\b(one|two|three|four|five) lives (each|for every kid but you)\b/i.exec(sc.desc || '');
+    const m = /\b(one|two|three|four|five) lives (each|for every kid, you too)\b/i.exec(sc.desc || '');
     if (!m) continue;
     n++;
     const k = words[m[1].toLowerCase()];
-    if (m[2] === 'each' && (sc.playerLives || 1) !== k) bad.push(id + ': "' + m[0] + '", you ' + (sc.playerLives || 1));
+    if ((m[2] === 'each' || /you too/.test(m[2])) && (livesTeamBattle(id) ? livesTeamBattleLives(id) : (sc.playerLives || 1)) !== k) bad.push(id + ': "' + m[0] + '", you ' + (sc.playerLives || 1));   // v1.509 (D.104): yours too
     if (sc.npcLives && sc.npcLives !== k) bad.push(id + ': "' + m[0] + '", kids ' + sc.npcLives);
   }
   return { n, bad };

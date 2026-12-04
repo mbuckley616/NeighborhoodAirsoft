@@ -62,6 +62,7 @@ function enterBedroom() {
   document.getElementById('homeHud').style.display = 'none';   // v1.290
   document.getElementById('loadoutHud').style.display = 'none';
   document.getElementById('rosterHud').style.display = 'none';
+  { const pt = document.getElementById('partyHud'); if (pt) { pt.style.display = 'none'; pt._key = null; } }   // v1.510 (D.107)
   if (Game.squadWheel || Game.squadFlashT > 0) closeSquadWheel(false); document.getElementById('squadHud').style.display = 'none';   // v1.248
   document.getElementById('timerHud').style.display = 'none';
   document.getElementById('crosshair').style.display = 'none';

@@ -810,53 +810,146 @@ function updateHealthHud() {
     s.className = 'hit-slot' + (i < Game.player.hitsTaken ? ' taken' : '');
     slots.appendChild(s);
   }
+  // v1.509 (D.104): in a team battle the panel also counts your lives (each life is the row of hits under it)
+  const lab = document.getElementById('healthLabel');
+  if (lab) {
+    const n = Game.mode === 'scenario' || Game.mode === 'scenario_intro' ? (Game.player.livesLeft | 0) : 0;
+    const t = n ? `♥ ${n} ${n === 1 ? 'life' : 'lives'} · hits` : 'Hits Taken';
+    if (lab.textContent !== t) lab.textContent = t;
+  }
 }
 
 // Roster HUD — list of opposing kids with name, lives (red pips), distance.
 // Called from the per-frame scenario loop. Cheap enough to re-render every frame.
+// v1.510 (backlog D.107, audit 3 of 7, Michael: B "A, and keep enemy distances", 4 Dec): the "Players on the Field" list
+// goes. Your side is a party panel along the bottom-right corner (`updatePartyHud`): a face for each kid, his name and his
+// life pips, greyed when he is out and "walking back" while a tag walks him to his base. The other side keeps the top-right
+// box as a strip, "Seth's crew: 3 left" over a pip for each of their kids still in, and under it each of their kids with
+// his live distance as before. A free-for-all has no side of yours: the strip is "Everyone else", the panel is not shown.
+function rosterSideName() {
+  if (Game.scenario.ffa) return 'Everyone else';
+  const id = Game.scenario.active;
+  try {
+    if (isRivalMatch(id)) return "Seth's crew";
+    const cap = captainOfMatch(id);
+    if (cap && CHARACTERS[cap]) return `${CHARACTERS[cap].name}'s crew`;
+  } catch (e) { /* a Pickup Game or online match has no captain */ }
+  return 'Their side';
+}
+function rosterUsesLives(e) {
+  const teamBattle = (Game.scenario.winCondition === 'last_team_standing') && !Game.scenario.ffa;
+  return (teamBattle || Game.scenario.ffa) && typeof e.lives === 'number';
+}
+function rosterPips(e, ally) {
+  const usesLives = rosterUsesLives(e);
+  // Lives pips — filled = remaining, empty = spent.
+  const maxPips = usesLives ? (e.maxLives || 1) : (e.maxHealth || 1);
+  const remaining = usesLives ? Math.max(0, e.lives) : Math.max(0, e.health);
+  if (usesLives && maxPips >= 99) return '<span class="r-inf">∞</span>';   // v1.170: a VIP match's respawners
+  let html = '';
+  for (let i = 0; i < maxPips; i++) html += `<div class="r-pip${ally ? ' ally' : ''}${i < remaining ? '' : ' empty'}"></div>`;
+  return html;
+}
+function rosterOut(e) { return rosterUsesLives(e) ? (e.lives <= 0) : (e.health <= 0); }
 function updateRosterHud() {
   const list = document.getElementById('rosterList');
   if (!list || !Game.scenario || !Game.scenario.enemies) {
     if (list && list._html !== '') { list.innerHTML = ''; list._html = ''; }   // v1.379
+    updatePartyHud();
     return;
   }
   const rows = [];
-  // v1.34: in TEAM BATTLES (not FFA), kids carry a `lives` pool — show that as
-  // pips and treat "out" as lives-exhausted (a kid mid-respawn still has lives,
-  // so it isn't dead). Elsewhere the roster shows health pips as before.
-  const teamBattle = (Game.scenario.winCondition === 'last_team_standing') && !Game.scenario.ffa;
   const playerTeam = (Game.player && Game.player.team) || 'player';
-  for (const e of Game.scenario.enemies) {
-    // v1.42: allies (same team as the player — e.g. Eric/Rebecca on blue) are
-    // listed too, so the panel isn't purely "opposing". Flag them so their pips
-    // render green and the row reads as friendly. FFA has no allies.
-    const ally = !Game.scenario.ffa && ((e.team || 'enemy') === playerTeam);
-    // v1.36g: lives pips also when an FFA kid carries a lives pool (multi-life FFA).
-    const usesLives = (teamBattle || Game.scenario.ffa) && typeof e.lives === 'number';
-    const dead = usesLives ? (e.lives <= 0) : (e.health <= 0);
+  const theirs = Game.scenario.enemies.filter(e => Game.scenario.ffa || (e.team || 'enemy') !== playerTeam);
+  const left = theirs.filter(e => !rosterOut(e)).length;
+  // v1.510 (D.107): the strip's head, a pip for each of their kids still in
+  let headPips = '';
+  for (const e of theirs) headPips += `<div class="r-pip${rosterOut(e) ? ' empty' : ''}"></div>`;
+  rows.push(`<div class="roster-side"><div class="r-side-name">${rosterSideName()}: ${left} left</div><div class="r-lives">${headPips}</div></div>`);
+  for (const e of theirs) {
+    const dead = rosterOut(e);
     const dx = Game.player.pos.x - e.pos.x;
     const dz = Game.player.pos.z - e.pos.z;
     const dist = Math.sqrt(dx*dx + dz*dz);
     const distStr = dead ? '—' : (dist < 10 ? dist.toFixed(1) + 'm' : Math.round(dist) + 'm');
-    // Lives pips — filled = remaining, empty = spent.
-    const maxPips = usesLives ? (e.maxLives || 1) : (e.maxHealth || 1);
-    const remaining = usesLives ? Math.max(0, e.lives) : Math.max(0, e.health);
-    let pipsHtml = '';
-    if (usesLives && maxPips >= 99) pipsHtml = '<span class="r-inf">∞</span>';   // v1.170: a VIP match's respawners
-    else for (let i = 0; i < maxPips; i++) {
-      const filled = i < remaining;
-      pipsHtml += `<div class="r-pip${ally ? ' ally' : ''}${filled ? '' : ' empty'}"></div>`;
-    }
     rows.push(`
-      <div class="roster-row${dead ? ' dead' : ''}${ally ? ' ally' : ''}">
+      <div class="roster-row${dead ? ' dead' : ''}">
         <div class="r-name">${e.name}${e.vip ? ' ★' : ''}</div>
-        <div class="r-lives">${pipsHtml}</div>
+        <div class="r-lives">${rosterPips(e, false)}</div>
         <div class="r-dist">${distStr}</div>
       </div>
     `);
   }
   const html = rows.join('');
   if (list._html !== html) { list.innerHTML = html; list._html = html; }   // v1.379: only when a row changes
+  updatePartyHud();
+}
+// v1.510 (D.107): your side along the bottom-right corner, over the ammo box. The faces are drawn once a match
+// (`drawKidPortrait`, the briefing's lineup kids, cropped to the head); each frame only the pips and the state change.
+function partyFace(canvas, look, gun, gear) {
+  const full = document.createElement('canvas'); full.width = 102; full.height = 117;
+  drawKidPortrait(full, look, gun, -0.3, gear);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f3eedd'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(full, 31, 4, 40, 40, 0, 0, canvas.width, canvas.height);   // the head and shoulders
+}
+function updatePartyHud() {
+  const box = document.getElementById('partyHud');
+  if (!box) return;
+  const S = Game.scenario, P = Game.player;
+  const playerTeam = (P && P.team) || 'player';
+  const mates = Game.mode === 'scenario' && S && S.enemies && !S.ffa ? S.enemies.filter(e => (e.team || 'enemy') === playerTeam) : [];
+  if (!mates.length) {
+    if (box.style.display !== 'none') box.style.display = 'none';
+    box._key = null;
+    return;
+  }
+  const key = (Game.roundSeq || 0) + ':' + S.active + ':' + mates.map(e => e.name).join(',');
+  if (box._key !== key) {
+    box._key = key;
+    const card = (name, i) => `<div class="pt-kid" data-i="${i}"><canvas class="pt-face" width="40" height="40"></canvas>` +
+      `<div class="pt-name">${name}</div><div class="pt-lives"></div><div class="pt-state"></div></div>`;
+    box.innerHTML = card('You', -1) + mates.map((e, i) => card(e.name + (e.vip ? ' ★' : ''), i)).join('');
+    const faces = box.querySelectorAll('canvas.pt-face');
+    try { partyFace(faces[0], Game.persist.look, Game.persist.equipped.gun, loadoutKidGearKeys()); } catch (err) { console.warn('party', err); }
+    const cc = crewColor();
+    mates.forEach((e, i) => {
+      try {
+        const ch = CHARACTERS[e.charId] || (e.character);
+        if (!ch) return;
+        const look = cc != null && !e.vip && e.charId !== 'seth' && crewMembers().includes(e.charId) ? withKidJersey(ch, e.charId, cc) : ch;
+        partyFace(faces[i + 1], look, e.weapon || 'pistol');
+      } catch (err) { console.warn('party', err); }
+    });
+    box._cards = [...box.querySelectorAll('.pt-kid')];
+    box._last = [];
+  }
+  // You: your lives in a Lives match, else your hits left
+  const youLives = P.livesLeft | 0;
+  let youPips = '';
+  if (youLives) for (let i = 0; i < livesTeamBattleLives(S.active); i++) youPips += `<div class="r-pip ally${i < youLives ? '' : ' empty'}"></div>`;
+  else for (let i = 0; i < P.maxHits; i++) youPips += `<div class="r-pip ally${i < P.maxHits - P.hitsTaken ? '' : ' empty'}"></div>`;
+  const youOut = P.hitsTaken >= P.maxHits && !youLives;
+  const states = [[youPips, youOut, P._goingHome ? 'walking back' : '']];
+  for (const e of mates) {
+    const out = rosterOut(e);
+    states.push([rosterPips(e, true), out, !out && e.state === 'retreating' ? 'walking back' : out ? 'out' : '']);
+  }
+  states.forEach(([pips, out, state], i) => {
+    const c = box._cards[i], was = box._last[i] || [];
+    if (!c) return;
+    if (was[0] !== pips) c.querySelector('.pt-lives').innerHTML = pips;
+    if (was[1] !== out || was[2] !== state) {
+      c.classList.toggle('down', !!out || state === 'walking back');
+      c.querySelector('.pt-state').textContent = state;
+    }
+    box._last[i] = [pips, out, state];
+  });
+  // over the ammo box, whatever its height
+  const ammo = document.getElementById('ammoHud');
+  const b = ammo && ammo.offsetHeight ? ammo.offsetHeight + 24 + 10 : 150;
+  if (box._b !== b) { box.style.bottom = b + 'px'; box._b = b; }
+  if (box.style.display !== 'flex') box.style.display = 'flex';
 }
 
 // v1.322 (backlog D.62, Michael 22 Oct: "a red 'flash' around the peripherals of the player's view when they are hit
