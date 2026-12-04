@@ -53,7 +53,7 @@ const ID = 'winnmark_team_3v3';
 const hit = (n = 1) => page.evaluate(n => {
   for (let i = 0; i < n; i++) applyBBHit({ canDamage: true, team: 'enemy', owner: 'enemy' }, Game.player);
   const P = Game.player, st = Game.scenario.playerStart, home = !!P._goingHome;
-  if (home) { P.pos.copy(st.pos); playerWalkHomeStep(0); }
+  if (home) { P.pos.copy(Game.scenario.playerHome || st.pos); playerWalkHomeStep(0); }   // v1.514: your base where there is one
   return { mode: Game.mode, home, lives: P.livesLeft, hits: P.hitsTaken, max: P.maxHits, grace: +P._graceT.toFixed(2),
     label: document.getElementById('healthLabel').textContent, respawns: Game.scenario.playerRespawns || 0 };
 }, n);
@@ -133,6 +133,60 @@ for (const [w, h] of [[1024, 576], [1280, 720]]) {
 await page.evaluate(() => { Game.mode = 'result'; enterBedroom(); });
 await g.spin(5);
 check('back in the bedroom the party panel is gone', await page.evaluate(() => getComputedStyle(document.getElementById('partyHud')).display === 'none'));
+
+// v1.514 (D.104, the walk to real bases): where the match has its bases (D.105), a tagged kid walks back to his side's
+// base, where its marker stands, and you to yours; a match whose attackers go elsewhere (the Hollow's south fort, B.13)
+// keeps that, and a match with no bases placed keeps the walk to the start.
+const walkBack = (id, team) => page.evaluate(([id, team]) => {
+  const base = baseOfSide(id, team), P = Game.player;
+  P._graceT = 1e9;   // nothing tags you while the kid walks
+  const kid = Game.scenario.enemies.find(e => (e.team || 'enemy') === team && e.health > 0 && !e.vip);
+  const from = { x: kid.pos.x, z: kid.pos.z };
+  kid._graceT = 0; eliminateEnemy(kid);
+  const going = kid.state === 'retreating';
+  let f = 0;
+  for (; f < 60 * 90 && kid.state === 'retreating' && Game.mode === 'scenario'; f++) stepGame(1 / 60);
+  return { kid: kid.name, going, back: kid.state !== 'retreating', s: +(f / 60).toFixed(1),
+    fromBase: +Math.hypot(from.x - base.x, from.z - base.z).toFixed(1),
+    atBase: +Math.hypot(kid.pos.x - base.x, kid.pos.z - base.z).toFixed(2),
+    atStart: +Math.hypot(kid.pos.x - kid._spawnPos.x, kid.pos.z - kid._spawnPos.z).toFixed(2) };
+}, [id, team]);
+for (const [id, team] of [['bunratty_team_2v1', 'enemy'], ['lot_team_3v3', 'enemy'], ['hollow_skirmish_3v3', 'player']]) {
+  await g.scenario(id);
+  await g.spin(30);
+  const w = await walkBack(id, team);
+  console.log(`   ${id} (${team}):`, JSON.stringify(w));
+  check(`${id}: a tagged kid of the ${team === 'player' ? 'your' : 'other'} side walks back to his side's base (within 3 m of its centre)`, w.going && w.back && w.atBase <= 3, w);
+}
+await g.scenario('bunratty_team_2v1');
+const you = await page.evaluate(() => {
+  const P = Game.player, base = baseOfSide('bunratty_team_2v1', 'player'), st = Game.scenario.playerStart;
+  P.pos.x = base.x + 12; P.pos.z = base.z + 1;
+  applyBBHit({ canDamage: true, team: 'enemy', owner: 'enemy' }, P);
+  playerWalkHomeStep(0);
+  const text = document.getElementById('homeText').textContent;
+  P.pos.set(st.pos.x, P.pos.y, st.pos.z);   // at your start, short of the base unless it is within reach
+  stepGame(1 / 60);
+  const atStart = { going: !!P._goingHome, d: +Math.hypot(st.pos.x - base.x, st.pos.z - base.z).toFixed(2) };
+  P.pos.set(base.x, P.pos.y, base.z); stepGame(1 / 60);
+  return { home: [Game.scenario.playerHome.x, Game.scenario.playerHome.z], base, text, atStart, backAtBase: !P._goingHome && P._graceT > 2.9 };
+});
+console.log('   you, Bunratty 2v1:', JSON.stringify(you));
+check('tagged, you walk to your side\'s base ("BACK TO YOUR BASE · N m") and are back once there',
+  you.home[0] === you.base.x && you.home[1] === you.base.z && /^BACK TO YOUR BASE · \d+ m$/.test(you.text) && you.backAtBase && (you.atStart.d > 2 ? you.atStart.going : true), you);
+await g.scenario('hollow_defend_south_fort');
+const hdf = await page.evaluate(() => {
+  const a = Game.scenario.enemies.filter(e => (e.team || 'enemy') === 'enemy'), c = Scenes.scenarios.hollow_defend_south_fort.placements.cluster_north.pos;
+  return { far: Math.max(...a.map(e => Math.hypot(e._respawnPos.x - c.x, e._respawnPos.z - c.z))).toFixed(1) };
+});
+check('the Hollow\'s south fort: tagged attackers still run to the north fort (B.13), not to their base on the bank', +hdf.far < 4, hdf);
+// v1.518: every Lives match has its bases now (D.105); a pickup free-for-all, with lives and no sides, has none
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
+await page.evaluate(() => buildPickupScenario({ map: 'bunratty', mode: 'ffa', ways: 4, tod: 'day', lives: 3, clock: 0 }));
+await g.scenario('pickup_game');
+const nc = await page.evaluate(() => ({ home: Game.scenario.playerHome, bases: scenarioBases('pickup_game'),
+  kids: Game.scenario.enemies.filter(e => e._respawnPos).length }));
+check('a match with no bases (a pickup free-for-all) keeps the walk to your start and the kids\' own starts', nc.home === null && nc.bases === null && nc.kids === 0, nc);
 
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

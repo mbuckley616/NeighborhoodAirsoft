@@ -2,7 +2,8 @@
 // shooting again until they've been in their base for 10 seconds. The player should suffer the same penalty. You cannot
 // move or shoot after you get back to your base for 10 seconds." Before, a tagged kid redeployed the moment he reached
 // his base, and you came back at your start free to move and fire after a 2 s grace.
-// Checked on Flags on Bellfield: you, tagged, held 10 s at your start (no walk, jump, shot or flag; nothing tags you; the
+// Checked on Flags on Bellfield: you, tagged, held 10 s at your base (v1.518: your flag stand, D.104-D.105; before,
+// your start) (no walk, jump, shot or flag; nothing tags you; the
 // flag box counts down), then let go; a kid of each side, tagged, waits 10 s at his base, still out, before he plays.
 // Time through stepGame (g.spin).
 import { boot, check } from './lib/game.mjs';
@@ -21,16 +22,16 @@ const t0 = await page.evaluate(() => {
   applyBBHit({ team: 'enemy', canDamage: true }, P);
   // v1.290 (D.48): a tag sends you walking home (vip.test walks it); the hold starts as you reach your start
   const walking = !!P._goingHome && !(P._holdT > 0);
-  P.pos.copy(Game.scenario.playerStart.pos); playerWalkHomeStep(0);
-  return { walking, hold: P._holdT, at: [+P.pos.x.toFixed(2), +P.pos.z.toFixed(2)], start: [+Game.scenario.playerStart.pos.x.toFixed(2), +Game.scenario.playerStart.pos.z.toFixed(2)],
+  P.pos.copy((Game.scenario.playerHome || Game.scenario.playerStart.pos)); playerWalkHomeStep(0);
+  return { walking, hold: P._holdT, at: [+P.pos.x.toFixed(2), +P.pos.z.toFixed(2)], start: [+(Game.scenario.playerHome || Game.scenario.playerStart.pos).x.toFixed(2), +(Game.scenario.playerHome || Game.scenario.playerStart.pos).z.toFixed(2)],
     respawns: Game.scenario.playerRespawns, mode: Game.mode };
 });
-check('tagged, you walk home and are held 10 s at your start', t0.walking && t0.mode === 'scenario' && t0.respawns === 1 && t0.hold === 10
+check('tagged, you walk home and are held 10 s at your base', t0.walking && t0.mode === 'scenario' && t0.respawns === 1 && t0.hold === 10
   && t0.at[0] === t0.start[0] && t0.at[1] === t0.start[1], t0);
 await page.evaluate(() => { Game.keys.KeyW = true; Game.keys.KeyD = true; });
 await g.spin(120);
 const t1 = await page.evaluate(() => {
-  const P = Game.player, st = Game.scenario.playerStart.pos;
+  const P = Game.player, st = (Game.scenario.playerHome || Game.scenario.playerStart.pos);
   const moved = Math.hypot(P.pos.x - st.x, P.pos.z - st.z);
   // try to jump, fire and get tagged
   document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
@@ -53,7 +54,7 @@ check('the flag box counts it down', /BACK AT YOUR BASE · PLAY IN 8/.test(t1.hu
 // steps the game on the real clock, so on CI (9/10, ea49739) the hold had already run out 0.65 s before the old fixed
 // count of frames ended, and the grace read 1.35 against "just begun".
 const t3 = await page.evaluate(() => {
-  const P = Game.player, st = Game.scenario.playerStart.pos, from = () => Math.hypot(P.pos.x - st.x, P.pos.z - st.z);
+  const P = Game.player, st = (Game.scenario.playerHome || Game.scenario.playerStart.pos), from = () => Math.hypot(P.pos.x - st.x, P.pos.z - st.z);
   let at9 = null, rel = null, steps = 0;
   const left0 = P._holdT;
   for (; steps < 60 * 12 && P._holdT > 0; steps++) {
@@ -86,7 +87,7 @@ for (const name of ['Mason', null]) {
     const P = Game.player; P.invuln = true; P._graceT = 1e9;
     const k = Game.scenario.enemies.find(e => name ? e.name === name : e.team === 'player');
     for (let i = 0; i < 300; i++) stepGame(1 / 60);   // into the round
-    const home = k._spawnPos || k._deployAnchor;
+    const home = k._respawnPos || k._spawnPos || k._deployAnchor;   // v1.518: his side's base (the flag stand) since D.104-D.105
     eliminateEnemy(k);
     let arrived = null, back = null, shotsHeld = 0, t = 0, outAtHome = true, flagHeld = false;
     let seen = new Set();
