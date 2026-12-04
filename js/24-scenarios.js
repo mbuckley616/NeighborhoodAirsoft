@@ -2222,7 +2222,10 @@ const SCENARIO_BASES = {
   bunratty_team_2v4:        { player: { x: -22, z: -1 },    enemy: { x: 25.5, z: 2 } },
   bunratty_team_4v4:        { player: { x: -22, z: -1 },    enemy: { x: 30, z: -3 } },
   bunratty_night_team_2v2:  { player: { x: -20.5, z: -1.5 },enemy: { x: 33, z: -17.5 } },
-  bunratty_vip:             { player: { x: -25, z: -1.5 },  enemy: { x: 28.5, z: 7 } },
+  // v1.522 (Found in play, from v1.514): the red base behind the east car, 1.7 m east of Owen's start (v1.178, D.18,
+  // Michael: C), where the car's body is in every line from Sean's six spots: 0 of 720 of his BBs reach a kid on it, 9-63
+  // at the old (28.5, 7). 2 m of room there (the car west, the trunks east), as a fort floor's own room.
+  bunratty_vip:             { player: { x: -25, z: -1.5 },  enemy: { x: 39.2, z: -1.8, clear: 2 } },
   last_saturday:            { player: { x: -22, z: -1.5 },  enemy: { x: 31.5, z: -5 } },
   bunratty_hold_the_fort:   {                               enemy: { x: -34.5, z: 0 } },
   bunratty_pincer:          {                               enemy: { x: -34.5, z: 1 } },

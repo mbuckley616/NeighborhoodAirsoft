@@ -8,6 +8,7 @@ const g = await boot(); const { page } = g;
 await g.bedroom();
 
 const OLD = [30.3, 1.7], NEW = [37.5, -1.9];
+const BASE = [39.2, -1.8];   // v1.522: the red base, behind the same car (since D.104, v1.514, a tagged kid walks there)
 const SPOTS = [[10.3, 5.8], [14.7, 0.8], [6.9, 5.5], [6, 4.8], [1.5, -0.5], [12.1, 6.3]];
 
 // --- where he starts
@@ -25,14 +26,14 @@ check('Owen starts behind the east car and walks to his anchor',
 
 // --- Sean's fire at each spawn
 await g.spin(200);   // past the opening hold
-const fire = await page.evaluate(({ OLD, NEW, SPOTS }) => {
+const fire = await page.evaluate(({ OLD, NEW, SPOTS, BASE }) => {
   const ks = Game.scenario.enemies, sean = ks.find(e => e.name === 'Sean'), owen = ks.find(e => e.name === 'Owen');
   for (const k of ks) if (k !== sean && k !== owen) { k.pos.x = -60; k.pos.z = -60; }
   let hit = 0; const real = window.applyBBHit; window.applyBBHit = (bb, c) => { if (c === owen) hit++; };
   const out = {};
   // v1.272: Protect Ryan's barricade (1.5 m, Priya's cover) now stands in the fort; the control fires with it lifted out
   const all = Game.player.obstacles.slice(), bar = all.find(o => o.h === 1.6 && o.minX > 29 && o.maxX < 30.6);
-  for (const [key, at, keep] of [['old', OLD, false], ['new', NEW, true], ['oldBar', OLD, true]]) {
+  for (const [key, at, keep] of [['old', OLD, false], ['new', NEW, true], ['oldBar', OLD, true], ['base', BASE, true]]) {
     Game.player.obstacles.length = 0; for (const o of all) if (keep || o !== bar) Game.player.obstacles.push(o);
     const per = []; let los = 0;
     for (const s of SPOTS) {
@@ -56,7 +57,7 @@ const fire = await page.evaluate(({ OLD, NEW, SPOTS }) => {
   window.applyBBHit = real;
   out.bar = !!bar;
   return out;
-}, { OLD, NEW, SPOTS });
+}, { OLD, NEW, SPOTS, BASE });
 console.log('   Sean, 720 shots from his six spots:', JSON.stringify(fire));
 // 30 Nov (play builder): over 10, not 20. In 15 tallies here it ran 31-49, and once 16 (beside three other suites),
 // which failed the line; the new spawn and the barricade take 0, so over 10 still tells the exposed spawn apart
@@ -65,6 +66,9 @@ check('control: Sean tags Owen at the old spawn in the fort, the barricade lifte
 check('with the barricade in, none of the 720 reaches the old spawn in the fort', fire.oldBar.hits === 0, fire.oldBar);
 // (los is the kids' sight check, chest-high over the car's roof; the car's body stops every BB, which is what counts)
 check('the new spawn is out of his line: the car stops his fire, at most 6 of 720', fire.new.hits <= 6, fire.new);
+// v1.522: the red base is behind the car too (it stood at (28.5, 7), where 29 of 720 reached a kid: Found in play, v1.514)
+check('the red base is out of his line: the car stops his fire, at most 6 of 720', fire.base.hits <= 6, fire.base);
+check('the red base is where scenarioBases puts it', await page.evaluate((B) => { const b = scenarioBases('bunratty_vip').enemy; return b.x === B[0] && b.z === B[1]; }, BASE));
 
 // --- a tagged Owen comes back to the new spawn, from his anchor
 await g.scenario('bunratty_vip');
@@ -83,8 +87,9 @@ const back = await page.evaluate(() => {
   return { t, pos: [owen.pos.x, owen.pos.z].map(v => +v.toFixed(1)), state: owen.state };
 });
 console.log('   tagged at his anchor:', JSON.stringify(back));
-check('tagged at his anchor, Owen comes back at the new spawn and redeploys inside 30 s',
-  back.t != null && Math.hypot(back.pos[0] - NEW[0], back.pos[1] - NEW[1]) < 1.5, back);
+// v1.522: he walks back to his side's base (D.104), 1.7 m east of his start behind the same car
+check('tagged at his anchor, Owen walks back to the base behind the car and redeploys inside 30 s',
+  back.t != null && Math.hypot(back.pos[0] - BASE[0], back.pos[1] - BASE[1]) < 1.5, back);
 
 // --- played rounds, the player untaggable at his start
 const rounds = [];
