@@ -438,29 +438,34 @@ function crewTeamMatch(id) {
 // tagged out on the sideline: `crewPosts` with the type here) and NO CREW YET (Winnmark, until a replay with your crew).
 // The night solo on Bunratty's lane says why outright (SNUCK OUT), and the two rides have their own lines. A solo match
 // with no reason takes the crew: it has `crewPosts`, the anchors on your side your crew holds.
-const MATCH_TYPE_CHIPS = { crew: 'CREW', callout: '1V1 CALLOUT', ffa: 'FREE-FOR-ALL', clutch: 'CLUTCH', nocrew: 'NO CREW YET', solo: 'SNUCK OUT' };
+// v1.524 (backlog D.106, audit 2 of 7, Michael: A, 4 Dec: "Three kinds only, and faces on each card"): three kinds,
+// **Crew** (every team match and defend), **Callout** (your crew watches from the curb) and **Everybody for themselves**
+// (the free-for-alls and infections). CLUTCH became a crew match (both defends hold with your crew, from the posts their
+// sideline stood on), SNUCK OUT a callout (the night lane keeps its line). NO CREW YET is the Crew kind before you have
+// one: Winnmark until Eric joins; after that its solo matches are callouts, not "you're the new kid".
+const MATCH_TYPE_CHIPS = { crew: 'CREW', callout: 'CALLOUT', ffa: 'EVERYBODY FOR THEMSELVES', nocrew: 'NO CREW YET' };
 const MATCH_TYPES = {
   bunratty_brothers: 'callout',                  // 1 v 2: the brothers call you out
   stoneglen_treehouse: 'callout',                // the twins' rule, one at a time on their course
-  bunratty_night_lane: 'solo',                   // you snuck out alone
+  bunratty_night_lane: 'callout',                // you snuck out alone (v1.524: was SNUCK OUT)
   bunratty_go_cart: 'ffa',                       // the whole street shoots at the cart
   club_cart_ride: 'crew',                        // Eric drives
-  hollow_defend_south_fort_night: 'clutch',
-  store_defend_desk: 'clutch',
 };
 const MATCH_TYPE_LINES = {
   stoneglen_treehouse: "The twins' rule: one at a time on their course. Your crew watches from the fence.",
   bunratty_go_cart: "The whole street shoots at the cart. Crews don't count on the hill.",
   club_cart_ride: "Eric's driving. You shoot.",
 };
-// The match's type ('crew' | 'callout' | 'ffa' | 'clutch' | 'nocrew' | 'solo'), or null (the tutorials, the Pickup Game)
+// The match's type ('crew' | 'callout' | 'ffa' | 'nocrew'), or null (the tutorials, the Pickup Game)
 function matchType(id) {
   const sc = SCENARIOS[id];
   if (!sc || sc.tutorial || sc.pickup || sc.net || id === 'pickup_game') return null;
   if (MATCH_TYPES[id]) return MATCH_TYPES[id];
   if (sc.ffa || sc.winCondition === 'survive_untagged') return 'ffa';
   const ctx = findScenarioListContext(id);
-  if (ctx && ctx.group === 'winnmark_court') return crewTeamMatch(id) && crewFielded().length ? 'crew' : 'nocrew';
+  // v1.524 (D.106): Winnmark's matches say NO CREW YET only until Eric joins; then a team match is your crew's and a
+  // solo match (no place for them) is a callout they watch
+  if (ctx && ctx.group === 'winnmark_court' && !crewMembers().length) return 'nocrew';
   if (crewTeamMatch(id)) return 'crew';
   return 'callout';
 }
@@ -479,16 +484,49 @@ function matchTypeLine(id, setup) {
     const others = ours.filter(es => !es.vip).map(es => name(es.charId));
     return others.length ? `No crew yet: ${list(others)} ${others.length > 1 ? 'play' : 'plays'} with you today.` : "It's just you today.";
   }
+  if (id === 'bunratty_night_lane') return crew.length ? "You snuck out alone. Your crew's asleep." : 'You snuck out alone.';   // v1.524: SNUCK OUT's line, a callout now
   // v1.401 (D.57 step 3): a captain's callout says whose
   const ctx = findScenarioListContext(id), cap = ctx && ZONE_CAPTAIN_KID[ctx.group];
   const capIn = type === 'callout' && cap && cap !== 'seth' && (setup || crewSetup(id) || []).some(es => es.charId === cap && es.team !== 'player');
   if (capIn) return `${captainName(cap)} calls you out. ${crew.length ? 'Your crew watches from the curb.' : 'Just you and them.'}`;
   if (type === 'callout') return crew.length ? 'A callout. Your crew watches from the curb.' : 'A callout. Just you and them.';
   if (type === 'ffa') return "Everybody for themselves. Crews don't count today.";
-  if (type === 'clutch') return crewFielded().length ? "Your crew's already out. It's on you." : "It's on you.";
   if (type === 'nocrew') return id === WINNMARK_FINALE ? "Seth picked his team, and it isn't you. Eric's with you." : "You're the new kid on Seth's street.";   // v1.407: Seth Picks Teams
-  if (type === 'solo') return crew.length ? "You snuck out alone. Your crew's asleep." : 'You snuck out alone.';
   return '';
+}
+// v1.524 (D.106): who is coming, on the map card. A crew match (or NO CREW YET with Seth or Eric beside you) shows the
+// faces of your side as built; a callout shows your crew's faces greyed, on the curb; everybody for themselves shows none.
+function crewCardFaces(id) {
+  const type = matchType(id);
+  if (!type || type === 'ffa' || id === 'bunratty_night_lane') return null;   // (the night lane: your crew's asleep, not on the curb)
+  if (type === 'callout') {
+    const inIt = new Set((crewSetup(id) || []).map(es => es.charId));   // a crew kid you're up against isn't on the curb
+    const crew = crewMembers().filter(k => !inIt.has(k));
+    return crew.length ? { curb: true, kids: crew.map(k => ({ charId: k, gun: crewGun(k) })) } : null;
+  }
+  const ours = (crewSetup(id) || []).filter(es => es.team === 'player' && !es.clutchOut && CHARACTERS[es.charId]);
+  return ours.length ? { curb: false, kids: ours.map(es => ({ charId: es.charId, gun: es.weapon || 'pistol', vip: !!es.vip })) } : null;
+}
+function crewCardFacesHTML(id) {
+  const f = crewCardFaces(id);
+  if (!f) return '';
+  const name = k => (CHARACTERS[k] && CHARACTERS[k].name) || k;
+  const title = f.curb ? 'On the curb: ' : 'With you: ';
+  return `<div class="sc-card-faces${f.curb ? ' curb' : ''}" title="${title}${f.kids.map(k => name(k.charId)).join(', ')}">` +
+    f.kids.map(k => `<canvas class="sc-face" width="24" height="24" data-face="${k.charId}" data-gun="${k.gun}"${k.vip ? ' data-vip="1"' : ''}></canvas>`).join('') +
+    (f.curb ? '<span class="sc-faces-note">on the curb</span>' : '') + '</div>';
+}
+// Each face as the party panel draws it (`partyFace`), a crew kid in your crew's colour
+function drawCrewCardFaces(root) {
+  const cc = crewColor(), crew = crewMembers();
+  for (const cv of root.querySelectorAll('canvas.sc-face')) {
+    try {
+      const k = cv.dataset.face, ch = CHARACTERS[k];
+      if (!ch) continue;
+      const look = cc != null && !cv.dataset.vip && k !== 'seth' && crew.includes(k) ? withKidJersey(ch, k, cc) : ch;
+      partyFace(cv, look, cv.dataset.gun);
+    } catch (e) { console.warn('card face', e); }
+  }
 }
 // The kids who play on this street with a gun of their own, in the order the matches list them
 // (v1.275: the kids who play against you there first, then the ones who stand with you)
@@ -745,8 +783,6 @@ function crewSetupSides(id) {
   const crew = crewMembers(), first = crewFirstTime(id), turned = crewSethTurned(id);
   if (!crew.length && !first.length && !turned) return sethSetup(id);
   const allies = sc.enemySetup.filter(es => es.team === 'player'), foes = sc.enemySetup.length - allies.length;
-  // v1.393 (D.57 step 1): a CLUTCH match keeps its own sides; your crew is there, out already, and nobody fills a place
-  if (MATCH_TYPES[id] === 'clutch') return crewSides(id, crew, crewFielded(), 0, foes, false);
   // v1.275: the first-time sides fix the match; then your crew as it is now plays it
   const base = crewSides(id, first, first, allies.length, null, false);
   const ours1 = base.filter(es => es.team === 'player').length + 1;
@@ -786,11 +822,10 @@ function crewSides(id, crew, fielded, alliesN, foeN, turned) {
   // got no anchor, so the scene dropped him (Lights Out replayed played 1 v 2): the place Seth left is the spare one then
   const left0 = turned ? sc.enemySetup.find(es => es.charId === 'seth' && es.team === 'player') : null;
   // v1.393 (D.57 step 1): a solo match your crew plays has no place of its own on your side: its `crewPosts` are the
-  // places, in turn; in a CLUTCH match they are the sideline, where each kid stands out from the start
+  // places, in turn
   let postN = 0;
-  const clutch = MATCH_TYPES[id] === 'clutch';
   const spare = () => sc.crewPosts && !slots.length && !kept.length && !left0
-    ? Object.assign({ anchor: sc.crewPosts[postN++ % sc.crewPosts.length] }, clutch ? { role: 'defender', clutchOut: true } : {})
+    ? { anchor: sc.crewPosts[postN++ % sc.crewPosts.length] }   // v1.524 (D.106): no CLUTCH sideline any more
     : (slots[0] || kept[0] || !left0) ? strip(slots[0] || kept[0], ['vip', 'role', 'spawnAt', 'perch', 'ctf', 'lives'])   // a place past the match's own (v1.275: not its flag run or lives)
     : strip(left0, ['vip', 'role', 'spawnAt', 'perch', 'ctf', 'lives', 'behavior', 'statsOverride', 'team']);
   // v1.275: a kid of the match's own who is not playing (your crew took his place) is free for the street to use

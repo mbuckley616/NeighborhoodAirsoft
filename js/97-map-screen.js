@@ -70,6 +70,7 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
     <div class="${cls}" data-id="${scenarioId}" style="--tilt:${corkTilt(scenarioId)}deg">
       ${isNext && !locked ? '<span class="pol-tack" title="Your next match"></span>' : '<span class="pol-tape"></span>'}
       ${corkPictureHTML(scenarioId, locked)}
+      ${locked ? '' : crewCardFacesHTML(scenarioId)}
       <div class="sc-card-top">
         <span class="sc-card-num">${num}</span>
         <span class="sc-card-match">${scenarioMatchup(crewScenario(scenarioId))}</span>
@@ -91,8 +92,8 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
 // are taped. The pay and START stay on each one. Which heading a match goes under:
 //   The Showdown: a zone's last main match (its capstone), and the Last Saturday;
 //   After Dark: any other night match;  Hold the Fort: a day defend;
-//   Callouts: a day callout, or a day match you play alone (NO CREW YET or SNUCK OUT with nobody on your side);
-//   Crew Fights: the rest (your crew or a friend with you, CLUTCH, and the free-for-alls, where the whole street fights).
+//   Callouts: a day callout, or a day match you play alone (NO CREW YET with nobody on your side);
+//   Crew Fights: the rest (your crew or a friend with you, and the free-for-alls, where the whole street fights).
 // ---------------------------------------------------------------------
 const CORK_HEADINGS = [['callout', 'Callouts'], ['crew', 'Crew Fights'], ['fort', 'Hold the Fort'], ['dark', 'After Dark'], ['showdown', 'The Showdown']];
 function corkHeadingOf(id) {
@@ -103,7 +104,7 @@ function corkHeadingOf(id) {
   if (sc.scenarioType === 'defend') return 'fort';
   const t = matchType(id), b = getScenarioBriefing(id);
   const alone = !b || !b.allies || b.allies.length === 0;   // Seth on your side makes it a fight, not a callout
-  return (t === 'callout' || sc.tutorial || ((t === 'nocrew' || t === 'solo') && alone)) ? 'callout' : 'crew';   // Seth's lessons too
+  return (t === 'callout' || sc.tutorial || (t === 'nocrew' && alone)) ? 'callout' : 'crew';   // Seth's lessons too
 }
 // A Polaroid's slant, the same every time it is drawn: -2.5 to 2.5 degrees
 function corkTilt(id) {
@@ -136,6 +137,7 @@ function corkBoardHTML(ids, nextId) {
 }
 // Draw the pictures once the board is on the page: the kids now, each shot of the spot as it is ready
 function corkDrawPictures(root) {
+  drawCrewCardFaces(root);   // v1.524 (D.106): who is coming, on each card
   for (const cv of root.querySelectorAll('canvas.pol-kid')) {
     try { drawKidPortrait(cv, CHARACTERS[cv.dataset.kid], cv.dataset.gun, 0.45); } catch (e) { console.warn('polaroid', e); }
   }

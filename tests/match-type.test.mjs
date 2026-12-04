@@ -3,6 +3,9 @@
 // CREW YET, and SNUCK OUT for Bunratty's night lane), shown as a chip on its map card and a line on its briefing. The
 // solo matches with no reason take the crew from their `crewPosts`, with the street making their side at least as many
 // as yours; in a CLUTCH match your crew stands out on the sideline from the first frame and you hold alone.
+// v1.524 (D.106, audit 2 of 7, Michael: A, 4 Dec): three kinds only. CREW (with NO CREW YET, Winnmark before Eric joins),
+// CALLOUT and EVERYBODY FOR THEMSELVES; CLUTCH's two defends are crew matches, SNUCK OUT a callout, and Winnmark's solo
+// matches are callouts once you have a crew. Each card shows the faces of who is coming, or your crew greyed on the curb.
 import { boot, check } from './lib/game.mjs';
 const g = await boot(); const { page } = g;
 await g.bedroom();
@@ -18,20 +21,26 @@ const all = await page.evaluate(() => {
 const untyped = all.filter(r => !r.tut && (!r.type || !r.line));
 check(`every one of the ${all.length} ladder matches but the tutorials has a type and a line`, untyped.length === 0 && all.filter(r => r.tut).every(r => !r.type), untyped);
 const n = t => all.filter(r => r.type === t).length;
-const counts = { crew: n('crew'), callout: n('callout'), ffa: n('ffa'), clutch: n('clutch'), nocrew: n('nocrew'), solo: n('solo') };
+const counts = { crew: n('crew'), callout: n('callout'), ffa: n('ffa'), nocrew: n('nocrew'), other: all.filter(r => r.type && !['crew', 'callout', 'ffa', 'nocrew'].includes(r.type)).length };
 // (Winnmark's four team matches with Seth are CREW on a replay with your crew in, NO CREW YET before)
-check('the types, with Eric, Sean and Nick in: 45 crew, 11 callouts, 7 free-for-alls (the hill race among them), 2 clutch, Winnmark\'s 10 solos with no crew yet, 1 snuck out',
-  counts.crew === 45 && counts.callout === 11 && counts.ffa === 7 && counts.clutch === 2 && counts.nocrew === 10 && counts.solo === 1, counts);
+check('three kinds, with Eric, Sean and Nick in: 47 crew (the two old CLUTCH defends among them), 22 callouts (Winnmark\'s 10 solos and the night lane among them), 7 everybody for themselves, no other kind',
+  counts.crew === 47 && counts.callout === 22 && counts.ffa === 7 && counts.nocrew === 0 && counts.other === 0, counts);
+const fresh = await page.evaluate(() => { Game.persist.crew = []; return ZONE_LADDER.flatMap(z => PIN_SCENARIO_GROUPS[z.key]).filter(id => matchType(id) === 'nocrew').map(id => [id, matchTypeLine(id), findScenarioListContext(id).group]); });
+check('before Eric joins, Winnmark\'s matches (and only Winnmark\'s) say NO CREW YET, "the new kid"', fresh.length >= 10 &&
+  fresh.every(r => r[2] === 'winnmark_court') && fresh.find(([id]) => id === 'winnmark_cul_de_sac')[1] === "You're the new kid on Seth's street.", fresh);
+const chips = await page.evaluate(() => MATCH_TYPE_CHIPS);
+check('the chips: CREW, NO CREW YET, CALLOUT, EVERYBODY FOR THEMSELVES', JSON.stringify(chips) === JSON.stringify({ crew: 'CREW', callout: 'CALLOUT', ffa: 'EVERYBODY FOR THEMSELVES', nocrew: 'NO CREW YET' }), chips);
 const line = id => all.find(r => r.id === id).line;
 check('the lines: crew names who is in; a callout, a free-for-all, a clutch, Winnmark',
   line('hollow_attack_north_fort') === "Your crew's in: Eric, Sean and Nick." && line('bunratty_sean') === 'A callout. Your crew watches from the curb.' &&
-  line('hollow_ffa') === "Everybody for themselves. Crews don't count today." && line('store_defend_desk') === "Your crew's already out. It's on you." &&
-  line('winnmark_cul_de_sac') === "You're the new kid on Seth's street.", all.filter(r => /attack_north_fort$|bunratty_sean|hollow_ffa|defend_desk|cul_de_sac/.test(r.id)));
+  line('hollow_ffa') === "Everybody for themselves. Crews don't count today." && line('store_defend_desk') === "Your crew's in: Eric, Sean and Nick." &&
+  line('winnmark_cul_de_sac') === 'A callout. Your crew watches from the curb.' && line('bunratty_night_lane') === "You snuck out alone. Your crew's asleep.",
+  all.filter(r => /attack_north_fort$|bunratty_sean|hollow_ffa|defend_desk|cul_de_sac|night_lane/.test(r.id)));
 
 // The solo matches your crew now plays: the crew on your side, at the match's posts; their side at least yours
 const turned = await page.evaluate(() => {
   const out = [];
-  for (const id of Object.keys(SCENARIOS).filter(id => SCENARIOS[id].crewPosts && MATCH_TYPES[id] !== 'clutch')) {
+  for (const id of Object.keys(SCENARIOS).filter(id => SCENARIOS[id].crewPosts)) {
     // the crew you'd have the first time through (the match is tuned for it, v1.275), then all five (a replay, easier)
     for (const crew of [crewFirstTime(id), CREW_ROSTER.slice()]) {
       Game.persist.crew = crew;
@@ -45,10 +54,11 @@ const turned = await page.evaluate(() => {
   return out;
 });
 const badTurned = turned.filter(t => !t.posts || !t.noCrewThere || t.ours.split(',').length < t.crew || t.theirs < t.own || (t.first && t.theirs < t.ours.split(',').length + 1));
-// v1.490 (D.96): the fall's and winter's copies of these (SEASON_CHAPTERS) are held to the same rule; the summer's are still 12
+// v1.490 (D.96): the fall's and winter's copies of these (SEASON_CHAPTERS) are held to the same rule; the summer's were 12
+// (v1.524: 14, with the two old CLUTCH defends)
 const summerTurned = turned.filter(t => !t.season).length / 2, seasonTurned = turned.filter(t => t.season).length / 2;
 check(`the ${summerTurned} solo matches turned crew (+ ${seasonTurned} in the fall and winter): your crew at the match's posts, none of them on the other side, their side at least yours the first time through`,
-  summerTurned === 12 && seasonTurned >= 1 && badTurned.length === 0, badTurned.length ? badTurned : turned.filter(t => t.crew === 5).map(t => `${t.id} ${t.ours.split(',').length + 1}v${t.theirs}`));
+  summerTurned === 14 && seasonTurned >= 1 && badTurned.length === 0, badTurned.length ? badTurned : turned.filter(t => t.crew === 5).map(t => `${t.id} ${t.ours.split(',').length + 1}v${t.theirs}`));
 
 // v1.507 (Found in play, the consistency audit §3): the Leaf-Pile Fort and the Treehouse in the Snow are holds your crew
 // plays (they wore 1V1 CALLOUT, from summer matches with no allies): CREW on the card, your crew at the season's posts
@@ -68,29 +78,54 @@ check('the two season holds: CREW, "Your crew\'s in", all five at the posts, 6 v
 const cards = await page.evaluate(() => {
   const res = [];
   Game.persist.crew = ['eric', 'sean', 'nick'];
+  const done0 = Game.persist.completed; Game.persist.completed = Object.fromEntries(Object.keys(SCENARIOS).map(id => [id, 1]));   // v1.524: open cards, so they show faces
   for (const z of ZONE_LADDER) {
     const html = PIN_SCENARIO_GROUPS[z.key].map((id, i) => renderScenarioCard(id, i + 1, false)).join('');
     const d = document.createElement('div'); d.innerHTML = html;
     for (const c of d.querySelectorAll('.sc-card')) {
-      const chip = c.querySelector('.sc-card-type');
-      res.push({ id: c.dataset.id, chip: chip ? chip.textContent : null, match: c.querySelector('.sc-card-match').textContent });
+      const chip = c.querySelector('.sc-card-type'), fx = c.querySelector('.sc-card-faces');
+      res.push({ id: c.dataset.id, chip: chip ? chip.textContent : null, match: c.querySelector('.sc-card-match').textContent,
+        faces: [...c.querySelectorAll('canvas.sc-face')].map(f => f.dataset.face), curb: !!(fx && fx.classList.contains('curb')) });
     }
   }
   openScenarioBrief('store_defend_desk');
   const el = document.querySelector('#briefRoster .brief-type');
   const benches = document.querySelectorAll('#briefRoster [data-bench]').length;
   const outs = [...document.querySelectorAll('#briefRoster .brief-combatant.ally .brief-lives')].map(e => e.textContent);
+  const ours = id => (crewSetup(id) || []).filter(es => es.team === 'player').map(es => es.charId);
+  const fx = { storm: ours('hollow_attack_north_fort'), nick: ours('winnmark_team_2v2'), desk: `${ours('store_defend_desk').length + 1}V${(crewSetup('store_defend_desk') || []).filter(es => es.team !== 'player').length}` };
+  Game.persist.completed = done0;
   document.getElementById('scenarioBriefModal').classList.remove('active'); Game.mode = 'bedroom';
   Game.persist.crew = [];
-  return { res, brief: el ? el.textContent.trim() : null, benches, outs };
+  return { res, brief: el ? el.textContent.trim() : null, benches, outs, fx };
 });
 const tuts = all.filter(r => r.tut).map(r => r.id);
 const noChip = cards.res.filter(c => !tuts.includes(c.id) && !c.chip);
-check('every map card but the tutorials shows its chip', noChip.length === 0 && cards.res.find(c => c.id === 'store_defend_desk').chip === 'CLUTCH' &&
-  cards.res.find(c => c.id === 'hollow_attack_north_fort').chip === 'CREW', noChip);
-check("CLUTCH's card counts only you on your side (1V3), its briefing says why, with your crew already out and nobody to bench",
-  cards.res.find(c => c.id === 'store_defend_desk').match === '1V3' && cards.brief === "CLUTCH Your crew's already out. It's on you." &&
-  cards.benches === 0 && cards.outs.length === 3 && cards.outs.every(t => t === 'already out'), cards);
+check('every map card but the tutorials shows its chip', noChip.length === 0 && cards.res.find(c => c.id === 'store_defend_desk').chip === 'CREW' &&
+  cards.res.find(c => c.id === 'hollow_attack_north_fort').chip === 'CREW' && cards.res.find(c => c.id === 'hollow_ffa').chip === 'EVERYBODY FOR THEMSELVES', noChip);
+check("Customer Service (was CLUTCH): its card counts your side as built (your crew, the street making up the first-time six), its briefing says who's in, and you can bench them",
+  cards.res.find(c => c.id === 'store_defend_desk').match === cards.fx.desk && cards.fx.desk === '6V6' && cards.brief === "CREW Your crew's in: Eric, Sean and Nick." &&
+  cards.benches === 3 && cards.outs.length === 5 && cards.outs.every(t => t !== 'already out'), [cards.res.find(c => c.id === 'store_defend_desk'), cards.brief, cards.benches, cards.outs, cards.fx.desk]);
+// v1.524 (D.106): faces on each card. A crew match: your side as built; a callout: your crew greyed on the curb, less a crew
+// kid you're up against (Sean in his own callout); everybody for themselves, the night lane (asleep) and a locked card: none
+const card = id => cards.res.find(c => c.id === id);
+const same = (a, b) => a.length === b.length && a.every((k, i) => k === b[i]);
+check('faces: a crew match shows your side as built, a callout your crew on the curb (not the kid you face), none for everybody for themselves or the night lane',
+  same(card('hollow_attack_north_fort').faces, cards.fx.storm) && !card('hollow_attack_north_fort').curb && same(card('winnmark_team_2v2').faces, cards.fx.nick) &&
+  card('bunratty_sean').curb && same(card('bunratty_sean').faces, ['eric', 'nick']) && card('winnmark_cul_de_sac').curb && same(card('winnmark_cul_de_sac').faces, ['eric', 'sean', 'nick']) &&
+  card('hollow_ffa').faces.length === 0 && card('bunratty_night_lane').faces.length === 0, ['hollow_attack_north_fort', 'winnmark_team_2v2', 'bunratty_sean', 'winnmark_cul_de_sac', 'hollow_ffa', 'bunratty_night_lane'].map(card).concat([cards.fx]));
+const pinFaces = await page.evaluate(() => {
+  Game.persist.crew = ['eric', 'sean', 'nick'];
+  const done = Object.assign({}, Game.persist.completed);
+  for (const id of PIN_SCENARIO_GROUPS.bunratty_court) Game.persist.completed[id] = 1;
+  openMap(); selectMapPin('bunratty_court', 'summer');
+  const cv = [...document.querySelectorAll('#worldMap canvas.sc-face')];
+  const inked = cv.filter(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 243) + Math.abs(d[i + 1] - 238) + Math.abs(d[i + 2] - 221) > 60) n++; return n > 40; }).length;
+  Game.persist.completed = done; Game.persist.crew = [];
+  const lockedFaces = (() => { const d = document.createElement('div'); d.innerHTML = renderScenarioCard('last_saturday', 1, false); return isScenarioUnlocked('last_saturday') ? -1 : d.querySelectorAll('.sc-face').length; })();
+  return { n: cv.length, inked, lockedFaces };
+});
+check("on Bunratty's corkboard every face is drawn (a kid on it, not the bare paper), and a locked card shows none", pinFaces.n >= 30 && pinFaces.inked === pinFaces.n && pinFaces.lockedFaces <= 0, pinFaces);
 
 // In play: a turned match fields the crew; a CLUTCH match has them out from the first frame, BBs passing them
 await page.evaluate(() => { Game.persist.crew = CREW_ROSTER.slice(); });
@@ -109,17 +144,21 @@ check('Storm the North Fort with all five: your five start round you and fight (
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
 await g.spin(3);
 await g.scenario('store_defend_desk');
+// v1.524 (D.106): Customer Service is a crew match now: your five take the field round the desk, alive, and fight
 const cl = await page.evaluate(() => {
-  const ours = Game.scenario.enemies.filter(e => e.team === 'player');
-  return { n: ours.length, out: ours.filter(e => e.health <= 0 && e.clutchOut && e._walkingOff).length,
+  const p = Game.player.pos, ours = Game.scenario.enemies.filter(e => e.team === 'player');
+  return { n: ours.length, live: ours.filter(e => e.health > 0 && !e.clutchOut).length, near: Math.max(...ours.map(e => Math.hypot(e.pos.x - p.x, e.pos.z - p.z))),
     theirs: Game.scenario.enemies.filter(e => e.team !== 'player').length, hasAlly: hasLivingAlly('player') };
 });
-const before = await page.evaluate(() => Game.scenario.enemies.filter(e => e.team === 'player').map(e => [e.pos.x, e.pos.z]));
-await g.spin(300);
-const after = await page.evaluate(() => ({ pos: Game.scenario.enemies.filter(e => e.team === 'player').map(e => [e.pos.x, e.pos.z]), mode: Game.mode }));
-const still = before.every((p, i) => Math.hypot(p[0] - after.pos[i][0], p[1] - after.pos[i][1]) < 0.05);
-check('Customer Service with all five: they stand out on the sideline from the first frame, out of every lane, and stay; you hold v 3 alone',
-  cl.n === 5 && cl.out === 5 && cl.theirs === 3 && !cl.hasAlly && still, { cl, still, mode: after.mode });
+await page.evaluate(() => {   // you untaggable (as bellfield's), so the round runs; count your side's shots
+  window._mtShots = 0; const o = spawnEnemyBB, h = applyBBHit; window._mtOrig = [o, h];
+  applyBBHit = (bb, who) => who === Game.player ? undefined : h(bb, who);
+  spawnEnemyBB = (e, t) => { if (e && e.team === 'player') window._mtShots++; return o(e, t); };
+});
+await g.spin(1800);
+const fought = await page.evaluate(() => { [spawnEnemyBB, applyBBHit] = window._mtOrig; return { shots: window._mtShots, mode: Game.mode, t: +Game.scenario.roundTime.toFixed(1) }; });
+check('Customer Service with all five: they start round the desk, in the fight (not out on a sideline), and fire on the push',
+  cl.n === 5 && cl.live === 5 && cl.near < 12 && cl.theirs >= 5 && cl.hasAlly && fought.shots > 0, { cl, fought });
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
