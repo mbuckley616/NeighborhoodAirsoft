@@ -4052,7 +4052,7 @@ colliders or on the box edge at the yard's fence and hedge.
 | Match | Lives each | Result | When the bot was tagged (s) | Walk home |
 |---|---|---|---|---|
 | Winnmark 3v3 (`winnmark_team_3v3`) | 3 | 2 rounds unresolved at 150 s, 2 lives left in each | 28.8, 37.9 | 19 and 31 m, in 4.2 and 7.1 s |
-| The Hollow's 3v3 | 5 | 1 unresolved (2 lives left); 1 lost at 147.8 s | 3 times at 24-32 m, in round 1 | 5.4-7.1 s each |
+| The Hollow's 3v3 | 5 | 1 unresolved (2 lives left); 1 lost at 147.8 s | 3 times at 24-32 m in the unresolved round | 5.4-7.1 s each |
 | The lot's 3v3 | 3 | lost at 51.7 s and 145.8 s | first tag at 7.8 and 8.2 s, from 14 m out | 2.8-2.9 s |
 | Raking Season (`fall_bn_raking`) | 3 | 2 rounds unresolved, 1 and 3 lives left | — | — |
 
