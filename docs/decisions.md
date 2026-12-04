@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **Winnmark's three solo defends: your crew watches, or holds with you? (play builder, 2026-12-04; v1.524's Still open)**
   Since v1.524 (audit 2, your A) every match is Crew, Callout or Everybody for themselves. Winnmark's three solo defends,
   The Treehouse, the Cul-de-Sac and Last Stand, became callouts once you have a crew: "your crew watches from the curb",
@@ -15,8 +17,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
      _(recommended: it matches the audit's list and the season copies)_
   B) Leave them callouts: early Winnmark keeps its solo holds, the crew watches
   C) Crew for the Cul-de-Sac and Last Stand only; The Treehouse stays a solo hold (it is Seth's lesson in holding)
-
-## Answered
+  Michael: **A) Your crew holds with you once you have one** (control room, 2026-12-04)
 
 - **Audit 1 of 7 — Bases, and what a tag does (local session, 2026-12-03; `docs/audit_consistency.md` §1–2)**
   The game has no real bases. Team battles draw a blue and a red disc with a pennant that the code calls "purely
