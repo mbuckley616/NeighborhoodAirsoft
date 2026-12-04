@@ -48,8 +48,9 @@ const pin = await page.evaluate(() => {
 });
 check('the old locked teaser pin is gone', !pin.oldPin);
 check('the Northcliff pin is locked on a new save and says what opens it', pin.lockedNew && /Riverside Market/.test(pin.lockedInfo), pin);
-check('after the lot, the pin is live and lists every scenario, only the opener playable',
-  !pin.lockedAfter && pin.rows.length === ladder.ids.length && pin.rows[0].id === 'northcliff_1v1_evan' && !pin.rows[0].locked
+// v1.508 (D.109, audit 6): the pin lists Northcliff Trace's own four; the course, Bellfield and the pool are pins of their own
+check('after the lot, the pin is live and lists the scenarios played on Northcliff Trace, only the opener playable',
+  !pin.lockedAfter && pin.rows.map(r => r.id).join() === ladder.ids.filter(id => id.startsWith('northcliff_')).join() && pin.rows[0].id === 'northcliff_1v1_evan' && !pin.rows[0].locked
   && pin.rows.slice(1).every(r => r.locked), pin);
 
 // v1.138: the Stoneglen treehouse is its own flat backyard map (tests/treehouse.test.mjs), as Bellfield Court is (v1.186,

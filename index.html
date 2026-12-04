@@ -2536,6 +2536,64 @@
   #worldMap .nb-paper .scenario-info .sc-card-lock { font-size: 13px; color: var(--nb-red); font-style: normal; margin-top: auto; }
   #worldMap .nb-paper .scenario-info .sc-go { font-family: var(--nb-marker); font-size: 11px; padding: 0 8px; color: var(--nb-ink);
     background: var(--nb-sticky); box-shadow: inset 0 0 0 1.5px var(--nb-ink), 2px 2px 0 rgba(29,42,107,0.8); }
+  /* -- v1.513 (D.109, audit 5): a pin's matches on a corkboard, as Polaroids under doodled headings. The board is a
+     filled block (.nb-box: no rules through it), cork with a few darker flecks; each Polaroid is a white print with a
+     picture, a handwritten title and its kind as a sticker, slanted a little, taped up or (your next match) tacked. -- */
+  #worldMap .nb-paper .scenario-info .sc-list.sc-cork { display: block; grid-auto-rows: auto; margin: 4px 0 8px; padding: 6px 10px 14px;
+    background-color: #c79b67 !important; border-radius: 3px !important;
+    background-image: radial-gradient(circle at 20% 30%, rgba(90,55,25,0.35) 0 1.2px, transparent 1.6px),
+      radial-gradient(circle at 70% 60%, rgba(90,55,25,0.3) 0 1px, transparent 1.4px),
+      radial-gradient(circle at 45% 85%, rgba(255,240,210,0.25) 0 1px, transparent 1.5px) !important;
+    background-size: 13px 11px, 17px 19px, 23px 15px !important;
+    box-shadow: inset 0 0 0 5px #8a5a2e, inset 0 0 0 7px #6e4522, 2px 3px 0 rgba(29,42,107,0.25) !important; }
+  #worldMap .nb-paper .sc-cork .cork-sec { margin-top: 8px; }
+  #worldMap .nb-paper .sc-cork .cork-head { display: inline-block; font-family: var(--nb-marker); font-size: 20px; color: #17171c;
+    line-height: 1.1 !important; margin: 4px 0 2px 4px; padding: 0 8px; background: #fff8c8; transform: rotate(-1.5deg);
+    text-decoration: underline wavy var(--nb-red); text-underline-offset: 4px; box-shadow: 1px 2px 0 rgba(0,0,0,0.25); }
+  #worldMap .nb-paper .sc-cork .cork-showdown .cork-head { background: #ffd9d2; }
+  #worldMap .nb-paper .sc-cork .cork-dark .cork-head { background: #d9def5; }
+  #worldMap .nb-paper .sc-cork .cork-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px 12px; padding-top: 10px; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid { position: relative; overflow: visible; margin: 0; padding: 7px 7px 6px; border: none;
+    background: #fdfcf7; transform: rotate(var(--tilt, 0deg)); cursor: pointer;
+    box-shadow: 1px 3px 5px rgba(40,25,10,0.45), 0 0 0 1px rgba(0,0,0,0.08); }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid:hover { transform: rotate(0deg) scale(1.03); z-index: 2; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid.next { background: #fffdf0; box-shadow: 0 0 0 2px var(--nb-red), 1px 4px 7px rgba(40,25,10,0.5); }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid.done { box-shadow: 1px 3px 5px rgba(40,25,10,0.45), 0 0 0 1px rgba(0,0,0,0.08); }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid.locked { background: #efece4; cursor: default; }
+  #worldMap .sc-card.polaroid .pol-tape { position: absolute; left: 50%; top: -7px; width: 54px; height: 15px; margin-left: -27px;
+    background: rgba(240,236,214,0.8); box-shadow: 0 0 0 1px rgba(160,150,120,0.35); transform: rotate(-4deg); z-index: 1; }
+  #worldMap .sc-card.polaroid .pol-tack { position: absolute; left: 50%; top: -8px; width: 16px; height: 16px; margin-left: -8px; z-index: 1;
+    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a7a, #c62a1e 60%, #7a140c); box-shadow: 1px 2px 2px rgba(0,0,0,0.5); }
+  #worldMap .sc-card.polaroid .pol-pic { position: relative; aspect-ratio: 4 / 3; margin-bottom: 5px; overflow: hidden;
+    background: linear-gradient(#cfe0ee, #e8eee0 55%, #b8c99a 56%, #9fb57f); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25); }
+  #worldMap .sc-card.polaroid .pol-pic.night { background: linear-gradient(#1c2340, #3a3f5c 55%, #2c3a2a 56%, #1e2a1c); }
+  #worldMap .sc-card.polaroid .pol-pic.blank { background: #2b2a28; display: flex; align-items: center; justify-content: center; }
+  #worldMap .sc-card.polaroid .pol-q { font-family: var(--nb-marker); font-size: 26px; color: #d8d2c4; letter-spacing: 2px; }
+  #worldMap .sc-card.polaroid .pol-pic canvas, #worldMap .sc-card.polaroid .pol-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #worldMap .sc-card.polaroid .pol-pic canvas.pol-kid { background: #f3eedd; }
+  #worldMap .sc-card.polaroid .pol-pic img:not([src]) { visibility: hidden; }
+  #worldMap .sc-card.polaroid .pol-place { position: absolute; left: 6px; bottom: 4px; font-family: var(--nb-hand); font-size: 12px; color: #2a2520;
+    background: rgba(253,252,247,0.8); padding: 0 4px; }
+  #worldMap .sc-card.polaroid .pol-pic.shot .pol-place { display: none; }
+  #worldMap .sc-card.polaroid .pol-pic.night .pol-place { color: #e8e4d8; background: rgba(20,24,40,0.7); }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-title { font-size: 16px; text-align: center; margin: 0 0 2px; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-top { position: static; flex-wrap: wrap; }
+  #worldMap .sc-card.polaroid .sc-card-type { position: absolute; right: -6px; top: 6px; z-index: 1; transform: rotate(6deg);
+    background: #fff3a8; border: none !important; border-radius: 10px !important; padding: 1px 7px !important; font-size: 11px;
+    box-shadow: 1px 1px 0 rgba(0,0,0,0.35); }
+  #worldMap .sc-card.polaroid .sc-type-crew { background: #c9ecc4; }
+  #worldMap .sc-card.polaroid .sc-type-callout { background: #ffd3c4; }
+  #worldMap .sc-card.polaroid .sc-type-ffa { background: #d9d0f5; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-meta { font-size: 12px; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-foot { display: flex; align-items: flex-end; gap: 4px; margin-top: 2px; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-pay { font-size: 10px; flex: 1; }
+  #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-lock { font-size: 12px; }
+  @media (max-width: 560px) {   /* a phone: two across, smaller words */
+    #worldMap .nb-paper .sc-cork .cork-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+    #worldMap .nb-paper .scenario-info .sc-card.polaroid { padding: 5px 5px 4px; }
+    #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-title { font-size: 13px; }
+    #worldMap .nb-paper .sc-cork .cork-head { font-size: 17px; }
+  }
   /* -- v1.287 (D.46): the loadout, the workbench and the shop on paper. Their lists are rows written on the rules:
      no vertical padding or margin, outlines drawn as box-shadows (they take no room), so a row of one or two lines
      is one or two rules high. The kid, the gun's viewport and the shop's pictures are filled blocks of whole rules.
@@ -2897,6 +2955,27 @@
           <circle cx="156" cy="276" r="5"/>
         </g>
 
+        <!-- ===== v1.508 (D.109): Northcliff's other places, each its own pin: Stoneglen Close (the twins' course),
+             Bellfield Court and the pool, off Eves Rd beside Northcliff Trace ===== -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 290 104 Q 230 108 170 125" stroke="#8f8574" stroke-width="6"/>
+          <path d="M 259 336 Q 204 352 150 370" stroke="#8f8574" stroke-width="6"/>
+          <path d="M 280 190 Q 274 192 266 193" stroke="#8f8574" stroke-width="6"/>
+          <path d="M 290 104 Q 230 108 170 125" stroke="#fbf6ea" stroke-width="3.5"/>
+          <path d="M 259 336 Q 204 352 150 370" stroke="#fbf6ea" stroke-width="3.5"/>
+          <path d="M 280 190 Q 274 192 266 193" stroke="#fbf6ea" stroke-width="3.5"/>
+        </g>
+        <g fill="#fbf6ea" stroke="#8f8574" stroke-width="1.5">
+          <circle cx="170" cy="125" r="5"/>
+          <circle cx="150" cy="370" r="5"/>
+        </g>
+        <g fill="#dcc6a2" stroke="#8b6f47" stroke-width="0.8">
+          <rect x="186" y="128" width="7" height="7"/><rect x="200" y="112" width="7" height="7"/>
+          <rect x="160" y="378" width="7" height="7"/><rect x="176" y="352" width="7" height="7"/><rect x="196" y="362" width="7" height="7"/>
+        </g>
+        <rect x="246" y="187" width="20" height="13" rx="2" fill="#ece6d8" stroke="#8f8574" stroke-width="0.8"/>
+        <rect x="249" y="190" width="11" height="7" rx="1.5" fill="#aed3e6" stroke="#8f8574" stroke-width="0.6"/>
+
         <!-- ===== Riverside Market: the store and its lot ===== -->
         <rect x="606" y="168" width="40" height="15" fill="#d9c3a0" stroke="#6b5a40" stroke-width="1"/>
         <rect x="600" y="186" width="52" height="26" fill="#ddd6c8" stroke="#8f8574" stroke-width="1"/>
@@ -3005,6 +3084,19 @@
       <div class="pin locked" style="left: 22%; top: 44%;" data-scenario="northcliff">
         <div class="marker"></div>
         <div class="label">Northcliff Trace · Northcliff</div>
+      </div>
+      <!-- v1.508 (D.109, audit 6, Michael: A): every map its own pin; these three were Northcliff's matches -->
+      <div class="pin locked" style="left: 24.29%; top: 22.32%;" data-scenario="stoneglen">
+        <div class="marker"></div>
+        <div class="label">Stoneglen Cl · Northcliff</div>
+      </div>
+      <div class="pin locked" style="left: 21.43%; top: 66.07%;" data-scenario="bellfield">
+        <div class="marker"></div>
+        <div class="label">Bellfield Ct · Northcliff</div>
+      </div>
+      <div class="pin locked" style="left: 36.57%; top: 34.29%;" data-scenario="northcliff_pool">
+        <div class="marker"></div>
+        <div class="label">The Pool · Northcliff</div>
       </div>
       <div class="pin" style="left: 40%; top: 87%;" data-scenario="hollow">
         <div class="marker"></div>

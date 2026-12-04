@@ -157,15 +157,18 @@ function openMap() {
   refreshMapPinStates();   // v1.48: grey locked zones, label Northcliff
   // v1.146 (D.8 step 1): the right column is never empty. It opens on the zone you last looked at, else the
   // furthest zone you have reached (where your next match is); was "Click a pin to see scenario details."
-  selectMapZone(mapDefaultZone());
+  const v = mapDefaultView();   // v1.508 (D.109): a place and a season
+  selectMapPin(v.pin, v.season);
 }
 // v1.146: the zone the map opens on. The last pin clicked this session if it is still a zone, else the last
 // unlocked zone on the ladder.
+// v1.508 (D.109): what it opens on is `mapDefaultView` (97-map-screen): the place you last looked at, else where your
+// next match is. This answers by key for the callers that still ask for one.
 function mapDefaultZone() {
-  if (Game._mapZone && PIN_SCENARIO_GROUPS[Game._mapZone]) return Game._mapZone;
-  let key = ZONE_LADDER[0].key;
-  for (const z of ladderZones()) if (PIN_SCENARIO_GROUPS[z.key] && isZoneUnlocked(z.key)) key = z.key;   // v1.486: the seasons too
-  return key;
+  const v = mapDefaultView();
+  if (v.season === 'summer') return v.pin;
+  const sz = SEASON_ZONES.find(z => z.season === v.season && seasonZonePin(z) === v.pin);
+  return sz ? sz.key : 'offseason:' + v.pin;
 }
 
 // v1.48: reflect progression on the map pins. A zone pin whose zone is locked
@@ -185,10 +188,7 @@ function refreshMapPinStates() {
       }
       return;
     }
-    if (PIN_SCENARIO_GROUPS[key]) {
-      const unlocked = isZoneUnlocked(key);
-      pin.classList.toggle('locked', !unlocked);
-    }
+    if (isMapPin(key)) pin.classList.toggle('locked', !isMapPinOpen(key, 'summer'));   // v1.508 (D.109): a place, open when a match there is
   });
   mapSeasonPinStates();   // v1.486 (D.96): in a Fall or Winter tab, that season's places
 }

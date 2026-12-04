@@ -152,7 +152,7 @@ check('the Last Saturday won: Summer and Fall tabs, and the map opens on the fal
 check('the Fall tab: Winnmark\'s three fall matches, the first open, with the month', map.cards.join() === 'fall_wk_wingman+,fall_wk_leaf_fort-,fall_wk_squad-' && /Fall 2003 · September/.test(map.when || ''), map);
 check('in Fall, a place with no fall matches fades, and one not yet reached is locked', map.lotFaded && map.hollowLocked, map);
 check('a pin in Fall opens that place in fall (Bunratty, locked behind the school); a faded one says nothing is on there', map.bunratty === 'fall_bunratty true' && /Nothing on here in Fall 2003/.test(map.lotText), map);
-check('back to Summer: no pin faded, and the summer\'s places as they were', map.backSummer === 'summer*,fall grocery_store 0 false', map.backSummer);
+check('back to Summer: no pin faded, and the summer\'s places as they were', map.backSummer === 'summer*,fall bunratty_court 0 false', map.backSummer);   // v1.508 (D.109): the summer won, its tab opens where it ended, the Last Saturday's pin (was the store's)
 
 // a fall match plays in fall, and Halloween Night brings the parked Halloween back for itself
 await g.scenario('fall_bn_halloween');
