@@ -2244,7 +2244,11 @@ const SCENARIO_BASES = {
   hollow_full_auto_mayhem:  { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
   fall_hw_leaves:           { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
   fall_hw_big:              { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
-  hollow_defend_south_fort: {                               enemy: { x: 26, z: -2 } },
+  // v1.523 (Found in play, from v1.514): the day defend's tagged attackers run back to the north fort (B.13,
+  // `enemyRespawnCluster`), so their marker stands there, on the fort's floor as in the Hollow's team matches, 3.6 m
+  // from cluster_north where their ring is (too near the box's edge for the disc); they still open from the east bank.
+  // The night one has no such run: they come back where they huddle, and its base stays there.
+  hollow_defend_south_fort: {                               enemy: { x: -2, z: -30, clear: 1.5 } },
   hollow_defend_south_fort_night: {                         enemy: { x: 23.5, z: -3.5 } },
   // v1.512 (D.105): the Riverside Market lot: yours at the road end, theirs at their huddle by the box truck or the store
   lot_team_3v3:             { player: { x: 36.5, z: 14.5 }, enemy: { x: 4, z: -22.5 } },
