@@ -712,7 +712,8 @@ function applyBBHit(bb, c) {
     // v1.90: only a live round can be lost (a BB landing after the result is up changes nothing)
     if (Game.player.hitsTaken >= Game.player.maxHits && Game.mode === 'scenario') {
       if (Game.scenario.ctf) ctfDrop(Game.player);   // v1.189: a flag you carried falls where you were tagged
-      if (Game.scenario.vip || Game.scenario.ctf) startPlayerWalkHome();   // v1.170: in VIP you come back; only your VIP matters (v1.189: and in capture the flag; v1.290: on foot)
+      if (Game.player.livesLeft > 1) { Game.player.livesLeft--; startPlayerWalkHome(); }   // v1.509 (D.104): a life gone, you walk back with your hit pool full
+      else if (Game.scenario.vip || Game.scenario.ctf) startPlayerWalkHome();   // v1.170: in VIP you come back; only your VIP matters (v1.189: and in capture the flag; v1.290: on foot)
       else if (Net.active && Net.phase === 'play') netPlayerOut();   // v1.366 (D.2 step 2): online, out, you watch your side play on
       else endScenario('lose');
     } else if (Game.mode === 'scenario' && Game.scenario.race) {
@@ -769,7 +770,27 @@ function hitMarkerStep(dt) {
 const VIP_GRACE = 3.0;
 function comesBackMatch() {
   const def = SCENARIOS[Game.scenario.active];
-  return !!(Game.scenario.vip || Game.scenario.ctf || (def && (def.pickup || def.tagSendsHome)));
+  return !!(Game.scenario.vip || Game.scenario.ctf || (def && (def.pickup || def.tagSendsHome)) || livesTeamBattle(Game.scenario.active));   // v1.509 (D.104)
+}
+// v1.509 (backlog D.104, audit 1 of 7, Michael: A, 4 Dec: "Out is out, or Lives with real bases"): in a team battle you
+// have the lives every kid has (the match's `npcLives`, 3 by default; a match that gave you more keeps them), and a tag
+// walks you back to your start as it walks a kid back to his. A life is your whole hit pool: one hit, plus what your
+// armor and head protection add, so in armor a life still takes more than one BB, and each life starts with the full pool.
+// The kinds that already come back keep their own rules (VIP, capture the flag, the Pickup Game, The Last Saturday), and
+// so do the go-cart race, the tutorial, a CLUTCH (your crew starts out: D.106 makes those crew matches or callouts) and
+// online play. Out-is-out matches (1v1s, attacks, defends, free-for-alls, infections) are unchanged: one tag, you're out.
+function livesTeamBattle(id) {
+  const sc = SCENARIOS[id];
+  if (!sc || sc.winCondition !== 'last_team_standing' || sc.ffa) return false;
+  if (sc.vip || sc.ctf || sc.pickup || sc.tagSendsHome || sc.race || sc.tutorial) return false;
+  if (typeof Net !== 'undefined' && Net.active) return false;
+  if (typeof matchType === 'function' && matchType(id) === 'clutch') return false;
+  return true;
+}
+function livesTeamBattleLives(id) {
+  const sc = SCENARIOS[id];
+  const kids = (typeof sc.npcLives === 'number') ? sc.npcLives : 3;
+  return Math.max(kids, (typeof sc.playerLives === 'number') ? sc.playerLives : 1);
 }
 // v1.221 (decisions "Pickup Game: what is a life for you?", Michael: A): `keepHits` for the Pickup Game, where each tag is
 // one of your lives gone (the HUD and the clock's count keep it) and the rest of a shotgun blast lands in the grace.

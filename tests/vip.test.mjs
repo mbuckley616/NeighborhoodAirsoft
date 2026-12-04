@@ -39,7 +39,8 @@ const built = async (id) => {
       // v1.172: where he starts, against the anchor he holds and the player's start
       offAnchor: +Math.hypot(e.pos.x - e.anchorPos.x, e.pos.z - e.anchorPos.z).toFixed(2),
       offPlayer: +Math.hypot(e.pos.x - Game.player.pos.x, e.pos.z - Game.player.pos.z).toFixed(1) }));
-    const roster = document.getElementById('rosterList').textContent.replace(/\s+/g, ' ').trim();
+    stepGame(1 / 60);   // v1.510 (D.107): your side is in the party panel, theirs in the strip
+    const roster = (document.getElementById('rosterList').textContent + ' ' + document.getElementById('partyHud').textContent).replace(/\s+/g, ' ').trim();
     return { ks, roster, vip: Game.scenario.vip, mode: Game.mode };
   });
 };

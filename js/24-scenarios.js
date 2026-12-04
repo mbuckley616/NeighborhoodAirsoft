@@ -165,6 +165,8 @@ function getScenarioBriefing(scenarioId) {
   try { armorBonus = getArmorBonusHits(); } catch (e) { armorBonus = 0; }
   return {
     player: { lives: baseLives + armorBonus, baseLives, armorBonus, respawns: !!(sc.vip || sc.ctf) },   // v1.170: you come back in VIP; v1.189: and in capture the flag
+    // v1.509 (D.104): a team battle's lives for you, each one your whole hit pool, and a tag walks you back
+    teamLives: livesTeamBattle(scenarioId) ? livesTeamBattleLives(scenarioId) : 0,
     allies, enemies,
     winCondition: sc.winCondition || 'kill_all',
     winConditionText: describeWinCondition(sc),
@@ -211,7 +213,7 @@ function renderBriefingRosterHTML(brief, opts) {
     <div class="brief-combatant you">
       <span class="brief-name">You</span>
       <span class="brief-gun">${youGun}</span>
-      <span class="brief-lives">${brief.player.respawns ? 'comes back' : lifeStr(brief.player.lives)}${brief.player.armorBonus ? ` <em>(${brief.player.baseLives}+${brief.player.armorBonus} armor)</em>` : ''}</span>
+      <span class="brief-lives">${brief.teamLives ? `♥ ${brief.teamLives}, back to base${brief.player.armorBonus ? ` <em>(each life ${1 + brief.player.armorBonus} hits with armor)</em>` : ''}` : `${brief.player.respawns ? 'comes back' : lifeStr(brief.player.lives)}${brief.player.armorBonus ? ` <em>(${brief.player.baseLives}+${brief.player.armorBonus} armor)</em>` : ''}`}</span>
     </div>
     ${brief.allies.map(c => row(c, 'ally')).join('')}
     ${bench ? crewMembers().filter(id => crewBench.has(id)).map(id =>
@@ -239,7 +241,7 @@ function renderBriefingLineupHTML(brief, bench, lifeStr, youGun) {
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const wearsCrew = (c, side) => side === 'ally' && !c.vip && c.charId !== 'seth' && !brief.tutorial;
   const cell = (c, side, extra) => {
-    const lives = extra && extra.benched ? 'on the bench' : c.lives === 'you' ? (brief.player.respawns ? 'comes back' : lifeStr(brief.player.lives)) : c.out ? 'already out' : lifeStr(c.lives);   // v1.393: CLUTCH
+    const lives = extra && extra.benched ? 'on the bench' : c.lives === 'you' ? (brief.teamLives ? `♥ ${brief.teamLives}, back to base` : brief.player.respawns ? 'comes back' : lifeStr(brief.player.lives)) : c.out ? 'already out' : lifeStr(c.lives);   // v1.393: CLUTCH
     return `<div class="brief-combatant ${side} lu-kid${extra && extra.benched ? ' benched' : ''}" title="${esc(c.name + ' · ' + c.gun + ' · ' + lives)}">
       <canvas class="lu-fig" width="102" height="117" data-kid="${c.charId || ''}" data-gun="${c.gunType || 'pistol'}" data-crew="${wearsCrew(c, side) ? 1 : 0}"${side === 'enemy' && !brief.tutorial && captainColorOf(c.charId) != null ? ` data-band="${captainColorOf(c.charId)}"` : ''}${c.lives === 'you' ? ' data-you="1"' : ''}></canvas>
       <span class="brief-name">${c.name}${c.vip ? ' ★ VIP' : ''}</span><span class="brief-gun">${c.gun}</span><span class="brief-lives">${lives}</span>
@@ -998,7 +1000,7 @@ const SCENARIOS = {
   bunratty_night_team_2v2: {
     region: 'sentinel', street: 'bunratty_ct',
     name: 'Bunratty Court', scenarioName: 'When the Streetlights Come On',   // v1.406 (D.57 step 4): was Night Game: Sean Has Your Back
-    desc: "Mitchell's crew on the dark lane, and Seth came over from Winnmark with a Spring AR to be Mitchell's plus one. Three lives for every kid but you, respawning at their base until one side's out. At least one of them has a flashlight; let the beam tell you where they're pushing from. Stick together, use the lamp pools, and finish one before the next can set up.",   // v1.406 (D.57 step 4): for its new sides   // v1.182: promised everyone lives; you have one (playerLives 1). v1.362 (D.28 step 5): Seth in Mitchell's place
+    desc: "Mitchell's crew on the dark lane, and Seth came over from Winnmark with a Spring AR to be Mitchell's plus one. Three lives for every kid, you too, respawning at your bases until one side's out. At least one of them has a flashlight; let the beam tell you where they're pushing from. Stick together, use the lamp pools, and finish one before the next can set up.",   // v1.406 (D.57 step 4): for its new sides   // v1.182: promised everyone lives; you have one (playerLives 1). v1.362 (D.28 step 5): Seth in Mitchell's place
     builderFn: 'buildBunrattyCourtScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1025,7 +1027,7 @@ const SCENARIOS = {
   hollow_skirmish_3v3: {
     region: 'east_roswell', street: 'the_hollow',
     name: 'Chattahoochee River', scenarioName: 'First Time in the Woods',
-    desc: "Everyone hikes out to the spot in the woods east of the river — pallet forts at both ends, a creek down the middle, and barely any sun under the canopy. Your crew's with you against Seth's. Three a side, five lives for every kid but you, respawning at their fort, so it's a real grind. Work the pallet walls, watch the open lanes, and let one of your crew rush while you hold an angle.",   // v1.182: promised everyone lives; you have one (playerLives 1)
+    desc: "Everyone hikes out to the spot in the woods east of the river — pallet forts at both ends, a creek down the middle, and barely any sun under the canopy. Your crew's with you against Seth's. Three a side, five lives for every kid, you too, respawning at your forts, so it's a real grind. Work the pallet walls, watch the open lanes, and let one of your crew rush while you hold an angle.",   // v1.182: promised everyone lives; you have one (playerLives 1)
     builderFn: 'buildHollowScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
@@ -1050,7 +1052,7 @@ const SCENARIOS = {
   hollow_big_battle: {
     region: 'east_roswell', street: 'the_hollow',
     name: 'Chattahoochee River', scenarioName: 'The Big Game',
-    desc: "The whole neighborhood showed up for the one everybody talks about. Your crew's on blue; Seth's whole crew is on red, one more than you, dug in at the north fort, and Seth's got a UMP. Five lives for every kid but you, last team standing. The lanes get hot fast, so use the creek and the pallet clusters, push as a team, and don't try to trade in the open.",   // v1.406 (D.57 step 4): for its new sides
+    desc: "The whole neighborhood showed up for the one everybody talks about. Your crew's on blue; Seth's whole crew is on red, one more than you, dug in at the north fort, and Seth's got a UMP. Five lives for every kid, you too, last team standing. The lanes get hot fast, so use the creek and the pallet clusters, push as a team, and don't try to trade in the open.",   // v1.406 (D.57 step 4): for its new sides
     builderFn: 'buildHollowScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
@@ -1079,7 +1081,7 @@ const SCENARIOS = {
   hollow_night_battle: {
     region: 'east_roswell', street: 'the_hollow',
     name: 'Chattahoochee River', scenarioName: 'Night Game in the Woods',
-    desc: "Same woods, same game, but now it's pitch dark under the canopy and the whole crew came loaded for night. Red's dug into the north fort and most of them are running lights — flashlight beams swinging through the trees and red laser dots crisscrossing the dark. The beams tell you where they're pushing, but they'll see you too. You've got your crew and Rebecca on blue. Five lives for every kid but you, last fort standing. Move between the pallet walls, use the dark, and don't silhouette yourself crossing the creek.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Same woods, same game, but now it's pitch dark under the canopy and the whole crew came loaded for night. Red's dug into the north fort and most of them are running lights — flashlight beams swinging through the trees and red laser dots crisscrossing the dark. The beams tell you where they're pushing, but they'll see you too. You've got your crew and Rebecca on blue. Five lives for every kid, you too, last fort standing. Move between the pallet walls, use the dark, and don't silhouette yourself crossing the creek.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildHollowScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1107,7 +1109,7 @@ const SCENARIOS = {
   hollow_2v4_night: {
     region: 'east_roswell', street: 'the_hollow',
     name: 'Chattahoochee River', scenarioName: 'Down Two in the Dark',   // v1.406 (D.57 step 4): was Two of Us, Four of Them (Night)
-    desc: "Seth's crew is dug into the north fort with two more than you, however many you bring. Five lives for every kid but you, respawning at their fort, so it's a long, ugly grind in the dark, and one hit puts you out. They came loaded for night: flashlight beams and red laser dots sweeping the trees; let the lights tell you where they're pushing. Stick together, trade smart, and don't get caught in the open.",   // v1.406 (D.57 step 4): for its new sides   // v1.182: promised everyone lives; you have one (playerLives 1)
+    desc: "Seth's crew is dug into the north fort with two more than you, however many you bring. Five lives for every kid, you too, respawning at your forts, so it's a long, ugly grind in the dark. They came loaded for night: flashlight beams and red laser dots sweeping the trees; let the lights tell you where they're pushing. Stick together, trade smart, and don't get caught in the open.",   // v1.406 (D.57 step 4): for its new sides   // v1.182: promised everyone lives; you have one (playerLives 1)
     builderFn: 'buildHollowScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1210,7 +1212,7 @@ const SCENARIOS = {
   hollow_full_auto_mayhem: {
     region: 'east_roswell', street: 'the_hollow',
     name: 'Chattahoochee River', scenarioName: 'Full-Auto Mayhem (Night)',
-    desc: "The gloves are off: ten kids in the dark woods and EVERY single one of them is running full-auto — AKs, MP5s, UMPs, MAC-10s, the works. Five lives for every kid but you, last team standing. The air's going to be solid with BBs, flashlight beams, and red laser dots. You're on blue with your crew and Rebecca; red's got Seth's crew dug into the north fort. There's no trading at range in this one — pick your moments between the strings, use the trees and the creek, and push as a unit or get shredded.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "The gloves are off: ten kids in the dark woods and EVERY single one of them is running full-auto — AKs, MP5s, UMPs, MAC-10s, the works. Five lives for every kid, you too, last team standing. The air's going to be solid with BBs, flashlight beams, and red laser dots. You're on blue with your crew and Rebecca; red's got Seth's crew dug into the north fort. There's no trading at range in this one — pick your moments between the strings, use the trees and the creek, and push as a unit or get shredded.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildHollowScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1370,7 +1372,7 @@ const SCENARIOS = {
   lot_team_3v3: {
     region: 'east_roswell', street: 'riverside_market',
     name: 'Riverside Market', scenarioName: 'Cart Corral',   // v1.406 (D.57 step 4): was Aisle Wars
-    desc: "Saturday morning, and the lot behind Riverside Market is half full. Marcus's crew sets up by the box truck at the store end; your crew's at the road end. The rows of parked cars run straight up at the doors between you: every car is cover, every aisle is a long open lane. Don't stand in an aisle. Work up a row behind the bumpers, and keep a rifle on the crossings. Three lives for every kid but you, last team standing.",   // v1.406 (D.57 step 4): for its new sides
+    desc: "Saturday morning, and the lot behind Riverside Market is half full. Marcus's crew sets up by the box truck at the store end; your crew's at the road end. The rows of parked cars run straight up at the doors between you: every car is cover, every aisle is a long open lane. Don't stand in an aisle. Work up a row behind the bumpers, and keep a rifle on the crossings. Three lives for every kid, you too, last team standing.",   // v1.406 (D.57 step 4): for its new sides
     builderFn: 'buildMarketLotScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
@@ -1441,7 +1443,7 @@ const SCENARIOS = {
   lot_night_4v4: {
     region: 'east_roswell', street: 'riverside_market',
     name: 'Riverside Market', scenarioName: 'After Close',
-    desc: "The store's dark, the lot's empty but for the night-shift cars, and the tall lot lights make four bright islands down the rows. Marcus's crew and Seth hold the store front, with Devon on the rifle by the truck; your crew's at the road. Four a side, four lives for every kid but you. Stay out of the lamplight — anyone standing under a lamp is lit up for the whole lot.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "The store's dark, the lot's empty but for the night-shift cars, and the tall lot lights make four bright islands down the rows. Marcus's crew and Seth hold the store front, with Devon on the rifle by the truck; your crew's at the road. Four a side, four lives for every kid, you too. Stay out of the lamplight — anyone standing under a lamp is lit up for the whole lot.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildMarketLotScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1490,7 +1492,7 @@ const SCENARIOS = {
     region: 'northcliff', street: 'northcliff_trace',
     name: 'Northcliff Trace', scenarioName: 'The Stoneglen Twins',
     // v1.421 (D.51, Northcliff at real scale): their base is the bend at the west corner now, the bulb is gone
-    desc: "Haden and Connor came over from Stoneglen Close with Fernando, and they've set up past the corner house, where the street bends north up the hill. Your crew's with you at this end. Fernando has the rifle and the high yard behind the corner house — he can see the bend and the back yards. The twins don't sit still: when one of them goes, the other comes after you. Three lives for every kid but you, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Haden and Connor came over from Stoneglen Close with Fernando, and they've set up past the corner house, where the street bends north up the hill. Your crew's with you at this end. Fernando has the rifle and the high yard behind the corner house — he can see the bend and the back yards. The twins don't sit still: when one of them goes, the other comes after you. Three lives for every kid, you too, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildNorthcliffScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
@@ -1538,7 +1540,7 @@ const SCENARIOS = {
     name: 'Northcliff Trace', scenarioName: "Mason's Last Stand",   // v1.406 (D.57 step 4): was Bellfield After Dark
     // v1.362 (D.28 step 5): Seth in Fernando's place (SETH_ZONE_MATCHES)
     // v1.421 (D.51): the bend at the west corner for the bulb
-    desc: "Mason brought his whole crew over from Bellfield after dinner, Christian, Fernando, Haden and Connor, and Seth came up with them with a burst rifle. They've taken the bend at the far end, where the street turns up the hill, and the high yard behind the corner house, one more than you; your crew's at this end of the street. Four streetlamps, and everything between them is dark. Four lives for every kid but you. Keep out of the lamplight, and don't stand on the skyline in the high yards.",   // v1.406 (D.57 step 4): for its new sides
+    desc: "Mason brought his whole crew over from Bellfield after dinner, Christian, Fernando, Haden and Connor, and Seth came up with them with a burst rifle. They've taken the bend at the far end, where the street turns up the hill, and the high yard behind the corner house, one more than you; your crew's at this end of the street. Four streetlamps, and everything between them is dark. Four lives for every kid, you too. Keep out of the lamplight, and don't stand on the skyline in the high yards.",   // v1.406 (D.57 step 4): for its new sides
     builderFn: 'buildNorthcliffScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1636,7 +1638,7 @@ const SCENARIOS = {
   bellfield_3v3: {
     region: 'northcliff', street: 'bellfield_ct',
     name: 'Bellfield Court', scenarioName: 'Bellfield Bulb',
-    desc: "Your crew came over to Bellfield Court for a rematch on the Bellfield kids' own street. Christian and Diego are behind the cars at the mouth of the bulb, and Fernando has the fort on the lawn at the top of it. You start at the bottom of the street. The backyards behind both rows are the long way round, behind the fence and out of the street's sight. Three lives for every kid but you, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Your crew came over to Bellfield Court for a rematch on the Bellfield kids' own street. Christian and Diego are behind the cars at the mouth of the bulb, and Fernando has the fort on the lawn at the top of it. You start at the bottom of the street. The backyards behind both rows are the long way round, behind the fence and out of the street's sight. Three lives for every kid, you too, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildBellfieldCourtScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
@@ -1682,7 +1684,7 @@ const SCENARIOS = {
   bellfield_night_4v4: {
     region: 'northcliff', street: 'bellfield_ct',
     name: 'Bellfield Court', scenarioName: 'Lamplight on Bellfield',
-    desc: "Your crew wanted a rematch on Bellfield's own street, after dark. You're at the bottom of the street. Mason and Christian have the cars at the mouth of the bulb, Diego the island, and Fernando the kid fort at the top of it. No rifle tonight; Fernando says the street's too short for it. Four streetlamps light the street in pools, and everything between them, and the backyards behind both rows, is dark. Four a side, four lives for every kid but you. Don't stand under a lamp.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Your crew wanted a rematch on Bellfield's own street, after dark. You're at the bottom of the street. Mason and Christian have the cars at the mouth of the bulb, Diego the island, and Fernando the kid fort at the top of it. No rifle tonight; Fernando says the street's too short for it. Four streetlamps light the street in pools, and everything between them, and the backyards behind both rows, is dark. Four a side, four lives for every kid, you too. Don't stand under a lamp.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildBellfieldCourtScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1763,7 +1765,7 @@ const SCENARIOS = {
   pool_night_3v3: {
     region: 'northcliff', street: 'northcliff_pool',
     name: 'Northcliff Pool', scenarioName: 'After Hours at the Pool',   // v1.409 (D.57, Michael: A): the club's finale keeps Night Swim
-    desc: "Somebody left the pool lights on, and the whole neighborhood heard about it. Your crew's at the parking lot; Mason, Christian and the twins came in over the fence by the tennis courts, with Evan and Andrew. The pool glows, three lamps light the parking and the courts' far corner, and the rest of the club is dark. The courts' fence stops you but not a BB. Three a side, three lives for every kid but you, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Somebody left the pool lights on, and the whole neighborhood heard about it. Your crew's at the parking lot; Mason, Christian and the twins came in over the fence by the tennis courts, with Evan and Andrew. The pool glows, three lamps light the parking and the courts' far corner, and the rest of the club is dark. The courts' fence stops you but not a BB. Three a side, three lives for every kid, you too, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildNorthcliffPoolScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -1812,7 +1814,7 @@ const SCENARIOS = {
   school_portables_3v3: {
     region: 'east_roswell', street: 'hollins_ridge_high',
     name: 'Hollins Ridge High', scenarioName: 'The Portables',
-    desc: "Caleb, Nathan and Sophie go to Hollins Ridge, and they've taken the portables: four trailer classrooms in a row at the top of the west lot, by the blue-roofed building. Your crew's with you at the bottom of the lot. Go up the rows of parked cars, not the open aisles. Nathan will sit back by the building and pick; Sophie will come down the side. Three lives for every kid but you, last team standing.",   // v1.408 (D.57 step 4); v1.453: the west lot
+    desc: "Caleb, Nathan and Sophie go to Hollins Ridge, and they've taken the portables: four trailer classrooms in a row at the top of the west lot, by the blue-roofed building. Your crew's with you at the bottom of the lot. Go up the rows of parked cars, not the open aisles. Nathan will sit back by the building and pick; Sophie will come down the side. Three lives for every kid, you too, last team standing.",   // v1.408 (D.57 step 4); v1.453: the west lot
     builderFn: 'buildHighSchoolScene',
     builderArg: 'lot',
     scenarioType: 'skirmish',
@@ -1859,7 +1861,7 @@ const SCENARIOS = {
     region: 'east_roswell', street: 'hollins_ridge_high',
     name: 'Hollins Ridge High', scenarioName: 'Friday Night Lights',
     // v1.362 (D.28 step 5): Seth in Nathan's place (SETH_ZONE_MATCHES)
-    desc: "No game tonight, but somebody left the stadium lights on. Caleb and Sophie are on the field with Seth, who's carrying a P90 now, and they've brought Grant, who's set up with the rifle out on the turf where he can see both ends of the home stands. Your crew's with you in the concourse behind the stands. The way onto the track is round either end of the stands, out of the dark and into the floodlights. Four a side, four lives for every kid but you.",   // v1.408 (D.57 step 4); v1.453: the stadium
+    desc: "No game tonight, but somebody left the stadium lights on. Caleb and Sophie are on the field with Seth, who's carrying a P90 now, and they've brought Grant, who's set up with the rifle out on the turf where he can see both ends of the home stands. Your crew's with you in the concourse behind the stands. The way onto the track is round either end of the stands, out of the dark and into the floodlights. Four a side, four lives for every kid, you too.",   // v1.408 (D.57 step 4); v1.453: the stadium
     builderFn: 'buildHighSchoolScene',
     builderArg: 'stadium',
     timeOfDay: 'night',
@@ -1910,7 +1912,7 @@ const SCENARIOS = {
   club_eighteenth_3v3: {
     region: 'horseshoe_bend', street: 'willow_bend_cc',
     name: 'Willow Bend Country Club', scenarioName: 'The Eighteenth',
-    desc: "Seth, Marcus and Jamie came down the course from Winnmark and took the cart yard, among the parked carts and the mowers by the barn. Your crew's with you on the tee at the bottom of the fairway. The fairway's open apart from a few big oaks and the bunkers by the green; the clay courts are fenced in chain-link you can see and shoot through but not walk through, with gates at the corners. Jamie will rush with the shotgun; Marcus likes the carts. Three lives for every kid but you, last team standing.",   // v1.445 (D.51): the real centre; v1.408 (D.57 step 4): your crew and the sides as built
+    desc: "Seth, Marcus and Jamie came down the course from Winnmark and took the cart yard, among the parked carts and the mowers by the barn. Your crew's with you on the tee at the bottom of the fairway. The fairway's open apart from a few big oaks and the bunkers by the green; the clay courts are fenced in chain-link you can see and shoot through but not walk through, with gates at the corners. Jamie will rush with the shotgun; Marcus likes the carts. Three lives for every kid, you too, last team standing.",   // v1.445 (D.51): the real centre; v1.408 (D.57 step 4): your crew and the sides as built
     builderFn: 'buildCountryClubScene',
     builderArg: 'course',
     scenarioType: 'skirmish',
@@ -1983,7 +1985,7 @@ const SCENARIOS = {
   club_night_4v4: {
     region: 'horseshoe_bend', street: 'willow_bend_cc',
     name: 'Willow Bend Country Club', scenarioName: 'Night Swim',
-    desc: "The pool lights are on and nobody's swimming. Seth, Marcus and Jamie are back, and they've brought Devon, who's set up with the rifle behind the loungers on the far side of the deck, looking down it at the gates. Your crew's on the lawn by the pickleball courts, behind the fence. The pools glow, so anyone on the deck is lit up; the courts' lights are on; the lawn is dark. Two gates in the fence. Four a side, four lives for every kid but you.",   // v1.445 (D.51): the real centre; v1.408 (D.57 step 4): your crew and the sides as built
+    desc: "The pool lights are on and nobody's swimming. Seth, Marcus and Jamie are back, and they've brought Devon, who's set up with the rifle behind the loungers on the far side of the deck, looking down it at the gates. Your crew's on the lawn by the pickleball courts, behind the fence. The pools glow, so anyone on the deck is lit up; the courts' lights are on; the lawn is dark. Two gates in the fence. Four a side, four lives for every kid, you too.",   // v1.445 (D.51): the real centre; v1.408 (D.57 step 4): your crew and the sides as built
     builderFn: 'buildCountryClubScene',
     builderArg: 'pool',
     timeOfDay: 'night',
@@ -2030,7 +2032,7 @@ const SCENARIOS = {
   store_price_check_3v3: {
     region: 'east_roswell', street: 'riverside_market_inside',
     name: 'Inside Riverside Market', scenarioName: 'Price Check',
-    desc: "Marcus, Jamie and Tyler came in through the loading dock and hold the stockroom. Your crew's with you at the checkouts. There are three doorways through the back wall, and five aisles between you and them. Jamie's shotgun is made for an aisle; don't race him down one. The counters, the freezers and the produce are your cover out front; the pallets and the forklift are theirs. Three lives for every kid but you, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Marcus, Jamie and Tyler came in through the loading dock and hold the stockroom. Your crew's with you at the checkouts. There are three doorways through the back wall, and five aisles between you and them. Jamie's shotgun is made for an aisle; don't race him down one. The counters, the freezers and the produce are your cover out front; the pallets and the forklift are theirs. Three lives for every kid, you too, last team standing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildGroceryStoreScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
@@ -2076,7 +2078,7 @@ const SCENARIOS = {
   store_night_4v4: {
     region: 'east_roswell', street: 'riverside_market_inside',
     name: 'Inside Riverside Market', scenarioName: 'Graveyard Shift',   // v1.406 (D.57 step 4): was Lights Out
-    desc: "The store's shut and the ceiling's dark. The coolers glow down the back aisle, the exit signs are red, and a few night lights hang over the floor; the aisles between them are black. Tyler's dad is on the night shift, and Tyler's brought everybody, one more than you: Marcus and Jamie, and Devon with the rifle in the stockroom's middle doorway, where he can see straight down aisle 3. Your crew's at the checkouts. Four lives for every kid but you.",   // v1.406 (D.57 step 4): for its new sides
+    desc: "The store's shut and the ceiling's dark. The coolers glow down the back aisle, the exit signs are red, and a few night lights hang over the floor; the aisles between them are black. Tyler's dad is on the night shift, and Tyler's brought everybody, one more than you: Marcus and Jamie, and Devon with the rifle in the stockroom's middle doorway, where he can see straight down aisle 3. Your crew's at the checkouts. Four lives for every kid, you too.",   // v1.406 (D.57 step 4): for its new sides
     builderFn: 'buildGroceryStoreScene',
     builderArg: 'default',
     timeOfDay: 'night',
@@ -2189,3 +2191,72 @@ const SCENARIOS = {
     playerLives: 1, armorMult: 1,
   },
 };
+
+// v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec: "Out is out, or Lives with real bases"):
+// each Lives match's bases, one a side, where its blue and red markers stand. `player` is your side's, `enemy` the other's;
+// a defend has the attackers' only (its defenders are out is out). Each base is on ground clear of walls and cover for
+// 3 m round its centre, inside the play box, and a kid can walk to it from every start of its side
+// (`tests/bases-check.mjs`). Your side's is your start; the other's is its huddle, nudged to clear ground. Winnmark and
+// Bunratty first, with their fall and winter matches; the other maps keep their builders' `teamBases` until theirs land.
+// D.104's walk home reads these through `scenarioBases`.
+const SCENARIO_BASES = {
+  // Winnmark, the bulb (the box's old names at the real lots)
+  winnmark_squad_basics:    { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 1.5 } },
+  winnmark_team_2v3:        { player: { x: 32, z: 0 },      enemy: { x: -24, z: 1 } },
+  winnmark_team_3v3:        { player: { x: 32, z: 0 },      enemy: { x: -24, z: 1 } },
+  winnmark_defend_culdesac: {                               enemy: { x: 32.5, z: 0.5 } },
+  winnmark_last_stand:      {                               enemy: { x: 32.5, z: 0.5 } },
+  fall_wk_squad:            { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 1.5 } },
+  fall_wk_leaf_fort:        {                               enemy: { x: 31, z: 1.5 } },
+  winter_wk_short:          { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 0 } },
+  winter_wk_snow_day:       { player: { x: 32, z: 0 },      enemy: { x: -24.5, z: 1.5 } },
+  // Winnmark, round Seth's lot
+  winnmark_team_2v2:        { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
+  winnmark_night_team_2v2:  { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
+  winnmark_defend_treehouse:{                               enemy: { x: 101.5, z: 57 } },
+  fall_wk_wingman:          { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
+  winter_wk_treehouse:      {                               enemy: { x: 100, z: 58 } },
+  // Bunratty Court
+  bunratty_team_2v1:        { player: { x: -22, z: -1.5 },  enemy: { x: 19.5, z: 0.5 } },
+  bunratty_team_2v2:        { player: { x: -22, z: -1 },    enemy: { x: 20, z: 1 } },
+  bunratty_team_2v4:        { player: { x: -22, z: -1 },    enemy: { x: 25.5, z: 2 } },
+  bunratty_team_4v4:        { player: { x: -22, z: -1 },    enemy: { x: 30, z: -3 } },
+  bunratty_night_team_2v2:  { player: { x: -20.5, z: -1.5 },enemy: { x: 33, z: -17.5 } },
+  bunratty_vip:             { player: { x: -25, z: -1.5 },  enemy: { x: 28.5, z: 7 } },
+  last_saturday:            { player: { x: -22, z: -1.5 },  enemy: { x: 31.5, z: -5 } },
+  bunratty_hold_the_fort:   {                               enemy: { x: -34.5, z: 0 } },
+  bunratty_pincer:          {                               enemy: { x: -34.5, z: 1 } },
+  fall_bn_raking:           { player: { x: -22, z: -1 },    enemy: { x: 15.5, z: -2 } },
+  fall_bn_halloween:        { player: { x: -20.5, z: -1.5 },enemy: { x: 33, z: -17.5 } },
+  fall_bn_hold:             {                               enemy: { x: -35.5, z: 0.5 } },
+  winter_bn_first_snow:     { player: { x: -22, z: -1.5 },  enemy: { x: 19, z: 1.5 } },
+  winter_bn_crew:           { player: { x: -22, z: -1 },    enemy: { x: 34.5, z: -5.5 } },
+  // v1.512 (D.105): the Hollow. The bases are the two pallet forts' floors ("respawning at your forts"): `clear` is the
+  // room the fort's walls leave round the centre, 1.5 m, where open ground elsewhere gets 3
+  hollow_skirmish_3v3:      { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_big_battle:        { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_night_battle:      { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_2v4_night:         { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_juggernaut:        { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_full_auto_mayhem:  { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  fall_hw_leaves:           { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  fall_hw_big:              { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_defend_south_fort: {                               enemy: { x: 26, z: -2 } },
+  hollow_defend_south_fort_night: {                         enemy: { x: 23.5, z: -3.5 } },
+  // v1.512 (D.105): the Riverside Market lot: yours at the road end, theirs at their huddle by the box truck or the store
+  lot_team_3v3:             { player: { x: 36.5, z: 14.5 }, enemy: { x: 4, z: -22.5 } },
+  winter_lot_corral:        { player: { x: 36.5, z: 14.5 }, enemy: { x: 2.5, z: -22 } },
+  lot_night_4v4:            { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -23.5 } },
+  winter_lot_close:         { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -23.5 } },
+  lot_vip_night:            { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -23.5 } },
+  lot_defend_store:         {                               enemy: { x: -13.5, z: 22 } },
+  winter_lot_doors:         {                               enemy: { x: -12, z: 22 } },
+  // v1.512 (D.105): inside the store
+  store_price_check_3v3:    { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
+  store_night_4v4:          { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
+  store_defend_desk:        {                               enemy: { x: 6, z: -25 } },
+};
+// v1.511 (D.105): a match's bases, or null where none are placed yet
+function scenarioBases(id) {
+  return SCENARIO_BASES[id] || null;
+}

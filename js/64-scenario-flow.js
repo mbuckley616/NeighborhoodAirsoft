@@ -450,7 +450,14 @@ function enterScenario(scenarioId) {
   // one on the player/ally end (at the player spawn) and one on the enemy end
   // (centroid of the enemy-team fighting anchors, which now sit at the far end of
   // the street). Purely decorative: marks where each side respawns/regroups.
-  {
+  // v1.511 (D.105): a match with its bases in `SCENARIO_BASES` draws its markers there, whatever its kind: both in a
+  // team battle, VIP or The Last Saturday, the attackers' only in a defend. The rest keep the rule below.
+  const _bases = scenarioBases(scenarioId);
+  if (_bases && built.spawn && built.scene) {
+    const gfn = built.groundY || ((x, z) => 0);
+    if (_bases.player) addBaseMarker(built.scene, _bases.player.x, _bases.player.z, 0x3d7bd6, gfn, { poleAt: basePoleClearOfStart(_bases.player, built.spawn, built.spawnYaw) });
+    if (_bases.enemy) addBaseMarker(built.scene, _bases.enemy.x, _bases.enemy.z, 0xd6453d, gfn);
+  } else {
     const _isTeamBattle = (sc.winCondition === 'last_team_standing') && !sc.ffa;
     if (_isTeamBattle && built.spawn && built.scene) {
       const gfn = built.groundY || ((x, z) => 0);
@@ -795,6 +802,9 @@ function startScenario(built) {
   const _baseLives = (_scDefLives && typeof _scDefLives.playerLives === 'number')
     ? _scDefLives.playerLives : 1;
   Game.player.maxHits = _baseLives + getArmorBonusHits();
+  // v1.509 (D.104): in a team battle you have the kids' lives, each one a full hit pool (one hit plus your armor's)
+  Game.player.livesLeft = livesTeamBattle(Game.scenario.active) ? livesTeamBattleLives(Game.scenario.active) : 0;
+  if (Game.player.livesLeft) Game.player.maxHits = 1 + getArmorBonusHits();
   // v1.26: reset stamina full at match start.
   Game.player.staminaMax = STAMINA_MAX_BASE * (getEquippedShoeStats().staminaMult || 1);
   Game.player.stamina = Game.player.staminaMax;
@@ -1205,6 +1215,7 @@ function endScenario(outcome) {
   document.getElementById('homeHud').style.display = 'none';   // v1.290
   document.getElementById('loadoutHud').style.display = 'none';
   document.getElementById('rosterHud').style.display = 'none';
+  { const pt = document.getElementById('partyHud'); if (pt) { pt.style.display = 'none'; pt._key = null; } }   // v1.510 (D.107)
   if (Game.squadWheel || Game.squadFlashT > 0) closeSquadWheel(false); document.getElementById('squadHud').style.display = 'none';   // v1.248
   document.getElementById('timerHud').style.display = 'none';
   document.getElementById('crosshair').style.display = 'none';
