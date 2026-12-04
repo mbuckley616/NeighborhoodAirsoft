@@ -275,7 +275,9 @@ const SEASON_CHAPTERS = [
     { key: 'fall_winnmark', pin: 'winnmark_court', name: 'Winnmark Court', region: 'horseshoe_bend', when: 'September', matches: [
       { id: 'fall_wk_wingman', base: 'winnmark_team_2v2', scenarioName: 'First Saturday Back',
         desc: "School's back and the first Saturday is warm enough. Seth's on your side again, against Trey and Brooke and whoever they bring, before the leaves come down for good. Same yards, less shade." },
+      // v1.507: your crew holds it with you, from these posts (the summer's is NO CREW YET, you alone)
       { id: 'fall_wk_leaf_fort', base: 'winnmark_defend_culdesac', scenarioName: 'The Leaf-Pile Fort',
+        crewPosts: ['cul_de_sac_car1', 'cul_de_sac_car2', 'house7_backyard', 'trey_backyard', 'cluster_west'],
         desc: "Somebody raked the whole cul-de-sac into one pile and built the plank fort around it. Seth, Trey and Devon want it. Hold out till the clock runs down." },
       { id: 'fall_wk_squad', base: 'winnmark_team_3v3', scenarioName: 'Sweatshirt Weather',
         desc: "Teams on Winnmark, hoods up. Seth and Trey are with you against Brooke, Jamie and Marcus's side, and it gets dark earlier now." },
@@ -336,7 +338,8 @@ const SEASON_CHAPTERS = [
     { key: 'winter_winnmark', pin: 'winnmark_court', name: 'Winnmark Court', region: 'horseshoe_bend', when: 'February', matches: [
       { id: 'winter_wk_short', base: 'winnmark_team_2v3', scenarioName: 'Cold Hands',
         desc: "Seth's with you against Trey, Brooke and Jamie's side. Gloves make the trigger hard to find." },
-      { id: 'winter_wk_treehouse', base: 'winnmark_defend_treehouse', scenarioName: 'The Treehouse in the Snow',
+      { id: 'winter_wk_treehouse', base: 'winnmark_defend_treehouse', scenarioName: 'The Treehouse in the Snow',   // v1.507: as the Leaf-Pile Fort
+        crewPosts: ['fort_post_n', 'fort_post_s', 'fort_post_tree', 'house4_backyard', 'fort_post_box'],
         desc: "Marcus and Jamie want the treehouse. Hold it till the timer's done, and mind your tracks: they'll follow your prints in the snow." },
       { id: 'winter_wk_snow_day', base: 'winnmark_team_3v3', scenarioName: 'Snow Day',
         desc: "School's cancelled. The whole court's white and everybody's out. Seth and Trey are with you against Brooke, Jamie and Marcus's side, one last game before it melts." },
@@ -350,7 +353,7 @@ for (const ch of SEASON_CHAPTERS) for (const z of ch.zones) for (const m of z.ma
   SCENARIOS[m.id] = Object.assign({}, base, {
     scenarioName: m.scenarioName, desc: m.desc, season: ch.season, seasonBase: m.base,
     seedFrom: base.seedFrom || m.base,   // the summer match's cover, laid out the same
-  }, m.holiday ? { holiday: m.holiday } : {});
+  }, m.holiday ? { holiday: m.holiday } : {}, m.crewPosts ? { crewPosts: m.crewPosts } : {});
 }
 // The season's zones, in ladder order (90-progression puts them after the summer's)
 const SEASON_ZONES = SEASON_CHAPTERS.flatMap(ch => ch.zones.map(z => ({ key: z.key, pin: z.pin, name: z.name, region: z.region, season: ch.season, when: z.when })));

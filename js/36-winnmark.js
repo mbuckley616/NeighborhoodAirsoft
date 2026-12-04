@@ -1565,6 +1565,14 @@ function buildWinnmarkCourtScene(variant, timeOfDay) {
       for (const [x, z] of [[73, 5.1], [97, -5.1], [124, 5.1]]) { const lamp = addStreetlamp(scene, x, z, groundY, _night); if (lamp.userData.obstacles) saObs.push(...lamp.userData.obstacles); }
     });
     Object.assign(placements, SAP);
+    // v1.507 (Found in play, the consistency audit §3): your crew's posts round the treehouse fort in the winter's
+    // Treehouse in the Snow (63-seasons' `crewPosts`). Added after the area is built, so no tree or prop moves for them.
+    Object.assign(placements, {
+      fort_post_n:    { pos: V(127.6, 36.4) },   // off the fort's north wall
+      fort_post_s:    { pos: V(127.6, 27.6) },   // off its south wall
+      fort_post_tree: { pos: V(122.3, 37.2) },   // behind the oak west of the fort, toward the yards they come from
+      fort_post_box:  { pos: V(130, 41) },       // the boxes in the east lot's wood
+    });
     Object.assign(playerSpawns, SAS);
   }
 

@@ -15,12 +15,15 @@ const POSTS = !!globalThis.CSB_POSTS;
 // v1.486 (D.96): the fall's and winter's team matches (`season`) run the same checks in
 // tests/crew-spawn-bounds-seasons.test.mjs (CSB_SEASON), posts or not: added here they would push a suite past 10 minutes
 const SEASON = !!globalThis.CSB_SEASON;
+// v1.507: and split again, the fall's in -seasons and the winter's in -winter (CSB_SEASON 'fall' | 'winter'): with the
+// Leaf-Pile Fort and the Treehouse in the Snow turned crew, all 22 ran past 10 minutes
+const SEASON_NAME = typeof globalThis.CSB_SEASON === 'string' ? globalThis.CSB_SEASON : null;
 const g = await boot(); const { page } = g;
 await g.bedroom();
 await g.spin(3);
 
 const ALL = ['eric', 'sean', 'nick', 'alex', 'diego'];
-const ids = await page.evaluate(([posts, season]) => Object.keys(SCENARIOS).filter(id => crewTeamMatch(id) && !!SCENARIOS[id].season === season && (season || !!SCENARIOS[id].crewPosts === posts)).sort((a, b) => crewLadderPos(a) - crewLadderPos(b)), [POSTS, SEASON]);
+const ids = await page.evaluate(([posts, season, name]) => Object.keys(SCENARIOS).filter(id => crewTeamMatch(id) && !!SCENARIOS[id].season === season && (!name || SCENARIOS[id].season === name) && (season || !!SCENARIOS[id].crewPosts === posts)).sort((a, b) => crewLadderPos(a) - crewLadderPos(b)), [POSTS, SEASON, SEASON_NAME]);
 const out = [], near = [];
 for (const crew of ['all', 'first']) for (const id of ids) {
   await page.evaluate(([all, crew, id]) => { Game.persist.crew = crew === 'all' ? all.slice() : crewFirstTime(id); Game.persist.completed = {}; crewBench.clear(); }, [ALL, crew, id]);
@@ -107,3 +110,4 @@ const alex = await page.evaluate(() => {
 console.log('   Alex in Price Check, 60 s:', JSON.stringify(alex));
 check('Price Check: Alex is on our side, never outside the store, and fires', alex && alex.outside === 0 && alex.fired > 0, alex);
 check('no page errors', g.errs.length === 0, g.errs);
+await g.close();   // v1.507: the season halves ran on to run.mjs's 10 minutes with the browser left open
