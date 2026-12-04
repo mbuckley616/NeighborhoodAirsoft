@@ -52,13 +52,27 @@ const loop = await page.evaluate(() => {
 });
 check('the loop (about 260 m) runs clear of everything solid and inside the course area', loop.blocked === 0 && loop.out === 0 && loop.len > 245 && loop.len < 285, loop);
 
-// your keys do nothing: the first 10 s with W/A/S/D held on and off goes as far as the same 10 s without (to the page's
-// own frames between the steps, under 1.5 m; S held half the time in the go-cart would cost far more)
-const withKeys = await ride(10, true);
-await page.evaluate(() => { for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) Game.keys[k] = false; });
+// your keys do nothing: the first 10 s with W/A/S/D held on and off goes as far as the same 10 s without (under 1.5 m;
+// S held half the time in the go-cart would cost far more). Tests only (CI red, 4 Dec): the page's own frames move the
+// cart between the entry and the first step, 9 m more on one entry than the other under load, so each 10 s is stepped in
+// one call from the cart put back at its start, standing
+const ride10 = (keys) => page.evaluate((keys) => {
+  const R = Game.scenario.race;
+  R.s = R.startS; R.v = 0;
+  for (let t = 0; t < 600 && Game.mode === 'scenario'; t++) {
+    Game.player._graceT = 1e9;
+    if (keys) { Game.keys.KeyW = Game.keys.KeyS = Game.keys.KeyA = Game.keys.KeyD = (t % 40) < 20; }
+    stepGame(1 / 60);
+  }
+  return { mode: Game.mode, s: +(R.s - R.startS).toFixed(1), lap: R.lap, len: +R.len.toFixed(1), top: +R.topV.toFixed(2) };
+}, keys);
+const withKeys = await ride10(true);
+// the corner into the yard is 39-43 m in: 3 s more (no keys) takes the cart round it
+await page.evaluate(() => { for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) Game.keys[k] = false;
+  for (let t = 0; t < 180 && Game.mode === 'scenario'; t++) { Game.player._graceT = 1e9; stepGame(1 / 60); } });
 const turned = await page.evaluate(() => ({ yaw: +Game.player.yaw.toFixed(2), x: +Game.player.pos.x.toFixed(1), z: +Game.player.pos.z.toFixed(1) }));
 await g.scenario('club_cart_ride');
-const noKeys = await ride(10, false);
+const noKeys = await ride10(false);
 check('you can\'t steer or brake: your keys change nothing', Math.abs(withKeys.s - noKeys.s) < 1.5 && noKeys.s > 35, { withKeys, noKeys });
 check('your view turns with the cart round the corner into the yard (no mouse)', turned.yaw > 1.3 && turned.yaw < 1.8 && turned.x < -27, turned);
 
