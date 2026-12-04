@@ -47,7 +47,7 @@ const card = await page.evaluate(() => {
   return out;
 });
 check('the map shows it on Bunratty\'s pin as its last card, NEXT: "The Last Saturday", Bunratty Court, 3 lives; not on the store\'s',
-  card.last && !card.onStore && card.title === 'The Last Saturday' && /Bunratty Court · ♥ 3 lives/.test(card.meta) && card.next && !card.locked, card);
+  card.last && !card.onStore && card.title === 'The Last Saturday' && /Bunratty Court · ♥ 3, back to base/.test(card.meta) && card.next && !card.locked, card);
 
 // The briefing heads the other side SETH'S CREW
 const brief = await page.evaluate(() => { const d = document.createElement('div');

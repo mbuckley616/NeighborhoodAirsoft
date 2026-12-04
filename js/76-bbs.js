@@ -786,6 +786,22 @@ function livesTeamBattle(id) {
   if (typeof Net !== 'undefined' && Net.active) return false;
   return true;
 }
+// v1.525 (D.104, its last piece: audit 1, Michael: A, 4 Dec): the map card's lives line says what the briefing says.
+// A Lives match (a team battle, VIP, CTF, The Last Saturday) reads "♥ 3, back to base" where your side has a base, an
+// Out-is-out match its lives as before. A team battle's card said "♥ 1 life" since v1.509 gave you the kids' 3-5.
+// Where armor is worn the card says how many hits it makes: a life's whole hit pool in a Lives match, the pool in all
+// in an Out-is-out one (Michael's question with his answer: armor still counts).
+function cardLivesText(id) {
+  const sc = SCENARIOS[id], b = getScenarioBriefing(id);
+  if (!sc || !b) return '♥ 1 life';
+  const armor = b.player.armorBonus || 0, base = b.player.baseLives;
+  const home = !!baseOfSide(id, 'player');
+  const perLife = armor ? ` (${1 + armor} hits a life with armor)` : '';
+  if (sc.vip || sc.ctf) return '♥ ∞' + (home ? ', back to base' : '') + perLife;
+  const n = b.teamLives || (sc.tagSendsHome && home ? base : 0);
+  if (n > 1) return `♥ ${n}, back to base${perLife}`;
+  return `♥ ${base} ${base === 1 ? 'life' : 'lives'}` + (armor ? ` (${base + armor} hits with armor)` : '');
+}
 function livesTeamBattleLives(id) {
   const sc = SCENARIOS[id];
   const kids = (typeof sc.npcLives === 'number') ? sc.npcLives : 3;

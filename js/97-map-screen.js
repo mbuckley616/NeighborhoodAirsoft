@@ -56,7 +56,7 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
   if (sc.ctf) badges.push('⚑ FLAGS');                             // v1.189
   if (sc.timerSec && /survive/.test(sc.winCondition || '')) badges.push('⏱ ' + sc.timerSec + 's');
   const brief = getScenarioBriefing(scenarioId);
-  const lives = brief ? brief.player.lives : 1;
+  // v1.525 (D.104): the lives line is `cardLivesText` (76-bbs): "♥ 3, back to base" in a Lives match
   const stamp = locked ? '' : completed ? '<span class="sc-card-stamp done">✓ DONE</span>'
               : isNext ? '<span class="sc-card-stamp next">NEXT</span>' : '';
   const cls = 'sc-card polaroid' + (locked ? ' locked' : '') + (completed ? ' done' : '') + (isNext && !locked ? ' next' : '');   // v1.513: a Polaroid
@@ -79,7 +79,7 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
         ${stamp}
       </div>
       <div class="sc-card-title">${locked ? '🔒 ' : ''}${locked ? '???' : sc.scenarioName}</div>
-      <div class="sc-card-meta">${isSideMatch(scenarioId) ? '<span class="sc-card-side">SIDE</span> · ' : ''}${sc.name} · ♥ ${(sc.vip || sc.ctf) ? '∞' : lives + ' ' + (lives === 1 ? 'life' : 'lives')}</div>
+      <div class="sc-card-meta">${isSideMatch(scenarioId) ? '<span class="sc-card-side">SIDE</span> · ' : ''}${sc.name} · ${cardLivesText(scenarioId)}</div>
       ${foot}
     </div>
   `;
