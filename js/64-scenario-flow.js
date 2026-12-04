@@ -450,7 +450,14 @@ function enterScenario(scenarioId) {
   // one on the player/ally end (at the player spawn) and one on the enemy end
   // (centroid of the enemy-team fighting anchors, which now sit at the far end of
   // the street). Purely decorative: marks where each side respawns/regroups.
-  {
+  // v1.511 (D.105): a match with its bases in `SCENARIO_BASES` draws its markers there, whatever its kind: both in a
+  // team battle, VIP or The Last Saturday, the attackers' only in a defend. The rest keep the rule below.
+  const _bases = scenarioBases(scenarioId);
+  if (_bases && built.spawn && built.scene) {
+    const gfn = built.groundY || ((x, z) => 0);
+    if (_bases.player) addBaseMarker(built.scene, _bases.player.x, _bases.player.z, 0x3d7bd6, gfn, { poleAt: basePoleClearOfStart(_bases.player, built.spawn, built.spawnYaw) });
+    if (_bases.enemy) addBaseMarker(built.scene, _bases.enemy.x, _bases.enemy.z, 0xd6453d, gfn);
+  } else {
     const _isTeamBattle = (sc.winCondition === 'last_team_standing') && !sc.ffa;
     if (_isTeamBattle && built.spawn && built.scene) {
       const gfn = built.groundY || ((x, z) => 0);
