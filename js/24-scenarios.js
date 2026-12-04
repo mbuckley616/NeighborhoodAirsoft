@@ -2260,3 +2260,8 @@ const SCENARIO_BASES = {
 function scenarioBases(id) {
   return SCENARIO_BASES[id] || null;
 }
+// v1.514 (D.104): one side's base, by the team a kid plays on ('player' your side, 'enemy' the other), or null
+function baseOfSide(id, team) {
+  const b = scenarioBases(id);
+  return (b && (team === 'player' || team === 'enemy') && b[team]) || null;
+}
