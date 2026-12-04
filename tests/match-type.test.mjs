@@ -50,6 +50,20 @@ const summerTurned = turned.filter(t => !t.season).length / 2, seasonTurned = tu
 check(`the ${summerTurned} solo matches turned crew (+ ${seasonTurned} in the fall and winter): your crew at the match's posts, none of them on the other side, their side at least yours the first time through`,
   summerTurned === 12 && seasonTurned >= 1 && badTurned.length === 0, badTurned.length ? badTurned : turned.filter(t => t.crew === 5).map(t => `${t.id} ${t.ours.split(',').length + 1}v${t.theirs}`));
 
+// v1.507 (Found in play, the consistency audit §3): the Leaf-Pile Fort and the Treehouse in the Snow are holds your crew
+// plays (they wore 1V1 CALLOUT, from summer matches with no allies): CREW on the card, your crew at the season's posts
+const seasonHolds = await page.evaluate(() => ['fall_wk_leaf_fort', 'winter_wk_treehouse'].map(id => {
+  Game.persist.crew = CREW_ROSTER.slice();
+  const s = crewSetup(id), ours = s.filter(e => e.team === 'player'), d = document.createElement('div');
+  d.innerHTML = renderScenarioCard(id, 1, false);
+  const chip = d.querySelector('.sc-card-type'), r = { id, type: matchType(id), chip: chip && chip.textContent, line: matchTypeLine(id),
+    ours: ours.length, posts: ours.every(e => SCENARIOS[id].crewPosts.includes(e.anchor)), theirs: s.length - ours.length };
+  Game.persist.crew = [];
+  return r;
+}));
+check('the two season holds: CREW, "Your crew\'s in", all five at the posts, 6 v 6', seasonHolds.every(r => r.type === 'crew' && r.chip === 'CREW' &&
+  /^Your crew's in/.test(r.line) && r.ours === 5 && r.posts && r.theirs === 6), seasonHolds);
+
 // Each map card shows its chip; the briefing shows its line
 const cards = await page.evaluate(() => {
   const res = [];
