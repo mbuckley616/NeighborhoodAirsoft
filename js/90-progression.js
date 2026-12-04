@@ -149,6 +149,54 @@ const ZONE_LADDER = [
 const SEASON_LADDER = SEASON_ZONES;
 for (const ch of SEASON_CHAPTERS) for (const z of ch.zones) PIN_SCENARIO_GROUPS[z.key] = z.matches.map(m => m.id);
 function ladderZones() { return ZONE_LADDER.concat(SEASON_LADDER); }
+
+// v1.508 (D.109, audit 6, Michael: A, 4 Dec): every map is its own pin. A zone above is a chapter of the ladder (what
+// unlocks what, the captains, the crew's story); a pin is a place on the paper map, and it holds every match played
+// there, whichever zone it belongs to. So Northcliff's zone is on four pins (Northcliff Trace, Stoneglen Close,
+// Bellfield Court, the pool) and the Last Saturday, the store zone's last match, is on Bunratty's pin as its finale.
+// The ladder and its locks are untouched: a match opens exactly when it did, and no save changes. A match's place is
+// its `street`; in ladder order of each place's first match.
+const MAP_PINS = [
+  { key: 'winnmark_court', streets: ['winnmark_ct'] },
+  { key: 'bunratty_court', streets: ['bunratty_ct'] },
+  { key: 'hollow',         streets: ['the_hollow'] },
+  { key: 'market_lot',     streets: ['riverside_market'] },
+  { key: 'northcliff',     streets: ['northcliff_trace'] },
+  { key: 'stoneglen',      streets: ['stoneglen_close'] },
+  { key: 'bellfield',      streets: ['bellfield_ct'] },
+  { key: 'northcliff_pool', streets: ['northcliff_pool'] },
+  { key: 'high_school',    streets: ['hollins_ridge_high'] },
+  { key: 'country_club',   streets: ['willow_bend_cc'] },
+  { key: 'grocery_store',  streets: ['riverside_market_inside'] },
+];
+const MAP_PIN_OF_STREET = {};
+for (const p of MAP_PINS) for (const s of p.streets) MAP_PIN_OF_STREET[s] = p.key;
+function isMapPin(key) { return MAP_PINS.some(p => p.key === key); }
+// The pin a match is played at (a season match copies its summer match's street), or null for one off the map
+function scenarioPin(id) {
+  const sc = SCENARIOS[id];
+  return (sc && MAP_PIN_OF_STREET[sc.street]) || null;
+}
+// The ladder's zones of a season: the summer's eight, or a chapter's places
+function seasonLadderZones(season) {
+  return (!season || season === 'summer') ? ZONE_LADDER : SEASON_ZONES.filter(z => z.season === season);
+}
+// The matches at a pin in a season, in ladder order
+function pinMatchIds(pinKey, season) {
+  const out = [];
+  for (const z of seasonLadderZones(season)) for (const id of PIN_SCENARIO_GROUPS[z.key] || []) if (scenarioPin(id) === pinKey) out.push(id);
+  return out;
+}
+// A pin is open in a season when any of its matches there is open (by the ladder's own rule)
+function isMapPinOpen(pinKey, season) { return pinMatchIds(pinKey, season).some(id => isScenarioUnlocked(id)); }
+// The place's name, from its street and region: "Stoneglen Close · Northcliff"; the river battleground alone
+function mapPinName(pinKey) {
+  const p = MAP_PINS.find(p => p.key === pinKey);
+  if (!p) return '';
+  const r = Object.values(REGIONS).find(r => r.streets && r.streets[p.streets[0]]);
+  const street = r ? r.streets[p.streets[0]] : '';
+  return /^Battleground/.test(street) ? street : `${street} · ${r ? r.name : ''}`;
+}
 // Index of a zone in the ladder (by its PIN_SCENARIO_GROUPS key).
 function zoneLadderIndex(zoneKey) {
   return ladderZones().findIndex(z => z.key === zoneKey);   // v1.486: the seasons after the summer

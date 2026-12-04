@@ -73,7 +73,7 @@ const r1 = await room(H), r2 = await room(R), bl = lastTo('lobby');
 console.log('   room', JSON.stringify(r1), JSON.stringify(r2));
 check('the host’s room: both friends in, on Red as they come; each side’s other slots are kids; START is open; each guest is told the room',
   r1.people === 'Hosty:A,Reddy:B,Bluey:B' && r2.people === r1.people && r2.me === 'net_p1' && bl && bl.you === 'net_p2' && /START/.test(r1.start)
-  && r2.move && /Reddy, Bluey/.test(r2.b) && JSON.parse(r1.kids).A.length === 2 && JSON.parse(r1.kids).B.length === 1, { r1, r2, bl });
+  && r2.move && /Reddy.*Bluey/.test(r2.b) && JSON.parse(r1.kids).A.length === 2 && JSON.parse(r1.kids).B.length === 1, { r1, r2, bl });
 // Bluey moves himself to Blue, and Reddy picks one of Red's kids (one off, another on, from his own board)
 bluey({ t: 'side', side: 'A' });
 await tick(0); await tick(0);

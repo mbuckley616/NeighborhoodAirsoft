@@ -486,7 +486,7 @@ function netRoomReady() {
 // The host tells each guest what the room is now
 function netSendLobby() {
   if (Net.role !== 'host') return;
-  const people = Net.people.filter(p => !p.gone).map(p => ({ id: p.id, name: p.name, side: p.side }));
+  const people = Net.people.filter(p => !p.gone).map(p => ({ id: p.id, name: p.name, side: p.side, look: p.look, gun: p.gun }));   // v1.519 (D.110): faces in the lobby
   for (const p of Net.people) if (p.pid && !p.gone) netSend({ t: 'lobby', opts: Net.opts, people, kids: Net.kids, you: p.id }, p.pid);
 }
 function netRoomChanged(keepShort) { netHostOpts(); netNormalizeKids(keepShort); netSendLobby(); renderNetPanel(); }
@@ -628,36 +628,89 @@ function netMmTick() {
 }
 window.addEventListener('pagehide', () => netMmUnlist());   // the tab closed: the room comes off the list now, not in 45 s
 // The room: the code, the host's settings (buttons for him, words for a guest), the two sides and their kids
+// v1.519 (D.110, audit 7 of 7, Michael: A): the room is a lobby, as a console's is. On the left three big rows, GAME, MAP
+// and OPTIONS, each showing what is set and (for the host) opening its picker under it: the game types online today
+// (Teams), a grid of the maps the host has opened with a big preview and a line about the place, and lives, clock, day or
+// night and team size. On the right the players column, each side in its colour, every person and kid with his face, and
+// START. A guest sees the same rows, read only. A map's picture is the map screen's shot of its template match
+// (`mapShot`, D.109's corkboard) once that is in the game; until then a drawn card with the map's name.
+const NET_MAP_LINES = {
+  winnmark: 'Where it started: the bulb, the front lawns and the woods down to the creek.',
+  bunratty: 'Your street: the fork, the bulb and the big yards falling away to the river.',
+  hollow: 'The field below Bunratty: two forts, deadfall and the murky river.',
+  market_lot: 'Riverside Market’s lot after close: rows of cars, cart corrals and the box truck.',
+  northcliff: 'The long south leg, the bend and the hill up the west leg, after dark.',
+  bellfield: 'A tight bulb of houses and parked cars, and a little pallet fort.',
+  high_school: 'Friday night in the stadium: the home stands, the press box and the lights.',
+  country_club: 'The pool after dark: the clubhouse, the decks and the fence round it all.',
+  store: 'Inside the store after close: the aisles, the checkouts and the stockroom.',
+};
+const NET_GAME_TYPES = [{ key: 'teams', name: 'Team Battle', line: 'Two sides, lives each, back to your base when you’re tagged.' }];
+// The map's card colour while it has no picture: a hue from its key, so each place keeps its own
+function netMapHue(key) { let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function netMapThumbHTML(m, big) {
+  return `<div class="lb-thumb${big ? ' big' : ''}" data-shot="${m.template}" style="--lb-hue:${netMapHue(m.key)}"><span class="lb-thumb-name">${m.name}</span></div>`;
+}
+function netOptionsText(o) {
+  return `${o.size}v${o.size} · ${o.tod === 'night' ? 'Night' : 'Day'} · ${o.lives === 1 ? '1 life' : o.lives + ' lives'} · ${o.clock ? pickupClockText(o.clock) + ' clock' : 'no clock'}`;
+}
+// One person or kid in the players column: his face, his name, what he is
+function netPlayerRowHTML(side, face, name, tag, me) {
+  return `<div class="lb-player lb-side-${side}${me ? ' me' : ''}"><canvas class="lb-face" width="72" height="180" data-face="${face}"></canvas>`
+    + `<span class="lb-pname">${name}</span><span class="lb-ptag">${tag}</span></div>`;
+}
 function netRoomHTML() {
   const host = Net.role === 'host', o = Net.opts, m = netMap(), most = netMostOnASide();
   const meP = Net.people.find(p => p.id === Net.me) || { side: 'A' };
   const row = (label, inner, id) => `<div class="pk-row"${id ? ` id="${id}"` : ''}><div class="pk-label">${label}</div><div class="pk-btns">${inner}</div></div>`;
   const btn = (grp, val, label, on, off) => `<button class="pk-opt${on ? ' on' : ''}" data-grp="${grp}" data-val="${val}"${off ? ' disabled' : ''}>${label}</button>`;
   const name = id => (CHARACTERS[id] || { name: id }).name;
+  const pick = host ? Net.lbPick : null, game = NET_GAME_TYPES.find(g => g.key === o.mode) || NET_GAME_TYPES[0];
   let html = `<div class="pk-net-code" id="netCode">${Net.code || ''}</div>`;
   html += `<div class="pk-note" id="netRoomNote">${host ? 'Your room. Friends press PLAY ONLINE on their board, type the code and press JOIN. Set the match, then START.'
     : `${(Net.people.find(p => p.id === NET_HOST_ID) || { name: 'The host' }).name}’s room. The host sets the match and starts it.`}</div>`;
-  if (host) {
-    html += row('Where', pickupMapsOpen().map(k => btn('map', k.key, k.name, k.key === o.map, pickupMaxSize(k) < most)).join(''));
-    html += row('How many', [1, 2, 3, 4].filter(n => n <= pickupMaxSize(m)).map(n => btn('size', n, `${n}v${n}`, n === o.size, n < most)).join(''));
-    html += row('When', btn('tod', 'day', 'Day', o.tod === 'day') + btn('tod', 'night', 'Night', o.tod === 'night'));
-    html += row('Lives', PICKUP_LIVES.map(n => btn('lives', n, String(n), n === o.lives)).join(''));
-    html += row('Clock', PICKUP_CLOCKS.map(n => btn('clock', n, n ? pickupClockText(n) : 'Off', n === o.clock)).join(''));
-    // v1.460 (D.2 step 3): on the room list or not; Private (only friends with the code) unless the host says otherwise
-    if (Net.mm.url) html += row('Who sees it', btn('listed', 0, 'Private', !Net.mm.listed) + btn('listed', 1, 'Listed', Net.mm.listed)
-      + ` <span class="pk-count" id="netListedNote">${Net.mm.listed ? (Net.mm.down ? 'the room list is down: friends join by the code' : 'on the room list') : 'friends join by the code'}</span>`, 'netListedRow');
-  } else {
-    html += `<div class="pk-note" id="netMatchNote">${o.size}v${o.size} on ${m.name}, ${o.tod === 'night' ? 'after dark' : 'in the afternoon'}, ${o.lives === 1 ? 'one life' : o.lives + ' lives'} each, ${o.clock ? pickupClockText(o.clock) + ' on the clock' : 'no clock'}.</div>`;
+  // v1.460 (D.2 step 3): on the room list or not; Private (only friends with the code) unless the host says otherwise
+  if (host && Net.mm.url) html += row('Who sees it', btn('listed', 0, 'Private', !Net.mm.listed) + btn('listed', 1, 'Listed', Net.mm.listed)
+    + ` <span class="pk-count" id="netListedNote">${Net.mm.listed ? (Net.mm.down ? 'the room list is down: friends join by the code' : 'on the room list') : 'friends join by the code'}</span>`, 'netListedRow');
+  // the left column: GAME, MAP, OPTIONS
+  const big = (key, label, value, extra = '') => `<button class="lb-big${pick === key ? ' open' : ''}" data-lb="${key}" id="netLb_${key}"${host ? '' : ' disabled'}>`
+    + `${extra}<span class="lb-big-label">${label}</span><span class="lb-big-value">${value}</span>${host ? '<span class="lb-big-arrow">' + (pick === key ? '▾' : '▸') + '</span>' : ''}</button>`;
+  let left = big('game', 'GAME', game.name);
+  if (pick === 'game') left += `<div class="lb-picker" id="netPickGame">${NET_GAME_TYPES.map(g => `<button class="lb-game${g.key === o.mode ? ' on' : ''}" data-lbgame="${g.key}"><b>${g.name}</b><span>${g.line}</span></button>`).join('')}`
+    + `<div class="lb-soon">More game types come online one at a time.</div></div>`;
+  left += big('map', 'MAP', m.name, netMapThumbHTML(m, false));
+  if (pick === 'map') {
+    const shown = PICKUP_MAPS.find(k => k.key === Net.lbHover) || m;
+    left += `<div class="lb-picker" id="netPickMap"><div class="lb-preview">${netMapThumbHTML(shown, true)}<div class="lb-preview-name">${shown.name}</div>`
+      + `<div class="lb-preview-line" id="netMapLine">${NET_MAP_LINES[shown.key] || ''}</div></div><div class="lb-maps">`
+      + pickupMapsOpen().map(k => { const off = pickupMaxSize(k) < most;
+        return `<button class="lb-map${k.key === o.map ? ' on' : ''}" data-grp="map" data-val="${k.key}"${off ? ' disabled' : ''}>${netMapThumbHTML(k, false)}<span>${k.name}</span></button>`; }).join('')
+      + '</div></div>';
   }
+  left += big('options', 'OPTIONS', netOptionsText(o));
+  if (pick === 'options') left += `<div class="lb-picker" id="netPickOptions">`
+    + row('Team size', [1, 2, 3, 4].filter(n => n <= pickupMaxSize(m)).map(n => btn('size', n, `${n}v${n}`, n === o.size, n < most)).join(''))
+    + row('Time of day', btn('tod', 'day', 'Day', o.tod === 'day') + btn('tod', 'night', 'Night', o.tod === 'night'))
+    + row('Lives', PICKUP_LIVES.map(n => btn('lives', n, String(n), n === o.lives)).join(''))
+    + row('Clock', PICKUP_CLOCKS.map(n => btn('clock', n, n ? pickupClockText(n) : 'Off', n === o.clock)).join('')) + '</div>';
+  if (!host) left += `<div class="pk-note" id="netMatchNote">${o.size}v${o.size} on ${m.name}, ${o.tod === 'night' ? 'after dark' : 'in the afternoon'}, ${o.lives === 1 ? 'one life' : o.lives + ' lives'} each, ${o.clock ? pickupClockText(o.clock) + ' on the clock' : 'no clock'}.</div>`;
+  // the right column: the players, side by side in their colours, then START
   const pool = pickupPool(m);
+  Net.lbFaces = [];
+  const face = f => { Net.lbFaces.push(f); return Net.lbFaces.length - 1; };
+  let right = '';
   for (const side of NET_SIDES) {
     const ppl = netOnSide(side), mine = meP.side === side, need = netKidsNeeded(side), kids = Net.kids[side] || [];
-    const who = ppl.map(p => `<b>${p.name}</b>`).concat(kids.map(name)).join(', ') || 'nobody yet';
-    const move = !mine && meP.id !== NET_HOST_ID && ppl.length < pickupMaxSize(m) ? ` <button class="pk-opt" data-grp="side" data-val="${side}">MOVE HERE</button>` : '';
-    html += row(`${NET_SIDE_NAMES[side]}${mine ? ' (you)' : ''} <span class="pk-count">${ppl.length + kids.length}/${o.size}</span>`, `<span class="pk-net-side" id="netSide${side}">${who}</span>${move}`);
+    const move = !mine && meP.id !== NET_HOST_ID && ppl.length < pickupMaxSize(m) ? `<button class="pk-opt lb-move" data-grp="side" data-val="${side}">MOVE HERE</button>` : '';
+    right += `<div class="lb-team lb-side-${side}"><div class="lb-team-head"><span class="lb-team-name">${NET_SIDE_NAMES[side]}${mine ? ' (you)' : ''}</span>`
+      + `<span class="pk-count">${ppl.length + kids.length}/${o.size}</span>${move}</div><div class="lb-players" id="netSide${side}">`;
+    right += ppl.map(p => netPlayerRowHTML(side, face({ look: p.look, gun: p.gun }), p.name, p.id === NET_HOST_ID ? 'HOST' : p.id === Net.me ? 'YOU' : 'FRIEND', p.id === Net.me)).join('');
+    right += kids.map(id => netPlayerRowHTML(side, face({ kid: id, gun: (pool.find(k => k.charId === id) || {}).weapon }), name(id), 'KID')).join('');
+    for (let i = ppl.length + kids.length; i < o.size; i++) right += `<div class="lb-player lb-empty"><span class="lb-face-empty"></span><span class="lb-pname">open</span></div>`;
+    right += '</div></div>';
     if (mine && need > 0) {
       const other = Net.kids[side === 'A' ? 'B' : 'A'];
-      html += row(`Kids <span class="pk-count">${kids.length}/${need}</span>`, pool.map(k => {
+      right += row(`Your side’s kids <span class="pk-count">${kids.length}/${need}</span>`, pool.map(k => {
         const on = kids.includes(k.charId), off = !on && other.includes(k.charId);
         return `<button class="pk-opt pk-kid${on ? ' on' : ''}${off ? ' off' : ''}" data-grp="kid" data-val="${k.charId}"${off ? ' disabled' : ''}>${CHARACTERS[k.charId].name}</button>`;
       }).join(''), 'netKids');
@@ -665,9 +718,37 @@ function netRoomHTML() {
   }
   if (host) {
     const ok = netRoomReady(), alone = !Net.people.some(p => p.id !== NET_HOST_ID && !p.gone);
-    html += `<div class="pk-row"><button class="pk-play nb-btn" id="netStartBtn"${ok ? '' : ' disabled'}>${ok ? 'START' : alone ? 'WAITING FOR FRIENDS' : 'PICK THE KIDS'}</button></div>`;
+    right += `<div class="pk-row lb-start"><button class="pk-play nb-btn" id="netStartBtn"${ok ? '' : ' disabled'}>${ok ? 'START' : alone ? 'WAITING FOR FRIENDS' : 'PICK THE KIDS'}</button></div>`;
+  } else right += `<div class="lb-wait">Waiting for the host to start</div>`;
+  return html + `<div class="lb-lobby" id="netLobby"><div class="lb-left">${left}</div><div class="lb-right">${right}</div></div>`;
+}
+// v1.519 (D.110): after the lobby is drawn, the faces in the players column and the maps' pictures
+function netLobbyDraw(body) {
+  const lobby = body.querySelector('#netLobby');
+  if (!lobby) return;
+  for (const cv of lobby.querySelectorAll('canvas.lb-face')) {
+    const f = (Net.lbFaces || [])[+cv.dataset.face];
+    if (!f) continue;
+    try {
+      const look = f.kid ? CHARACTERS[f.kid] : f.look;
+      if (look) drawKidPortrait(cv, look, f.gun || 'pistol', cv.closest('.lb-side-B') ? 0.45 : -0.45);
+    } catch (e) { console.warn('lobby face', e); }
   }
-  return html;
+  if (typeof mapShot !== 'function') return;   // D.109's shots; until then the drawn cards stay
+  for (const el of lobby.querySelectorAll('.lb-thumb[data-shot]')) {
+    const big = el.classList.contains('big');
+    mapShot(el.dataset.shot, { w: big ? 320 : 160, h: big ? 180 : 90, still: () => el.isConnected }).then(url => {
+      if (url && el.isConnected) { el.style.backgroundImage = `url(${url})`; el.classList.add('shot'); }
+    }).catch(() => {});
+  }
+}
+// v1.519 (D.110): the big preview follows the tile under the mouse, without drawing the whole lobby again
+function netLobbyPreview(key) {
+  const k = PICKUP_MAPS.find(x => x.key === key), pv = document.querySelector('#netPickMap .lb-preview');
+  if (!k || !pv || Net.lbHover === key) return;
+  Net.lbHover = key;
+  pv.innerHTML = `${netMapThumbHTML(k, true)}<div class="lb-preview-name">${k.name}</div><div class="lb-preview-line" id="netMapLine">${NET_MAP_LINES[k.key] || ''}</div>`;
+  netLobbyDraw(document.getElementById('modalBody'));
 }
 function renderNetPanel() {
   if (Net.panel === 'coop' || Net.coop) { renderCoopPanel(); return; }   // v1.380 (D.73): a co-op link's state shows on the phone
@@ -683,7 +764,12 @@ function renderNetPanel() {
     body.querySelector('#netJoinBtn').addEventListener('click', () => netJoin(body.querySelector('#netJoinCode').value));
     body.querySelector('#netJoinCode').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') netJoin(ev.target.value); });
   }
-  body.querySelectorAll('.pk-opt[data-grp]').forEach(b => b.addEventListener('click', () => netPanelClick(b.dataset.grp, b.dataset.val)));
+  body.querySelectorAll('.pk-opt[data-grp], .lb-map[data-grp]').forEach(b => b.addEventListener('click', () => netPanelClick(b.dataset.grp, b.dataset.val)));
+  // v1.519 (D.110): the lobby's big rows open and close their pickers (the host's); a map tile shows its preview on hover
+  body.querySelectorAll('.lb-big[data-lb]').forEach(b => b.addEventListener('click', () => { Net.lbPick = Net.lbPick === b.dataset.lb ? null : b.dataset.lb; Net.lbHover = null; renderNetPanel(); }));
+  body.querySelectorAll('.lb-game[data-lbgame]').forEach(b => b.addEventListener('click', () => { Net.lbPick = null; renderNetPanel(); }));   // Teams is the one type online today
+  body.querySelectorAll('.lb-map[data-val]').forEach(b => b.addEventListener('mouseenter', () => netLobbyPreview(b.dataset.val)));
+  netLobbyDraw(body);
   const start = body.querySelector('#netStartBtn');
   if (start) start.addEventListener('click', () => netStartRoom());
   netBindRoomList(body);   // v1.460
@@ -708,7 +794,7 @@ function netPanelClick(grp, v) {
     if (Net.role === 'host') netMmSetListed(v === '1');
   } else if (Net.role === 'host') {
     pickupState[grp] = (grp === 'size' || grp === 'lives' || grp === 'clock') ? +v : v;
-    if (grp === 'map') Net.kids = { A: [], B: [] };   // another street, other kids
+    if (grp === 'map') { Net.kids = { A: [], B: [] }; Net.lbHover = null; }   // another street, other kids (v1.519: the preview shows it)
     netRoomChanged(false);
   }
 }
@@ -735,7 +821,7 @@ function openNetPanel() {
 }
 function netOpen(role, code, coop = false) {   // v1.380 (D.73): `coop`, a friend coming over (95-coop)
   netClose();
-  Object.assign(Net, { active: true, role, coop: !!coop, phase: coop ? 'coop' : 'lobby', code, error: null, me: role === 'host' ? NET_HOST_ID : null,
+  Object.assign(Net, { active: true, lbPick: null, lbHover: null, role, coop: !!coop, phase: coop ? 'coop' : 'lobby', code, error: null, me: role === 'host' ? NET_HOST_ID : null,
     people: [], kids: { A: [], B: [] }, lobby: null, roster: null, nextSlot: 1 });
   netResetMatch();
   if (role === 'host') {
@@ -851,7 +937,7 @@ function netReceive(m, pid) {
       Net.opts = { map: map.key, mode: 'teams', size: Math.max(1, Math.min(pickupMaxSize(map), o.size | 0)), tod: o.tod === 'night' ? 'night' : 'day',
         lives: PICKUP_LIVES.includes(o.lives) ? o.lives : 3, clock: PICKUP_CLOCKS.includes(o.clock) ? o.clock : 0 };
       Net.people = (Array.isArray(m.people) ? m.people : []).slice(0, NET_MAX_PEOPLE).filter(p => p && netCleanId(p.id))
-        .map(p => ({ id: p.id, name: netCleanName(p.name), side: p.side === 'B' ? 'B' : 'A' }));
+        .map(p => ({ id: p.id, name: netCleanName(p.name), side: p.side === 'B' ? 'B' : 'A', look: netCleanLook(p.look), gun: netCleanGun(p.gun) }));
       const kids = m.kids || {}, pool = pickupPool(map).map(k => k.charId);
       Net.kids = { A: (Array.isArray(kids.A) ? kids.A : []).filter(id => pool.includes(id)), B: (Array.isArray(kids.B) ? kids.B : []).filter(id => pool.includes(id)) };
       Net.me = netCleanId(m.you);
