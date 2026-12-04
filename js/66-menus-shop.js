@@ -53,6 +53,7 @@ function profileSummaryHTML() {
 }
 // v1.231 (D.29, Michael: A on "What does the bed do, now the game saves itself?"): the bed shows the summer so far:
 // today's date off the calendar, the score against Seth's crew, and the next match on the ladder.
+// v1.515 (D.108, Michael: A on the calendar as a scrapbook): no "Today" row; where you are and what is next tell it.
 function nextLadderMatchId() {
   for (const z of ladderZones()) {   // v1.486 (D.96): on into fall and winter once the summer is won
     if (!isZoneUnlocked(z.key)) break;
@@ -63,7 +64,7 @@ function nextLadderMatchId() {
   return null;
 }
 function summerSoFarHTML() {
-  const day = summerDayIndex(), d = summerDate(day);
+  const day = summerDayIndex();
   const s = rivalScore();
   const nextId = nextLadderMatchId(), sc = nextId && SCENARIOS[nextId];
   const next = sc ? `${sc.scenarioName || sc.name || nextId} · ${sc.name || ''}`.replace(/ · $/, '')
@@ -74,7 +75,6 @@ function summerSoFarHTML() {
        <span style="opacity:0.75;">${label}</span><span style="font-weight:bold;text-align:right;">${val}</span>
      </div>`;
   return `<div class="summer-so-far" style="text-align:left;font-size:13px;line-height:1.5;margin-bottom:10px;">
-    ${row('Today', d.label + ' ' + SUMMER_YEAR)}
     ${row('Where', zone)}
     ${row(RIVAL_CREW.replace(/^\w/, c => c.toUpperCase()), s.beaten + ' of ' + s.total + ' beaten')}
     ${row('Next', next)}

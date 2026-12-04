@@ -857,7 +857,8 @@ function playerWalkHomeStep(dt) {
     return;
   }
   P.adsTarget = 0;
-  const dx = st.pos.x - P.pos.x, dz = st.pos.z - P.pos.z, d = Math.hypot(dx, dz);
+  const home = Game.scenario.playerHome || st.pos;   // v1.514 (D.104): your side's base where the match has one
+  const dx = home.x - P.pos.x, dz = home.z - P.pos.z, d = Math.hypot(dx, dz);
   if (d <= HOME_REACH) {
     P._goingHome = false;
     playerBackHome();
@@ -873,7 +874,7 @@ function playerWalkHomeStep(dt) {
   const arrow = document.getElementById('homeArrow');
   if (arrow) arrow.style.transform = `rotate(${(-rel).toFixed(2)}rad)`;
   const txt = document.getElementById('homeText');
-  const line = `BACK TO YOUR START · ${Math.round(d)} m`;
+  const line = `BACK TO YOUR ${Game.scenario.playerHome ? 'BASE' : 'START'} · ${Math.round(d)} m`;   // v1.514
   if (txt && txt.textContent !== line) txt.textContent = line;
 }
 

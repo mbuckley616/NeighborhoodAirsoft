@@ -353,6 +353,15 @@ function enterScenario(scenarioId) {
           const rc = built.placements[sc.enemyRespawnCluster].pos, ang = setupIdx * 1.3;
           const clear = findClearSpawn(rc.x + Math.cos(ang) * 1.6, rc.z + Math.sin(ang) * 1.6, built.obstacles, 0.4);
           enemy._respawnPos = new THREE.Vector3(clear.x, 0, clear.z);
+        } else if (baseOfSide(scenarioId, esTeam) && !BASE_WALK_KEEPS_START[scenarioId + ':' + esTeam]) {
+          // v1.514 (backlog D.104, audit 1 of 7, Michael: A): where the match has its bases (`SCENARIO_BASES`, D.105),
+          // a tagged kid walks back to his side's, where its marker stands, not to his own start: a ring round its
+          // centre, inside the room it was placed with (a Hollow fort's floor 1.5 m, open ground 3), so a side's kids
+          // come back beside each other and not on one spot. A match that sends its attackers elsewhere
+          // (`enemyRespawnCluster`, B.13: the Hollow's south fort, tagged, run to the north fort) keeps that.
+          const b = baseOfSide(scenarioId, esTeam), r = Math.min(1.6, (b.clear || 3) - 0.4), ang = setupIdx * 1.3;
+          const clear = findClearSpawn(b.x + Math.cos(ang) * r, b.z + Math.sin(ang) * r, built.obstacles, 0.4);
+          enemy._respawnPos = new THREE.Vector3(clear.x, 0, clear.z);
         }
         if (deployTarget) {
           enemy.deployTarget = deployTarget;
@@ -766,6 +775,11 @@ function ffaDealStarts(sc, built, youAt, id) {
   return es.map((e, i) => Object.assign({}, e, { anchor: anchors[i] }));
 }
 
+// v1.514 (D.104): a side that keeps coming back where it starts although its match has a base, because that start was
+// chosen to keep it out of a line of fire: Protect Ryan's red side comes back behind the east car (v1.178, D.18,
+// Michael: C), where Sean's fire from his six spots lands 0 of 720 BBs; at the red base (28.5, 7) 29 of 720 land.
+// Until the maps lane moves that base (Found in play), they keep their start.
+const BASE_WALK_KEEPS_START = { 'bunratty_vip:enemy': true };
 function startScenario(built) {
   if (Game.paused) closePauseMenu();   // v1.239
   Game.mode = 'scenario';
@@ -789,6 +803,10 @@ function startScenario(built) {
   Game.player.vel.set(0, 0, 0);
   Game.player.yaw = built.spawnYaw;
   Game.scenario.playerStart = { pos: built.spawn.clone(), yaw: built.spawnYaw };   // v1.170: where a VIP-match respawn puts you
+  // v1.514 (D.104): where your side has a base, a tag walks you back to it (playerWalkHomeStep), not to your start;
+  // online play keeps its own word on where you are
+  { const b = (typeof Net !== 'undefined' && Net.active) ? null : baseOfSide(Game.scenario.active, 'player');
+    Game.scenario.playerHome = b ? new THREE.Vector3(b.x, built.spawn.y, b.z) : null; }
   Game.scenario.playerRespawns = 0;
   Game.player._graceT = 0;
   Game.player._holdT = 0;   // v1.280

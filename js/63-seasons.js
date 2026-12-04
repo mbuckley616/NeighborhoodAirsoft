@@ -737,6 +737,7 @@ const _seasonPencil = name => name.split(' · ')[0].split(' /')[0].replace(/^The
 // The page on the wall: the season's picture, this month's grid, past days crossed out, today ringed
 function drawSeasonCalendar(canvas, t) {
   const W = canvas.width, H = canvas.height, c = canvas.getContext('2d'), fall = t.season === 'fall';
+  const wins = seasonWinDates(t.season);   // v1.515 (D.108)
   c.fillStyle = '#f7f2e6'; c.fillRect(0, 0, W, H);
   const ph = H * 0.38;
   const sky = c.createLinearGradient(0, 0, 0, ph);
@@ -775,28 +776,44 @@ function drawSeasonCalendar(canvas, t) {
       c.fillStyle = '#4a5a8a'; c.font = 'italic 11px Arial, sans-serif';
       c.fillText(_seasonPencil(z.name).slice(0, 12), x + 3, y + ch - 6);
     }
-    const cmp = _seasonCmp(t.year, t.month, d, t);
-    if (cmp < 0) {
-      c.strokeStyle = '#c0302a'; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(x + 6, y + 6); c.lineTo(x + cw - 6, y + ch - 6);
-      c.moveTo(x + cw - 6, y + 6); c.lineTo(x + 6, y + ch - 6); c.stroke();
-    } else if (cmp === 0) {
-      c.strokeStyle = '#1f5fb0'; c.lineWidth = 3;
-      c.beginPath(); c.ellipse(x + cw / 2, y + ch / 2, cw / 2 - 3, ch / 2 - 3, 0, 0, Math.PI * 2); c.stroke();
-    }
+    // v1.515 (D.108): no day crossed off and no "today": a red dot on each day you won, the finale's sticker
+    if (wins.has(`${t.year}-${t.month}-${d}`)) { c.fillStyle = '#d0302a'; c.beginPath(); c.arc(x + cw - 9, y + 9, 5, 0, Math.PI * 2); c.fill(); }
+    const fin = SEASON_FINALE_DAY[t.season];
+    if (fin && fin[0] === t.year && fin[1] === t.month && fin[2] === d) drawCalendarSticker(c, x + cw - 13, y + ch - 13, 9, fin[4]);
   }
   c.textAlign = 'left';
 }
 // The view it opens: the season's months, today ringed, the days at the place you are in shaded, and each place's dates
+// v1.515 (backlog D.108, audit 4 of 7, Michael: A): no "Today is …", no day crossed off: the days you won dotted, the
+// finale's day with its sticker (Halloween Night, Snow Day), each place's dates under the months.
+const SEASON_FINALE_DAY = { fall: [2003, 9, 31, 'Halloween Night', '#e0781e', '☾'], winter: [2004, 1, 20, 'Snow Day', '#4a8ad0', '❄'] };
+// 'year-month-date' → how many of the season's matches were won on it (each place's dates shared out as the wall's are)
+function seasonWinDates(season) {
+  const out = new Map();
+  for (const z of SEASON_ZONES) {
+    const c = SEASON_CAL[z.key], ids = PIN_SCENARIO_GROUPS[z.key] || [];
+    if (z.season !== season || !c) continue;
+    ids.forEach((id, i) => {
+      if (!Game.persist.completed[id]) return;
+      const d = i === ids.length - 1 ? c[3] : Math.min(c[3], c[2] + Math.floor((c[3] - c[2] + 1) * (i + 1) / ids.length));
+      const k = `${c[0]}-${c[1]}-${d}`; out.set(k, (out.get(k) || 0) + 1);
+    });
+  }
+  return out;
+}
 function seasonCalendarHTML(t) {
+  const wins = seasonWinDates(t.season);
   const months = SEASON_CAL_MONTHS[t.season].map(([y, m]) => {
     const days = new Date(y, m + 1, 0).getDate(), firstDow = new Date(y, m, 1).getDay();
     let cells = '';
     for (let i = 0; i < firstDow; i++) cells += '<span class="sm-day blank"></span>';
     for (let d = 1; d <= days; d++) {
-      const cmp = _seasonCmp(y, m, d, t), z = _seasonZoneOn(t.season, y, m, d);
-      const cls = ['sm-day', cmp < 0 ? 'past' : '', cmp === 0 ? 'today' : '', z && z.key === t.zone.key ? 'here' : ''].filter(Boolean).join(' ');
-      cells += `<span class="${cls}" title="${z ? _seasonPencil(z.name) : ''}">${d}</span>`;
+      // v1.515 (D.108): the season's scrapbook as the summer's: a red dot on each day you won, the finale's sticker
+      const z = _seasonZoneOn(t.season, y, m, d), won = wins.get(`${y}-${m}-${d}`) || 0, fin = SEASON_FINALE_DAY[t.season];
+      const isFin = fin && fin[0] === y && fin[1] === m && fin[2] === d;
+      const cls = ['sm-day', won ? 'won' : '', isFin ? 'stk big' : ''].filter(Boolean).join(' ');
+      const tip = [z ? _seasonPencil(z.name) : '', isFin ? fin[3] : '', won ? `${won} win${won === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+      cells += `<span class="${cls}"${isFin ? ` data-stk="${fin[5]}"` : ''} title="${tip}">${d}</span>`;
     }
     return `<div class="sm-month"><div class="sm-name">${SEASON_MONTH_NAMES[m]} ${y}</div>
       <div class="sm-grid">${'SMTWTFS'.split('').map(w => `<span class="sm-dow">${w}</span>`).join('')}${cells}</div></div>`;
@@ -806,7 +823,8 @@ function seasonCalendarHTML(t) {
     return `${_seasonPencil(z.name)} ${a}–${b} ${SEASON_MONTH_NAMES[m].slice(0, 3)}`;
   }).join(' · ');
   const end = t.season === 'fall' ? 'Halloween Night ends the fall.' : (t.yearWon ? 'Snow Day is won: the year is won.' : 'Snow Day ends the winter.');
-  return `<div class="sm-today">Today is <b>${t.label}</b>, at ${_seasonPencil(t.zone.name)}.</div>
+  const n = [...wins.values()].reduce((a, b) => a + b, 0);
+  return `<div class="sm-today">The ${t.season === 'fall' ? 'fall' : 'winter'} so far: a red dot for each day you won${n ? `, ${n} so far` : ''}.</div>
     <div class="sm-months">${months}</div>
     <div class="sm-note">${places}. ${end}</div>`;
 }

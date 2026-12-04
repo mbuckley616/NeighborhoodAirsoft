@@ -26,7 +26,8 @@ const first = await page.evaluate(() => ({ id: PIN_SCENARIO_GROUPS.winnmark_cour
   name: SCENARIOS[PIN_SCENARIO_GROUPS.winnmark_court[0]].scenarioName }));
 const a = await open();
 check('the bed opens the summer so far', a.open && a.mode === 'modal' && a.title === 'The summer so far', a.title);
-check('a new game: today is Sunday 1 June 2003, in Winnmark', /Today\s*Sunday 1 June 2003/.test(a.text) && /Where\s*Winnmark/.test(a.text), a.text);
+// v1.515 (D.108, Michael: A): the bed's "Today" row is gone; where you are and what is next tell it
+check('a new game: no "Today" row, in Winnmark', !/Today/.test(a.text) && /Where\s*Winnmark/.test(a.text), a.text);
 check(`Seth's crew: 0 of ${first.total} beaten`, new RegExp(`Seth's crew\\s*0 of ${first.total} beaten`).test(a.text), a.text);
 check('next is the first Winnmark match', a.text.includes('Next') && a.text.includes(first.name), { want: first.name });
 check('the save summary is still there (cash, guns, cleared) and the bed still saves', /Cash\s*\$/.test(a.text) && /Scenarios cleared\s*0/.test(a.text) && a.saved !== null && a.del, a);
@@ -42,7 +43,7 @@ const mid = await page.evaluate(() => {
   return { next: SCENARIOS[nid].scenarioName || SCENARIOS[nid].name, nextId: nextLadderMatchId(), want: nid, s: rivalScore() };
 });
 const b = await open();
-check('mid-summer: Sunday 20 July, in the Hollow', /Today\s*Sunday 20 July 2003/.test(b.text) && /Where\s*The Hollow/.test(b.text), b.text);
+check('mid-summer: in the Hollow, no date', !/Today|20 July/.test(b.text) && /Where\s*The Hollow/.test(b.text), b.text);
 check('the next match is the Hollow\'s seventh', mid.nextId === mid.want && b.text.includes(mid.next), mid);
 check(`the score counts the rival matches won (${mid.s.beaten} of ${mid.s.total})`, mid.s.beaten > 0 && b.text.includes(`${mid.s.beaten} of ${mid.s.total} beaten`), mid.s);
 
@@ -56,7 +57,7 @@ check('with the rest won, the last Saturday is next', end === 'last_saturday' &&
 await page.evaluate(() => { Game.persist.completed.last_saturday = true; });
 const d = await open();
 // v1.486 (D.96): the fall comes after the summer, so the bed's Next is the fall's first match (was "the summer is won")
-check('the last Saturday won: Saturday 30 August, Bunratty Court, and next the fall\'s first match', /Today\s*Saturday 30 August 2003/.test(d.text) && /Where\s*Bunratty Court/.test(d.text) && /Next\s*First Saturday Back/.test(d.text), d.text);
+check('the last Saturday won: Bunratty Court, and next the fall\'s first match', !/Today/.test(d.text) && /Where\s*Bunratty Court/.test(d.text) && /Next\s*First Saturday Back/.test(d.text), d.text);
 check('every rival match beaten by then', (() => { const m = d.text.match(/(\d+) of (\d+) beaten/); return m && m[1] === m[2]; })(), d.text);
 
 check('no page errors', g.errs.length === 0, g.errs);

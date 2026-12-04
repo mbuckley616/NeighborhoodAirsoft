@@ -49,24 +49,30 @@ check('the whole ladder won but the last Saturday: the last day of the store, Fr
 check('the last Saturday won too: Saturday 30 August (v1.205)', prog.big.label === 'Saturday 30 August', prog.big);
 check('half of the Hollow won: Sunday 20 July', prog.hollow.label === 'Sunday 20 July' && prog.hollow.zone === 'hollow', prog.hollow);
 
-// Home again: the wall calendar shows July, the days before the 20th crossed off, the 20th ringed
-await page.evaluate(() => enterBedroom());
+// Home again. v1.515 (D.108, Michael: A, "the summer's scrapbook"): the wall page (drawn here at June, where Sean's yes is) has nothing crossed off and no
+// day ringed for today; a red dot on each day you won, a sticker on each day something happened, 30 August ringed twice
+await page.evaluate(() => { const c = Game.persist.completed; c.bunratty_team_2v1 = true; Game.persist.crew = ['eric', 'sean']; enterBedroom(); });
 await g.spin(3);
 const wall = await page.evaluate(() => {
   const it = Game.interactables.find(i => i.type === 'calendar');
-  // the page's canvas: read a crossed-off day (red) and today's ring (blue) from the drawing
   const cv = document.createElement('canvas'); cv.width = 384; cv.height = 576;
-  drawSummerCalendar(cv, summerDayIndex());
+  drawSummerCalendar(cv, 24);   // a June day: the page is that month's
   const c = cv.getContext('2d');
   const ph = 576 * 0.38, gy = ph + 72, cw = (384 - 32) / 7, ch = (576 - gy - 12) / 6;
-  const cell = (d) => { const slot = (30 % 7) + d - 1; return { x: 16 + cw * (slot % 7), y: gy + ch * Math.floor(slot / 7) }; };
+  const cell = (d) => { const slot = (0 % 7) + d - 1; return { x: 16 + cw * (slot % 7), y: gy + ch * Math.floor(slot / 7) }; };
   const count = (d, test) => { const { x, y } = cell(d); const px = c.getImageData(x, y, cw, ch).data; let n = 0;
     for (let i = 0; i < px.length; i += 4) if (test(px[i], px[i + 1], px[i + 2])) n++; return n; };
   const red = (r, g, b) => r > 170 && g < 80 && b < 80, blue = (r, g, b) => b > 150 && r < 80;
-  return { has: !!it, crossed19: count(19, red), crossed20: count(20, red), ring20: count(20, blue), ring21: count(21, blue) };
+  const wins = summerWinDays(), julyWin = [...wins.keys()].filter(d => d < 30).map(d => d + 1);
+  const stk = summerStickers(), julyStk = stk.filter(s => s.kind === 'crew' && s.day < 30).map(s => s.day + 1);
+  const quiet = [...Array(30).keys()].map(i => i + 1).filter(d => !julyWin.includes(d) && !julyStk.includes(d));
+  return { has: !!it, julyWin, julyStk, winRed: julyWin.map(d => count(d, red)), stkBlue: julyStk.map(d => count(d, blue)),
+    quietMarks: quiet.map(d => count(d, red) + count(d, blue)).reduce((a, b) => a + b, 0), stk };
 });
-check('the wall calendar crosses off the 19th, not the 20th', wall.crossed19 > 40 && wall.crossed20 === 0, wall);
-check('and rings the 20th, not the 21st', wall.ring20 > 40 && wall.ring21 === 0, wall);
+console.log('   wall:', JSON.stringify({ ...wall, stk: wall.stk.map(s => s.day + ' ' + s.text) }));
+check('the wall page puts a red dot on each June day you won', wall.julyWin.length >= 3 && wall.winRed.every(n => n > 30), wall);
+check('a sticker on the day Sean joined your crew (his text after You and Nick)', wall.julyStk.length >= 1 && wall.stkBlue.some(n => n > 30) && wall.stk.some(s => s.text === 'Sean joined your crew'), wall.stk);
+check('no other June day is marked: nothing crossed off, no "today" ring', wall.quietMarks === 0, wall.quietMarks);
 
 // Walk up to it: the prompt, then E opens the three months
 await page.evaluate(() => { Game.player.pos.set(-2.3, 0, -1.4); Game.player.yaw = 0; Game.player.pitch = 0; });
@@ -78,25 +84,54 @@ await g.shot('calendar-wall');
 await page.keyboard.press('KeyE');
 const open = await page.evaluate(() => ({
   mode: Game.mode, title: document.getElementById('modalTitle').textContent,
-  today: document.querySelector('#modalBody .sm-today').textContent,
+  head: document.querySelector('#modalBody .sm-today').textContent,
+  body: document.getElementById('modalBody').textContent.replace(/\s+/g, ' '),
   months: [...document.querySelectorAll('#modalBody .sm-name')].map(e => e.textContent),
-  past: document.querySelectorAll('#modalBody .sm-day.past').length,
-  todayCell: document.querySelector('#modalBody .sm-day.today')?.dataset.day,
+  past: document.querySelectorAll('#modalBody .sm-day.past, #modalBody .sm-day.today, #modalBody .sm-day.here').length,
   big: document.querySelector('#modalBody .sm-day.big')?.dataset.day,
-  here: document.querySelectorAll('#modalBody .sm-day.here').length,
-  note: document.querySelector('#modalBody .sm-note').textContent.replace(/\s+/g, ' ').trim(),
+  won: [...document.querySelectorAll('#modalBody .sm-day.won')].map(e => +e.dataset.day),
+  stk: [...document.querySelectorAll('#modalBody .sm-day.stk')].map(e => [+e.dataset.day, e.dataset.stk, e.title]),
+  lines: [...document.querySelectorAll('#modalBody .sm-stk-line')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+  want: { wins: [...summerWinDays().keys()].sort((a, b) => a - b), stk: summerStickers().length },
+  note: [...document.querySelectorAll('#modalBody .sm-note')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '),
   wide: document.querySelector('#modalScreen .modal-card').classList.contains('wide'),
 }));
+console.log('   open:', JSON.stringify({ ...open, body: undefined }));
 check('E opens "Summer 2003" over the bedroom', open.mode === 'modal' && open.title === 'Summer 2003', open);
-check('today is Sunday 20 July', open.today === 'Today is Sunday 20 July.', open.today);
-check('June, July and August, 49 days crossed off, the 20th ringed, 30 August ringed twice',
-  open.months.join() === 'June,July,August' && open.past === 49 && open.todayCell === '49' && open.big === '90', open);
-check("the Hollow's 14 days are shaded", open.here === 14, open.here);
-check('the note gives the zone\'s span and the days left', /The Hollow: 13 July to 26 July\./.test(open.note) && /41 days away/.test(open.note), open.note);
+check('no "Today is", and no day crossed off, ringed for today or shaded', !/Today/.test(open.body) && open.past === 0, { head: open.head, past: open.past });
+check('June, July and August, 30 August ringed twice', open.months.join() === 'June,July,August' && open.big === '90', open);
+check('a red dot on every day you won', open.won.join() === open.want.wins.join() && open.won.length >= 10, open.won);
+check('a sticker on school out, the days Eric and Sean joined, and a day you beat a kid one on one (hover says what)',
+  open.stk.some(([d, g, t]) => d === 0 && /School’s out/.test(t)) && open.stk.some(([d, g, t]) => /Eric joined your crew/.test(t))
+  && open.stk.some(([d, g, t]) => /Sean joined your crew/.test(t)) && open.stk.some(([d, g, t]) => /You beat \w+/.test(t)), open.stk);
+check('the latest four written out under the months, with how many came before', open.lines.length === 4 && /\(and \d+ before\)/.test(open.lines[0])
+  && open.want.stk > 4 && /: Sean joined your crew$/.test(open.lines[3]), open.lines);
+check('the note counts your wins and keeps the score against Seth\'s crew; the last Saturday is still to come', /A red dot is a day you won: \d+ wins so far; Seth's crew beaten in \d+ of their \d+/.test(open.note) && /still to come/.test(open.note), open.note);
 await g.shot('calendar-open');
 await page.evaluate(() => document.getElementById('modalCloseBtn').click());
 const shut = await page.evaluate(() => ({ mode: Game.mode, wide: document.querySelector('#modalScreen .modal-card').classList.contains('wide') }));
 check('OK closes it back to the bedroom, and the modal is narrow again for the bed', shut.mode === 'bedroom' && !shut.wide, shut);
+
+// v1.515 (D.108): past August the fall's page is a scrapbook too: no "Today is", red dots on the days you won there,
+// Halloween Night's sticker on 31 October
+const fall = await page.evaluate(() => {
+  const P = Game.persist.completed;
+  for (const z of ZONE_LADDER) for (const id of PIN_SCENARIO_GROUPS[z.key] || []) P[id] = true;
+  P[SUMMER_FINALE] = true;
+  const fz = SEASON_ZONES.filter(z => z.season === 'fall');
+  PIN_SCENARIO_GROUPS[fz[0].key].slice(0, 3).forEach(id => P[id] = true);
+  openSummerCalendar();
+  const q = sel => [...document.querySelectorAll('#modalBody ' + sel)];
+  const r = { title: document.getElementById('modalTitle').textContent, body: document.getElementById('modalBody').textContent.replace(/\s+/g, ' '),
+    won: q('.sm-day.won').length, old: q('.sm-day.past, .sm-day.today, .sm-day.here').length,
+    hw: q('.sm-day.stk').map(e => [e.textContent, e.dataset.stk, e.title]) };
+  document.getElementById('modalCloseBtn').click();
+  return r;
+});
+console.log('   fall:', JSON.stringify({ ...fall, body: fall.body.slice(0, 120) }));
+check('the fall\'s page: no "Today is", nothing crossed off, three days you won dotted, Halloween Night stuck on the 31st',
+  fall.title === 'Fall 2003' && !/Today/.test(fall.body) && fall.old === 0 && fall.won >= 1 && fall.won <= 3 && /3 so far/.test(fall.body)
+  && fall.hw.length === 1 && fall.hw[0][0] === '31' && /Halloween Night/.test(fall.hw[0][2]), fall);
 
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

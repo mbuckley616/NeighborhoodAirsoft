@@ -153,10 +153,11 @@ check('Protect Ryan: the court is laid out as before, with the barricade the one
 // the 2 s grace starts.
 await g.scenario('bunratty_vip');
 const resp = await page.evaluate(() => {
-  const P = Game.player, st = Game.scenario.playerStart;
+  // v1.514 (D.104): home is your side's base where the match has one (here 3 m from your start)
+  const P = Game.player, st = { pos: Game.scenario.playerHome || Game.scenario.playerStart.pos };
   const back = () => +Math.hypot(P.pos.x - st.pos.x, P.pos.z - st.pos.z).toFixed(2);
   const rot = () => +((document.getElementById('homeArrow').style.transform.match(/-?[\d.]+/) || [NaN])[0]);
-  P.pos.x += 8; P.pos.z += 3;
+  P.pos.x = st.pos.x + 8; P.pos.z = st.pos.z - 3;   // v1.514: a clear straight line to the base (a car lies across the old one)
   const was = back();
   applyBBHit({}, P);
   const out = { mode: Game.mode, was, back: back(), going: !!P._goingHome, hits: P.hitsTaken, grace: P._graceT, n: Game.scenario.playerRespawns };
@@ -195,7 +196,7 @@ const resp = await page.evaluate(() => {
   P.pos.x += 5;
   applyBBHit({}, P);    // grace over: tagged out again, walking home again
   out.after = { mode: Game.mode, n: Game.scenario.playerRespawns, going: !!P._goingHome };
-  P.pos.copy(st.pos); stepGame(1 / 60);
+  P.pos.set(st.pos.x, P.pos.y, st.pos.z); stepGame(1 / 60);
   out.after.backAgain = !P._goingHome && P._graceT > 2.9;
   // a non-VIP of theirs tagged: a life spent, the round goes on
   const owen = Game.scenario.enemies.find(e => e.name === 'Owen');
@@ -218,8 +219,8 @@ check('tagged out, you stay where you were, lives back, walking home (no jump to
   && Math.abs(resp.back - resp.was) < 0.01 && resp.going && resp.hits === 0 && resp.n === 1, resp);
 check('walking home: a BB does not tag you, the trigger fires nothing, you cannot aim, no kid picks you',
   resp.whileWalking === 0 && resp.fired === 0 && resp.ads === 0 && resp.picked === 0, resp);
-check('walking home: the arrow points to your start (behind you: turned round; ahead: straight up)',
-  Math.abs(Math.abs(resp.arrowAway) - Math.PI) < 0.05 && Math.abs(resp.arrowHome) < 0.05 && resp.hud === 'block' && /BACK TO YOUR START · \d+ m/.test(resp.hudText), resp);
+check('walking home: the arrow points to your base (behind you: turned round; ahead: straight up)',
+  Math.abs(Math.abs(resp.arrowAway) - Math.PI) < 0.05 && Math.abs(resp.arrowHome) < 0.05 && resp.hud === 'block' && /BACK TO YOUR BASE · \d+ m/.test(resp.hudText), resp);
 check('walking home: the gun points at the sky', resp.gunUp === 1, resp.gunUp);
 check('you steer yourself home; within 2 m of it the 3 s grace starts (v1.291), the arrow goes and the panel counts it', !resp.walk.going && resp.walk.back <= 2
   && resp.walk.s < 10 && resp.walk.grace > 2.9 && resp.walk.hud === 'block' && resp.walk.arrow === 'none' && /NOTHING TAGS YOU · 3/.test(resp.walk.hudText)

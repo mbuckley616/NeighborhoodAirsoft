@@ -97,7 +97,8 @@ const cal = await page.evaluate(() => {
 });
 check('each rival win\'s day carries a red dot', cal.dots.length === cal.days.length && cal.days.length === cal.want.length &&
   cal.days.every(d => cal.dots.includes(d)) && /rgb\(224, 80, 58\)/.test(cal.dot), cal);
-check('the note counts them and gives the score', new RegExp(`A red dot is a day you beat Seth's crew: ${cal.days.length} so far; beaten in ${cal.beaten} of their 25`).test(cal.note) && cal.beaten >= 8, cal.note);
+// v1.515 (D.108, Michael: A, the scrapbook): every win is a red dot now; a rival win's day keeps its own hover and the score
+check('the note counts your wins and gives the score', new RegExp(`A red dot is a day you won: \\d+ wins so far; Seth's crew beaten in ${cal.beaten} of their 25`).test(cal.note) && cal.beaten >= 8, cal.note);
 check('a dotted day says so on hover', /you beat Seth's crew/.test(cal.tip), cal.tip);
 await g.shot('rival-calendar');
 const none = await page.evaluate(() => {
@@ -108,7 +109,7 @@ const none = await page.evaluate(() => {
   document.getElementById('modalCloseBtn').click();
   return r;
 });
-check('a new summer has no dots: "No wins over Seth\'s crew yet"', none.dots === 0 && /^No wins over Seth's crew yet; beaten in 0 of their 25/.test(none.note), none);
+check('a new summer has no dots: "No wins yet"', none.dots === 0 && /^No wins yet; Seth's crew beaten in 0 of their 25/.test(none.note), none);
 
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
