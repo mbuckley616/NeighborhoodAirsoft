@@ -263,7 +263,9 @@ function buildBunrattyHeroHouse(scene, o) {
     disc(0, 0.9, water, T + 0.1, 37.4, 34.3, 1, 1); disc(0.9, 1.15, coping, T + 0.32, 37.4, 34.3, 1, 1);
     const spa = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.3, 24), coping); spa.position.set(37.4, T + 0.16, 34.3); root.add(spa);
     for (const [lx, lz] of [[27.0, 31.0], [28.6, 31.0]]) { box(white, lx - 0.32, lx + 0.32, T + 0.25, T + 0.35, lz - 0.9, lz + 0.9, false); box(white, lx - 0.32, lx + 0.32, T + 0.3, T + 0.75, lz - 0.95, lz - 0.85, false); }
-    const umb = (ux, uz) => { box(iron, ux - 0.03, ux + 0.03, T, T + 2.3, uz - 0.03, uz + 0.03, false); const c = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.55, 8), M(0xe8e0cc, { side: THREE.DoubleSide })); c.position.set(ux, T + 2.3, uz); c.castShadow = true; root.add(c); };
+    const umb = (ux, uz) => { box(iron, ux - 0.03, ux + 0.03, T, T + 2.3, uz - 0.03, uz + 0.03, false); const c = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.55, 8), M(0xe8e0cc, { side: THREE.DoubleSide })); c.position.set(ux, T + 2.3, uz); c.castShadow = true; root.add(c);
+      // v1.521 (the critic's maps pass, 4 Dec): the pole stops bodies (you walked 6.2 m through it); BBs pass, it is 6 cm
+      ob(ux - 0.06, ux + 0.06, uz - 0.06, uz + 0.06, T, T + 2.3, { surface: 'metal', bbPass: true, umbrellaPole: true }); };
     umb(26.4, 34.4); umb(36.6, 31.2);
     const fz0 = H.poolZ0, fz1 = H.poolZ1, fx0 = H.poolX0, fx1 = H.poolX1, fh = 1.2;
     const fenceRun = (x0, z0, x1, z1) => {
