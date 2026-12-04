@@ -789,8 +789,10 @@ function crewSetupSides(id) {
   // v1.393: a solo match your crew now plays keeps its own kids, and the street makes them at least as many as you
   // (their side growing by your whole first-time crew would put eight kids in the Hollow's forts)
   // v1.406 (D.57 step 4): a captain's finale that is not his zone's last (the store's Graveyard Shift) is at plus one too
+  // v1.526 (D.111, Michael: A, 4 Dec): Winnmark's solo holds have no first-time crew (Eric joins after them), so on a replay
+  // with your crew the street's side grows to at least yours as it takes the field, as the fall and winter copies are
   const theirs = id === SUMMER_FINALE ? ours1 + 2 : (crewFinale(id) || captainFinaleOf(id)) && id !== WINNMARK_FINALE ? ours1 + 1
-    : sc.crewPosts && !allies.length ? Math.max(foes, ours1) : foes + ours1 - (allies.length + 1);
+    : sc.crewPosts && !allies.length ? Math.max(foes, ours1, first.length ? 0 : crewFielded().length + 1) : foes + ours1 - (allies.length + 1);
   const out = crewSides(id, crew, crewFielded(), ours1 - 1, Math.max(1, theirs), turned);
   if (!DOWN_TWO.has(id)) return out;
   // v1.406: Down Two is always two short, at any crew size: their side is fitted to yours as it takes the field

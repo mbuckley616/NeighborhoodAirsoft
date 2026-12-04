@@ -483,6 +483,7 @@ const SCENARIOS = {
       { charId: 'marcus', weapon: 'shotgun', anchor: 'treehouse_push_e', role: 'attacker' },
       { charId: 'jamie',  weapon: 'pistol',  anchor: 'treehouse_push_w', role: 'attacker' },
     ],
+    crewPosts: ['fort_post_n', 'fort_post_s', 'fort_post_tree', 'house4_backyard', 'fort_post_box'],   // v1.526 (D.111, Michael: A, 4 Dec): once Eric has joined, your crew holds the treehouse with you, from the Treehouse in the Snow's posts
     winCondition: 'survive_timer',
     timerSec: 90,
     rewards: { win: 30, lose: 8 },
@@ -504,6 +505,7 @@ const SCENARIOS = {
       { charId: 'trey',  weapon: 'ar',      anchor: 'road_mid_south', role: 'attacker' },
       { charId: 'devon', weapon: 'sniper',  anchor: 'road_east_north', role: 'attacker' },
     ],
+    crewPosts: ['cul_de_sac_car1', 'cul_de_sac_car2', 'house7_backyard', 'trey_backyard', 'cluster_west'],   // v1.526 (D.111, Michael: A, 4 Dec): once Eric has joined, your crew holds the bulb with you, from the Leaf-Pile Fort's posts
     winCondition: 'survive_timer',
     timerSec: 90,
     rewards: { win: 55, lose: 14 },
@@ -614,6 +616,7 @@ const SCENARIOS = {
       { charId: 'trey',   weapon: 'ar',      anchor: 'road_mid_south',  role: 'attacker' },
       { charId: 'jamie',  weapon: 'pistol',  anchor: 'road_east_south', role: 'attacker' },
     ],
+    crewPosts: ['cul_de_sac_car1', 'cul_de_sac_car2', 'house7_backyard', 'trey_backyard', 'cluster_west'],   // v1.526 (D.111, Michael: A, 4 Dec): once Eric has joined, your crew holds the bulb with you, from the Leaf-Pile Fort's posts
     winCondition: 'survive_timer',
     timerSec: 120,
     rewards: { win: 45, lose: 12 },
