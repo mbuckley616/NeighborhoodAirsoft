@@ -1,28 +1,34 @@
-// v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec): every Lives match on Winnmark and
-// Bunratty has its bases in `SCENARIO_BASES`, one a side (a defend's attackers only). For each: the base is inside the
-// play box with room for its 4.2 m disc, nothing a kid bumps into stands within 3 m of its centre, a kid can walk to it
-// from every start of its side (a 0.5 m grid of the ground a kid's 0.4 m body fits, flooded from the base), and the
-// markers stand there: blue on yours, red on theirs, and no blue in a defend. A one-life match draws no markers.
-// `ONLY=<id>[,<id>]` checks just those.
+// v1.511 (backlog D.105, the maps half of D.104; audit 1 of 7, Michael: A, 4 Dec): every Lives match placed so far
+// (v1.511 Winnmark and Bunratty; v1.512 the Hollow, the market lot and the store) has its bases in `SCENARIO_BASES`,
+// one a side (a defend's attackers only). For each: the base is inside the play box with room for its 4.2 m disc,
+// nothing a kid bumps into stands within 3 m of its centre (a fort's floor: its `clear`), a kid can walk to it from
+// every start of its side (a 0.5 m grid of the ground a kid's 0.4 m body fits, flooded from the base), and the markers
+// stand there: blue on yours, red on theirs, and no blue in a defend. A one-life match draws no markers.
+// Loading a match takes about 12 s here, so the suite is three parts, bases-1 to bases-3 (every third match each), to
+// stay well inside run.mjs's 10 minutes. `ONLY=<id>[,<id>]` checks just those.
 import { boot, check } from './lib/game.mjs';
+export const PARTS = 3;
+export async function checkBases(part) {
 const g = await boot(); const { page } = g;
 await g.bedroom();
 await page.evaluate(() => { Game.persist.crew = CREW_ROSTER.slice(); });   // the most starts each side can have
 let ids = await page.evaluate(() => Object.keys(SCENARIO_BASES));
 if (process.env.ONLY) ids = process.env.ONLY.split(',');
+else ids = ids.filter((_, i) => i % PARTS === part - 1);
 const bad = [];
 for (const id of ids) {
   await g.scenario(id);
   const r = await page.evaluate((id) => {
     const bases = scenarioBases(id), B = Game.scenario.bounds, S = 0.5, out = [];
     const nx = Math.ceil((B.maxX - B.minX) / S), nz = Math.ceil((B.maxZ - B.minZ) / S);
-    const free = new Uint8Array(nx * nz);
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) free[i * nz + j] = collidesObstacles(B.minX + (i + .5) * S, B.minZ + (j + .5) * S, 0.4) ? 0 : 1;
+    // each cell is tested when the flood first reaches it (2 = not yet), so a base near its starts costs a few hundred
+    const fc = new Uint8Array(nx * nz).fill(2);
+    const isFree = k => { if (fc[k] === 2) fc[k] = collidesObstacles(B.minX + (((k / nz) | 0) + .5) * S, B.minZ + ((k % nz) + .5) * S, 0.4) ? 0 : 1; return fc[k]; };
     const cell = (x, z) => [Math.floor((x - B.minX) / S), Math.floor((z - B.minZ) / S)];
     // the free cell nearest (x, z): a start a kid stands on can sit a hair inside a cell the 0.4 m disc grazes
     const near = (x, z) => { const [i, j] = cell(x, z);
       for (let d = 0; d < 4; d++) for (let a = -d; a <= d; a++) for (let b = -d; b <= d; b++) {
-        const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < nx && jj < nz && free[ii * nz + jj]) return ii * nz + jj; }
+        const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < nx && jj < nz && isFree(ii * nz + jj)) return ii * nz + jj; }
       return -1; };
     const P = Game.player, kids = Game.scenario.enemies, at = e => e._spawnPos || e.pos;
     const starts = { player: [P.pos, ...kids.filter(e => e.team === 'player').map(at)], enemy: kids.filter(e => e.team !== 'player').map(at) };
@@ -34,14 +40,17 @@ for (const id of ids) {
       if (!b) { if (m.length) out.push(`${side}: a marker with no base`); continue; }
       if (m.length !== 1 || Math.hypot(m[0].x - b.x, m[0].z - b.z) > 0.01) out.push(`${side}: marker ${JSON.stringify(m.map(k => [k.x, k.z]))}, base ${b.x},${b.z}`);
       if (b.x < B.minX + 4.2 || b.x > B.maxX - 4.2 || b.z < B.minZ + 4.2 || b.z > B.maxZ - 4.2) out.push(`${side}: base ${b.x},${b.z} too near the box's edge`);
-      if (collidesObstacles(b.x, b.z, 3)) out.push(`${side}: cover within 3 m of base ${b.x},${b.z}`);
+      if (collidesObstacles(b.x, b.z, b.clear || 3)) out.push(`${side}: cover within ${b.clear || 3} m of base ${b.x},${b.z}`);   // v1.512: a fort floor's own room
       const k0 = near(b.x, b.z);
       if (k0 < 0) { out.push(`${side}: base on no free ground`); continue; }
-      const seen = new Uint8Array(nx * nz), q = [k0]; seen[k0] = 1;
-      while (q.length) { const c = q.pop(), ci = (c / nz) | 0, cj = c % nz;
+      // breadth first from the base, until every start's cell is reached or the ground runs out
+      const want = new Map(starts[side].map(s => [near(s.x, s.z), s]));
+      const seen = new Uint8Array(nx * nz), q = [k0]; seen[k0] = 1; want.delete(k0);
+      for (let h = 0; h < q.length && want.size; h++) { const c = q[h], ci = (c / nz) | 0, cj = c % nz;
         for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = ci + a, jj = cj + d;
-          if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue; const k = ii * nz + jj; if (!seen[k] && free[k]) { seen[k] = 1; q.push(k); } } }
-      for (const s of starts[side]) { const k = near(s.x, s.z); if (k < 0 || !seen[k]) out.push(`${side}: start ${s.x.toFixed(1)},${s.z.toFixed(1)} can't walk to the base`); }
+          if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue; const k = ii * nz + jj;
+          if (!seen[k] && isFree(k)) { seen[k] = 1; q.push(k); want.delete(k); } } }
+      for (const s of want.values()) out.push(`${side}: start ${s.x.toFixed(1)},${s.z.toFixed(1)} can't walk to the base`);
     }
     return { out, n: starts.player.length + starts.enemy.length };
   }, id);
@@ -49,12 +58,13 @@ for (const id of ids) {
   console.log(`  ${id}: ${r.n} starts${r.out.length ? ' — ' + r.out.join('; ') : ', ok'}`);
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
 }
-check(`every base of ${ids.length} matches is clear, in the box, walkable from its side's starts, and marked`, bad.length === 0, bad);
+check(`part ${part}: every base of ${ids.length} matches is clear, in the box, walkable from its side's starts, and marked`, bad.length === 0, bad);
 // a one-life match (Seth's shotgun duel, a callout) draws no base markers
-if (!process.env.ONLY) {
+if (!process.env.ONLY && part === 1) {
   await g.scenario('winnmark_seth_shotgun_duel');
   const n = await page.evaluate(() => { let n = 0; Game.scene.traverse(o => { if (o.userData && o.userData.baseMarker) n++; }); return n; });
   check('a one-life callout draws no base markers', n === 0, n);
 }
 check('no page errors', g.errs.length === 0, g.errs.slice(0, 3));
 await g.close();
+}

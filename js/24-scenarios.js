@@ -2194,7 +2194,7 @@ const SCENARIOS = {
 // each Lives match's bases, one a side, where its blue and red markers stand. `player` is your side's, `enemy` the other's;
 // a defend has the attackers' only (its defenders are out is out). Each base is on ground clear of walls and cover for
 // 3 m round its centre, inside the play box, and a kid can walk to it from every start of its side
-// (`tests/bases.test.mjs`). Your side's is your start; the other's is its huddle, nudged to clear ground. Winnmark and
+// (`tests/bases-check.mjs`). Your side's is your start; the other's is its huddle, nudged to clear ground. Winnmark and
 // Bunratty first, with their fall and winter matches; the other maps keep their builders' `teamBases` until theirs land.
 // D.104's walk home reads these through `scenarioBases`.
 const SCENARIO_BASES = {
@@ -2229,6 +2229,30 @@ const SCENARIO_BASES = {
   fall_bn_hold:             {                               enemy: { x: -35.5, z: 0.5 } },
   winter_bn_first_snow:     { player: { x: -22, z: -1.5 },  enemy: { x: 19, z: 1.5 } },
   winter_bn_crew:           { player: { x: -22, z: -1 },    enemy: { x: 34.5, z: -5.5 } },
+  // v1.512 (D.105): the Hollow. The bases are the two pallet forts' floors ("respawning at your forts"): `clear` is the
+  // room the fort's walls leave round the centre, 1.5 m, where open ground elsewhere gets 3
+  hollow_skirmish_3v3:      { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_big_battle:        { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_night_battle:      { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_2v4_night:         { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_juggernaut:        { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_full_auto_mayhem:  { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  fall_hw_leaves:           { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  fall_hw_big:              { player: { x: 2, z: 30, clear: 1.5 }, enemy: { x: -2, z: -30, clear: 1.5 } },
+  hollow_defend_south_fort: {                               enemy: { x: 26, z: -2 } },
+  hollow_defend_south_fort_night: {                         enemy: { x: 23.5, z: -3.5 } },
+  // v1.512 (D.105): the Riverside Market lot: yours at the road end, theirs at their huddle by the box truck or the store
+  lot_team_3v3:             { player: { x: 36.5, z: 14.5 }, enemy: { x: 4, z: -22.5 } },
+  winter_lot_corral:        { player: { x: 36.5, z: 14.5 }, enemy: { x: 2.5, z: -22 } },
+  lot_night_4v4:            { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -23.5 } },
+  winter_lot_close:         { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -23.5 } },
+  lot_vip_night:            { player: { x: 36.5, z: 14.5 }, enemy: { x: 35, z: -23.5 } },
+  lot_defend_store:         {                               enemy: { x: -13.5, z: 22 } },
+  winter_lot_doors:         {                               enemy: { x: -12, z: 22 } },
+  // v1.512 (D.105): inside the store
+  store_price_check_3v3:    { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
+  store_night_4v4:          { player: { x: 10, z: 13 },     enemy: { x: 6, z: -25 } },
+  store_defend_desk:        {                               enemy: { x: 6, z: -25 } },
 };
 // v1.511 (D.105): a match's bases, or null where none are placed yet
 function scenarioBases(id) {
