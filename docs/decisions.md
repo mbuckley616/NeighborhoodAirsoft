@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **Audit 1 of 7 — Bases, and what a tag does (local session, 2026-12-03; `docs/audit_consistency.md` §1–2)**
   The game has no real bases. Team battles draw a blue and a red disc with a pennant that the code calls "purely
   decorative". A tagged kid walks back to his own start, not to the marker. Only capture the flag's flag stands do
@@ -25,6 +27,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - D) **Leave it**, and only make Seth Picks Teams' text true.
   Recommendation: A. It is the rule kids actually play by, and it ends "why does he come back and I don't". With any
   answer, Seth Picks Teams' card and its play are made to agree.
+  Michael: **A) Two kinds: Out is out, or Lives with real bases** — I want to be mindful of the 'one tag and you're out' callout - is this considering that a player can have armor & therefore more than one 'life'? (2026-12-04, control room) Backlog D.104 (rules, play) and D.105 (bases, maps); his armor question is carried in D.104.
 
 - **Audit 2 of 7 — When your crew comes along (local session, 2026-12-03; `docs/audit_consistency.md` §3)**
   The crew-first ladder (D.57, 22 Oct) gave every match a chip: CREW, NO CREW YET, 1V1 CALLOUT, FREE-FOR-ALL,
@@ -41,6 +44,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - C) **Leave it**: the chips stay as they are (the two mislabelled season matches are fixed either way; filed under
     Found in play).
   Recommendation: A. The clearest answer to "when will I have my crew" is "almost always, and the card shows them".
+  Michael: **A) Three kinds only, and faces on each card**. (2026-12-04, control room) Backlog D.106.
 
 - **Audit 3 of 7 — The "radar" and a teammate panel (local session, 2026-12-03; `docs/audit_consistency.md` §4)**
   There is no radar or minimap. What works like one is the top-right "Players on the Field" list: every kid in the
@@ -55,6 +59,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - C) **A, and add a small radar**: a corner circle with your side's dots only (no enemies).
   - D) **Leave the list**, only split it into your side and theirs.
   Recommendation: A. It shows your crew in the match (answers audit 2 too) and takes the distances off hidden enemies.
+  Michael: **B) A, and keep enemy distances**. (2026-12-04, control room) Backlog D.107.
 
 - **Audit 4 of 7 — The calendar on the wall (local session, 2026-12-03; `docs/audit_consistency.md` §5)**
   The calendar ("A light summer story told in the bedroom", your A, 12 Oct) shows "Today is …", but the date is worked
@@ -70,6 +75,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
     way into the map.
   - D) **Leave it**.
   Recommendation: A. It keeps the 2003 summer feeling and stops contradicting the map.
+  Michael: **A) The summer's scrapbook, no "today"**. (2026-12-04, control room) Backlog D.108.
 
 - **Audit 5 of 7 — How matches are listed (local session, 2026-12-03; `docs/audit_consistency.md` §6)**
   A pin opens a grid of same-sized text tiles in ladder order (17 on Winnmark), each with a number, a chip, up to seven
@@ -84,6 +90,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
     route, board-game style, with side matches branching off. Bigger: a Fable card.
   - C) **Tidy the list**: group it under headings and add a thumbnail to each card, keeping the grid.
   Recommendation: A, decided with audit 6, since it changes what the pins hold.
+  Michael: **A) A kid's corkboard of Polaroids**. (2026-12-04, control room) Backlog D.109, with audit 6.
 
 - **Audit 6 of 7 — One zone, one map? (local session, 2026-12-03; `docs/audit_consistency.md` §7)**
   Northcliff's 13 summer matches are on four maps: Northcliff Trace, the twins' (Haden and Connor's) course at
@@ -99,6 +106,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - C) **Fold them into Northcliff Trace**: rebuild the course, Bellfield and the pool as parts of the one Northcliff map.
     Large, and it loses three maps' own feel.
   Recommendation: A. It keeps the maps you chose and restores "a pin is a place".
+  Michael: **A) Every map is its own pin**. (2026-12-04, control room) Backlog D.109 (Fable), with audit 5.
 
 - **Audit 7 of 7 — A Halo-style room for playing with friends (local session, 2026-12-03; `docs/audit_consistency.md` §8)**
   The online room is a column of small text toggles: Where, How many, When, Lives, Clock, Who sees it. Then Blue and Red
@@ -113,8 +121,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
     infection.
   - C) **Wait for the matchmaker**: build the lobby after D.2's deploy, so the room list is in it from the start.
   Recommendation: A. It gives you the Halo feel now with what already works online; game types follow one at a time.
-
-## Answered
+  Michael: **A) The lobby first, game types after**. (2026-12-04, control room) Backlog D.110.
 
 - **What the play lane builds next, after the head-on sidestep (builder, 2026-12-02)**
   The play lane is out of work again. v1.504 (your A, 2 Dec) has kids step round each other head-on, and it is on
