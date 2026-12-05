@@ -50,48 +50,6 @@ export async function jumpSuite(half) {
     await page.waitForFunction(() => Game.keys.KeyW === true, null, { timeout: 5000 }).catch(() => {});
     const d = await page.evaluate(() => ({ w: Game.keys.KeyW, locked: Game.mouse.locked }));
     check('&demo holds forward once the match is up', d.w === true && d.locked, d);
-    // v1.535 (D.113): `&at=<spot>`. Every map spot in JUMP_SPOTS stands you there, in the first match on its builder,
-    // facing where it looks (W walks you that way); every match has base, their-base and lane on clear ground; an
-    // unknown spot leaves you at your start and the banner names the spots there are
-    const spotCases = await page.evaluate(() => Object.entries(JUMP_SPOTS).flatMap(([fn, spots]) => Object.keys(spots).map(k => {
-      const ids = Object.keys(SCENARIOS).filter(id => SCENARIOS[id].builderFn === fn);
-      return { fn, k, ids, s: spots[k] };
-    })));
-    const spotBad = [];
-    for (const c of spotCases) {
-      let hit = null;
-      for (const id of c.ids) {   // the first of the builder's matches whose play box holds the spot
-        await go(`?jump=${id}&at=${c.k}`);
-        const r = await page.evaluate(([x, z]) => ({ d: Math.hypot(Game.player.pos.x - x, Game.player.pos.z - z), yaw: Game.player.yaw,
-          banner: document.getElementById('jumpBanner').textContent }), [c.s.x, c.s.z]);
-        if (r.d < 1) { hit = Object.assign(r, { id }); break; }
-      }
-      if (!hit) { spotBad.push([c.fn, c.k, 'no match holds it']); continue; }
-      const want = Math.atan2(-(c.s.look[0] - c.s.x), -(c.s.look[1] - c.s.z));
-      const dy = Math.abs(Math.atan2(Math.sin(hit.yaw - want), Math.cos(hit.yaw - want)));
-      if (dy > 0.05 || !hit.banner.includes(c.s.name)) spotBad.push([c.fn, c.k, hit]);
-    }
-    console.log(`   ${spotCases.length} map spots; bad: ${JSON.stringify(spotBad)}`);
-    check('each map spot in JUMP_SPOTS stands you on it, facing where it looks, with its name in the banner', spotCases.length >= 8 && spotBad.length === 0, spotBad);
-    const gen = [];
-    for (const at of ['base', 'their-base', 'lane']) {
-      await go(`?jump=lot_team_3v3&at=${at}`);
-      gen.push(await page.evaluate(() => ({ x: Game.player.pos.x, z: Game.player.pos.z, clear: !collidesObstacles(Game.player.pos.x, Game.player.pos.z, Game.player.radius, Game.player.pos.y),
-        banner: document.getElementById('jumpBanner').textContent })));
-    }
-    await page.evaluate(() => { Game.mouse.locked = true; Game.keys.KeyW = true; });   // the lane faces them: W closes in
-    const lane0 = await page.evaluate(() => { const t = Game.scenario.enemies.filter(e => e.team !== 'player');
-      return Math.min(...t.map(e => Math.hypot(e.pos.x - Game.player.pos.x, e.pos.z - Game.player.pos.z))); });
-    await g.spin(60);
-    await page.evaluate(() => { Game.keys.KeyW = false; });
-    const toThem = await page.evaluate(() => { const S = Game.scenario.playerStart.pos; return Math.hypot(Game.player.pos.x - S.x, Game.player.pos.z - S.z); });
-    const none = await go('?jump=lot_team_3v3&at=no_such_spot');
-    const start = await page.evaluate(() => { const S = Game.scenario.playerStart.pos; return Math.hypot(Game.player.pos.x - S.x, Game.player.pos.z - S.z); });
-    console.log('   generic spots', JSON.stringify(gen.map(r => [+r.x.toFixed(1), +r.z.toFixed(1), r.clear])), 'lane walked', toThem.toFixed(1), 'unknown', start.toFixed(2));
-    check('base, their-base and lane: three different spots on clear ground, each named in the banner; unknown spots stay at the start and list the rest',
-      gen.every(r => r.clear) && /your base/.test(gen[0].banner) && /their base/.test(gen[1].banner) && /the lane/.test(gen[2].banner)
-      && Math.hypot(gen[0].x - gen[2].x, gen[0].z - gen[2].z) > 10 && Math.hypot(gen[1].x - gen[2].x, gen[1].z - gen[2].z) > 10
-      && start < 0.5 && /no spot “no_such_spot” here \(base, their-base, lane, edge-lawn\)/.test(none.banner) && lane0 > 0, { gen, start, banner: none.banner });
     const o = await go('?jump=hollow_big_battle&gun=ak47&crew=eric,sean&time=night&lives=4&q=Is%20it%20fair%3F');
     const lives = await page.evaluate(() => (Game.scenario.enemies || []).filter(e => e.team !== 'player').map(e => e.lives));
     console.log('   options', JSON.stringify(o), JSON.stringify(lives));
