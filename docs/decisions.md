@@ -5,6 +5,13 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **The Treehouse in the Snow: move the attackers' base too? (producer, 2026-12-05; from v1.536's Still open)**
+  v1.536 moved Defend the Treehouse's attackers' base out of your crew's sight, as you chose (A). Its winter copy, The
+  Treehouse in the Snow, keeps the old spot (100, 58), and v1.534 counted 52 tags there in a minute: the same sight
+  problem. Your answer named the summer match only, so the maps builder left it.
+  A) Move it to the same spot as the summer's, (85.5, 42) _(recommended: one fix for one map; the builder re-measures)_
+  B) Leave it: the winter hold is meant to be harder
+
 ## Answered
 
 - **The long walks back to base (maps builder, 2026-12-05; v1.534, backlog C.14)**
