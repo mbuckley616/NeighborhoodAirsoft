@@ -171,5 +171,34 @@ const btn = await page.evaluate(() => {
 await page.mouse.click(btn.x, btn.y);
 const brief = await page.evaluate(() => document.getElementById('scenarioBriefModal').classList.contains('active'));
 check('START on a scenario opens its briefing', brief);
+
+// v1.533 (C.12): at a phone's 390 px the season tabs and BACK TO ROOM stay on the paper, only the chosen pin's label shows
+// and it sits inside the map, the page scrolls as one (the corkboard isn't a box of its own), and "♥ 3," keeps together
+await page.evaluate(() => { document.getElementById('scenarioBriefModal').classList.remove('active'); closeMap(); });
+await page.setViewportSize({ width: 390, height: 844 });
+const phone = await page.evaluate(async () => {
+  const done0 = Game.persist.completed; Game.persist.completed = Object.fromEntries(Object.keys(SCENARIOS).map(id => [id, 1]));
+  const out = { pins: [] };
+  for (const z of [...document.querySelectorAll('#worldMap .pin')].map(p => p.dataset.scenario)) {
+    Game._mapZone = z; closeMap(); openMap();
+    const a = document.getElementById('mapArea').getBoundingClientRect(), shown = [...document.querySelectorAll('#worldMap .pin .label')].filter(l => l.offsetParent);
+    const l = shown[0] && shown[0].getBoundingClientRect();
+    out.pins.push({ z, shown: shown.length, inside: !!l && l.left >= a.left && l.right <= a.right });
+  }
+  Game._mapZone = 'winnmark_court'; closeMap(); openMap();
+  const panel = document.querySelector('#worldMap .map-content'), pr = panel.getBoundingClientRect(), info = document.getElementById('scenarioInfo');
+  const inPanel = el => { const b = el.getBoundingClientRect(); return b.width > 0 && b.left >= pr.left && b.right <= pr.right; };
+  out.close = inPanel(document.getElementById('mapCloseBtn'));
+  out.tabs = [...document.querySelectorAll('#mapSeasons button')].every(inPanel);
+  out.oneScroll = info.scrollHeight <= info.clientHeight + 1 && panel.scrollHeight > panel.clientHeight;
+  out.cards = info.querySelectorAll('.sc-card').length;
+  out.hearts = [...info.querySelectorAll('.sc-card-meta .sc-nw')].filter(s => /^♥ \d+,$/.test(s.textContent)).every(s => s.getClientRects().length === 1);
+  out.pageWide = document.documentElement.scrollWidth <= 390;
+  closeMap(); Game.persist.completed = done0;
+  return out;
+});
+check('390x844: BACK TO ROOM and the season tabs on the paper, one label (the chosen pin\'s) inside the map for every pin, the page scrolls as one through all 17 Polaroids, "♥ 3," on one line',
+  phone.close && phone.tabs && phone.pins.every(p => p.shown === 1 && p.inside) && phone.oneScroll && phone.cards === 17 && phone.hearts && phone.pageWide, phone);
+await page.setViewportSize({ width: 1280, height: 720 });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
