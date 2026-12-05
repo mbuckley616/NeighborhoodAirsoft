@@ -2223,7 +2223,9 @@ const SCENARIO_BASES = {
   // Winnmark, round Seth's lot
   winnmark_team_2v2:        { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
   winnmark_night_team_2v2:  { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
-  winnmark_defend_treehouse:{                               enemy: { x: 101.5, z: 57 } },
+  // v1.536 (backlog D.117, Michael: A, 5 Dec): the attackers' base 22 m west of the foot of Seth's back yard, at the nearest open
+  // ground out of every crew post's sight (v1.534: at (101.5, 57) your crew tagged them 0.9 s after each comeback)
+  winnmark_defend_treehouse:{                               enemy: { x: 85.5, z: 42 } },
   fall_wk_wingman:          { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
   winter_wk_treehouse:      {                               enemy: { x: 100, z: 58 } },
   // Bunratty Court
