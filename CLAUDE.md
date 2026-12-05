@@ -95,6 +95,14 @@ Nothing waits silently, and Michael is never the one who notices that work has s
 - **(local)** marks a backlog item that needs Michael's desktop: a real GPU, a headed browser, his accounts or his hardware. Builders skip it, and the producer's fix for it is a local session with the brief written out.
 - A local session that finds work stopped raises it the same way, with fixes to choose from, as this file says questions are raised, never only in chat.
 
+## Jump-ins and clips (Michael, 5 Dec 2026)
+Michael tests from links, not by playing through: "It's just the tedium of grinding to get to certain areas in each game to even begin testing them. If I can immediately test them, this pain point vanishes." `docs/jump-ins.md` is the spec.
+- **A jump point** is a named setup, `?jump=<scenario id>` (or a named extra) on the copy GitHub Pages serves, `https://mbuckley616.github.io/NeighborhoodAirsoft/`, that puts a player in one match or screen within about ten seconds, on an unlocked save kept in memory that never touches the real one. itch.io's frame drops the query, so the links use Pages.
+- **Every session** with anything under *Still open* that only a person can judge names its jump there (`jump: <id>`), adding a spot when none fits. This starts once the mechanism is on main.
+- **The producer** adds one batch of at most five playtests a week (Saturday morning, Central) to the control room's **Playtests** tab (the collection `jumpins`, apart from decisions): a jump link, a clip when there is one, one question, and good, off or broken. One Slack message a batch. Playtests are never decisions, never nudged and never count as stalls.
+- **The desktop runner** records a 45 to 60 second clip of each playtest's jump on Michael's PC and posts it in the batch's Slack thread. Clips never go in the repository.
+- Never ask Michael to play through, reach or find something. A request for his eyes carries a link.
+
 ## The room — Slack #neighborhood-airsoft (channel id C0C50EAJKRC)
 Through the Slack connector (tools named `slack_*`; load them with ToolSearch).
 - **Before starting**, read the channel's last 24 hours (`slack_read_channel`, limit 30). A note from Michael is an
