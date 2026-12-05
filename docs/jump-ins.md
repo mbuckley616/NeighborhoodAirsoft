@@ -32,6 +32,8 @@ Rules:
 
 Every scenario by its id, the seven named extras above, and two or three named spots a map (each map's base, its busiest lane and the edge the critic last flagged). Then one for whatever each new version builds (below).
 
+The spots (v1.535, D.113): every match has `base` (your base, or your start), `their-base` (3 m short of theirs, or of their huddle) and `lane` (halfway between the sides, facing them), worked out from the match; the maps' own are in `JUMP_SPOTS` (`24-scenarios`), by scene builder: `edge-road` (Bunratty, Northcliff, the pool), `edge-meadow` (the Hollow), `edge-lawn` (Winnmark's bulb, the lot, Stoneglen) and `umbrella` (Bunratty). `&at` with a spot the match has not got leaves you at your start, and the banner lists the ones it has.
+
 ## The standing rule for every session
 
 A version whose devlog file has anything under **Still open** that only a person can judge names the jump for it, adding a spot when none fits: `jump: <scenario id>&at=edge-road`. A request for Michael's eyes without a jump id is not finished, unless the thing cannot be jumped to, and then the entry says why. This starts once the mechanism is on main.
