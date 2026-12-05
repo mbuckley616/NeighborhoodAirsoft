@@ -1608,7 +1608,8 @@ function jumpParams(search) {
   if (!p.has('jump')) return null;
   const n = parseInt(p.get('lives'), 10);
   return { id: (p.get('jump') || '').trim(), gun: p.get('gun') || null, crew: p.get('crew'), time: p.get('time'),
-    lives: n > 0 ? Math.min(n, 99) : null, q: p.get('q') || '', demo: p.has('demo') };
+    lives: n > 0 ? Math.min(n, 99) : null, q: p.get('q') || '', demo: p.has('demo'),
+    at: (p.get('at') || '').trim() || null };   // v1.535 (D.113): a named spot on the match's map (jumpSpots, 24-scenarios)
 }
 // The in-memory profile a jump plays on: a fresh one, every match won (so the map, the zones and the ladder are open),
 // the whole crew in unless `crew` says otherwise, cash and BBs to spare, and the gun asked for in hand
@@ -1655,7 +1656,11 @@ function jumpTo(id, opts = {}) {
     const b = document.getElementById('introBeginBtn');
     if (Game.mode === 'scenario') {   // v1.531: in play: the extra's setup, then the demo if asked
       if (extra && extra.after) extra.after();
-      if (opts.demo) jumpDemo(extra && extra.demo || JUMP_DEMO);
+      // v1.535 (D.113): `&at=<spot>` stands you there (the banner says so, or which spots the match has instead)
+      const spot = opts.at ? jumpToSpot(id, opts.at) : null;
+      if (opts.at) jumpBanner((sc ? (sc.scenarioName || sc.name || id) : extra.name) + (spot ? ' · at ' + spot.name
+        : ` · no spot “${opts.at}” here (${Object.keys(jumpSpots(id)).join(', ')})`), opts.q);
+      if (opts.demo) jumpDemo(spot && spot.demo || extra && extra.demo || JUMP_DEMO);
       return;
     }
     if (b && b.offsetParent !== null && !b.disabled && !press.begun) { press.begun = true; b.click(); }
@@ -1684,7 +1689,7 @@ function showJumpList(bad) {
   el.innerHTML = `<div class="jl-head">Jump in${bad ? ` <span class="jl-bad">(no jump called “${esc(bad)}”)</span>` : ''}</div>`
     + `<div class="jl-sub">Screens</div>` + Object.entries(JUMPS).map(([id, j]) => row(id, j.name)).join('')
     + `<div class="jl-sub">Matches</div>` + Object.entries(SCENARIOS).map(([id, s]) => row(id, s.scenarioName || s.name || '')).join('')
-    + `<div class="jl-sub">Add &amp;gun=… &amp;crew=all|none|eric,sean &amp;time=day|night &amp;lives=N &amp;demo to a link</div>`;
+    + `<div class="jl-sub">Add &amp;gun=… &amp;crew=all|none|eric,sean &amp;time=day|night &amp;lives=N &amp;demo &amp;at=base|their-base|lane|edge-road… to a link</div>`;   // v1.535: &at
   el.classList.add('active');
 }
 // Backspace in a jump goes again: the same link, loaded afresh
