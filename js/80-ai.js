@@ -960,6 +960,14 @@ function kidPocketRoute(e, tgt) {
   e._advRoutes = (e._advRoutes || 0) + 1;
   return true;
 }
+// v1.537: the field toward a base, filled once a round per base and shared by every kid walking home to it
+function kidHomeField(gx, gz) {
+  const cells = kidFreeCells(), sc = Game.scenario;
+  if (!sc._homeFields || sc._homeFields.cells !== cells) sc._homeFields = { cells, m: new Map() };
+  const k = gx.toFixed(2) + ',' + gz.toFixed(2);
+  if (!sc._homeFields.m.has(k)) sc._homeFields.m.set(k, kidFieldTo(gx, gz));
+  return sc._homeFields.m.get(k);
+}
 // where to walk from (x, z): of the cells up to two away, the one nearest the goal that he can walk to in a straight
 // line (a 0.5 m grid's next cell can be free while the line to it clips a post's corner); null where the fill never
 // reached him or no cell is open
@@ -2726,12 +2734,35 @@ function updateEnemies(dt) {
         const stepX = (dxb / db) * retreatSpeed * dt;
         const stepZ = (dzb / db) * retreatSpeed * dt;
         const kidRadius = 0.35;
-        const nX = e.pos.x + stepX, nZ = e.pos.z + stepZ;
-        if (!collidesObstacles(nX, nZ, kidRadius)) {
-          e.pos.x = nX; e.pos.z = nZ;
+        // v1.537 (Found in play, v1.534: 343 of 1,182 walks home ended in the watchdog's teleport): once the straight
+        // walk stalls for 0.25 s on a car, a fence or a house corner, he walks home the way round by the field (the
+        // v1.152 fill, one per base, shared), and keeps to it until he is home
+        const R = e._homeRoute && e._homeRoute.bx === back.x && e._homeRoute.bz === back.z ? e._homeRoute : null;
+        const w = R ? kidFieldNext(R.F, e.pos.x, e.pos.z) : null;
+        const hx0 = e.pos.x, hz0 = e.pos.z;
+        if (w) {
+          const wx = w.x - e.pos.x, wz = w.z - e.pos.z, wl = Math.hypot(wx, wz);
+          const st = Math.min(wl, retreatSpeed * dt), sx = e.pos.x + wx / wl * st, sz = e.pos.z + wz / wl * st;
+          if (!collidesObstacles(sx, sz, 0.33)) { e.pos.x = sx; e.pos.z = sz; }
+          else if (!collidesObstacles(sx, e.pos.z, 0.33)) e.pos.x = sx;
+          else if (!collidesObstacles(e.pos.x, sz, 0.33)) e.pos.z = sz;
+          kidTurnToward(e, Math.atan2(wx, wz), dt); e.mesh.group.rotation.y = e.yaw;   // facing the way he walks
         } else {
-          if (!collidesObstacles(nX, e.pos.z, kidRadius)) e.pos.x = nX;
-          if (!collidesObstacles(e.pos.x, nZ, kidRadius)) e.pos.z = nZ;
+          if (R) e._homeRoute = null;
+          const nX = e.pos.x + stepX, nZ = e.pos.z + stepZ;
+          if (!collidesObstacles(nX, nZ, kidRadius)) {
+            e.pos.x = nX; e.pos.z = nZ;
+          } else {
+            if (!collidesObstacles(nX, e.pos.z, kidRadius)) e.pos.x = nX;
+            if (!collidesObstacles(e.pos.x, nZ, kidRadius)) e.pos.z = nZ;
+          }
+          const gain = ((e.pos.x - hx0) * dxb + (e.pos.z - hz0) * dzb) / db;
+          e._homeSlow = gain < retreatSpeed * dt * 0.5 ? (e._homeSlow || 0) + dt : 0;
+          if (e._homeSlow > 0.25 && !R) {
+            e._homeSlow = 0;
+            const F = kidHomeField(back.x, back.z);
+            if (F && kidFieldNext(F, e.pos.x, e.pos.z)) { e._homeRoute = { F, bx: back.x, bz: back.z }; e._retreatBest = null; }
+          }
         }
         // v1.23a: anti-wedge watchdog. A retreating kid is conceptually OUT
         // (off the field, invisible to the player who's at the bulb), so if it
@@ -2743,12 +2774,15 @@ function updateEnemies(dt) {
         // v1.164 (backlog B.5): measured as ground gained toward spawn, not movement. Northcliff's ally Andrew crept
         // 3-5 cm along a wall about once a second; each creep reset the old "moved over 2 cm this frame" test, and he
         // held 'retreating' in one spot for 11-17 s. Now 1.2 s without getting 0.3 m nearer home sends him home.
-        const dNow = Math.hypot(back.x - e.pos.x, back.z - e.pos.z);
+        // (on the way round, nearer home is nearer by the field: the way round a house walks away from it first)
+        const Rn = e._homeRoute && e._homeRoute.bx === back.x && e._homeRoute.bz === back.z ? e._homeRoute.F : null;
+        const fi = Rn ? Math.round((e.pos.x - Rn.b.minX) / LADDER_CELL) * Rn.nz + Math.round((e.pos.z - Rn.b.minZ) / LADDER_CELL) : -1;
+        const dNow = Rn && Rn.dist[fi] < Infinity ? Rn.dist[fi] * LADDER_CELL : Math.hypot(back.x - e.pos.x, back.z - e.pos.z);
         if (e._retreatBest == null || dNow < e._retreatBest - 0.3) { e._retreatBest = dNow; e._retreatStuck = 0; }
         else e._retreatStuck = (e._retreatStuck || 0) + dt;
         if (e._retreatStuck > 1.2) {
           e.pos.x = back.x; e.pos.z = back.z;
-          e._retreatStuck = 0; e._retreatBest = null;
+          e._retreatStuck = 0; e._retreatBest = null; e._homeRoute = null;
           // fall through to the db<1.2 arrival next frame → redeploy
         }
         e.mesh.group.position.x = e.pos.x;
