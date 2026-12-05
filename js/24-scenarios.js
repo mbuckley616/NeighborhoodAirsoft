@@ -95,6 +95,10 @@ function setupEntryLives(sc, es) {
 const SIDE_WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 function sideCountDesc(scenarioId, desc) {
   if (!desc) return desc;
+  // v1.532 (C.10): a hold your crew plays once you have one carries a `crewDesc`, written for you all holding together;
+  // before Eric joins (NO CREW YET) the solo briefing stands
+  const scD = SCENARIOS[scenarioId];
+  if (scD && scD.crewDesc && desc === scD.desc && matchType(scenarioId) === 'crew') desc = scD.crewDesc;
   const all = crewSetup(scenarioId) || [], setup = all.filter(es => !es.clutchOut);   // v1.393: a CLUTCH crew is out, and its line says so
   const ours = setup.filter(es => es.team === 'player').length + 1, theirs = setup.length - ours + 1;
   const word = n => SIDE_WORDS[n] || String(n);
@@ -474,6 +478,7 @@ const SCENARIOS = {
     region: 'horseshoe_bend', street: 'winnmark_ct',
     name: 'Winnmark Court', scenarioName: 'Defend the Treehouse',
     desc: "You grabbed the plank fort in the woods next door to Seth's first — best spot on Winnmark, and you're not giving it up. Marcus is back from his cousin's and brought Jamie, and they're cutting through Seth's backyard to flush you out. Hold the fort for 90 seconds before their moms call them in.",
+    crewDesc: "You and your crew grabbed the plank fort in the woods next door to Seth's first — best spot on Winnmark, and nobody's giving it up. Marcus is back from his cousin's with Jamie and whoever else they could round up, and they're cutting through Seth's backyard to flush you out. Spread round the fort, keep an eye on the yards behind it, and hold for 90 seconds before their moms call them in.",   // v1.532 (C.10): the hold with your crew
     builderFn: 'buildWinnmarkCourtScene',
     builderArg: 'treehouse',
     scenarioType: 'defend',
@@ -495,6 +500,7 @@ const SCENARIOS = {
     region: 'horseshoe_bend', street: 'winnmark_ct',
     name: 'Winnmark Court', scenarioName: 'Keep the Plank Fort',   // v1.406 (D.57 step 4): was Hold the Fort
     desc: "You got to the plank fort first. Seth, Trey, and Devon are coming up the road to push you out — and they don't quit. Tag one and he just runs back and comes again. Hold the bulb for 90 seconds. Use the cars and the fort.",
+    crewDesc: "You and your crew got to the plank fort first. Seth, Trey, and Devon are coming up the road with a few more to push you out — and they don't quit. Tag one and he just runs back and comes again. Hold the bulb for 90 seconds: take the cars and the fort, and keep somebody on the side yards so nobody slips round behind.",   // v1.532 (C.10): the hold with your crew
     builderFn: 'buildWinnmarkCourtScene',
     builderArg: 'cul_de_sac',
     scenarioType: 'defend',
@@ -606,6 +612,7 @@ const SCENARIOS = {
     region: 'horseshoe_bend', street: 'winnmark_ct',
     name: 'Winnmark Court', scenarioName: 'Last Stand at the Fort',
     desc: "You're holding the fort and they want it bad. Marcus is barreling up with the shotgun, Trey's got the AR from mid-road, and Jamie's swinging wide to flank. Two minutes until their moms call them in. Use the cars and don't let them surround you.",
+    crewDesc: "You and your crew are holding the fort and they want it bad. Marcus is barreling up with the shotgun, Trey's got the AR from mid-road, Jamie's swinging wide to flank, and they've brought friends. Two minutes until their moms call them in. Hold the cars, watch the lawns on both sides, and don't let them get round behind you.",   // v1.532 (C.10): the hold with your crew
     builderFn: 'buildWinnmarkCourtScene',
     builderArg: 'cul_de_sac',
     scenarioType: 'defend',
@@ -2058,7 +2065,7 @@ const SCENARIOS = {
   store_defend_desk: {
     region: 'east_roswell', street: 'riverside_market_inside',
     name: 'Inside Riverside Market', scenarioName: 'Customer Service',
-    desc: "You've got the service desk, the corner behind the counter by the front doors. The counter comes up to your chest on two sides; the way in is along the east wall, past the deli. Marcus, Jamie and Tyler come out of the stockroom: one down the deli wall, one through the freezers, one round by the checkouts. A tagged kid walks back to the stockroom and comes again. Crouch and the counter covers you; stand and you can see over it. Survive 90 seconds.",
+    desc: "You and your crew have the service desk, the corner behind the counter by the front doors. The counter comes up to your chest on two sides; the way in is along the east wall, past the deli. Marcus, Jamie and Tyler come out of the stockroom with their friends: down the deli wall, through the freezers and round by the checkouts. A tagged kid walks back to the stockroom and comes again. Crouch and the counter covers you; stand and you can see over it. Hold it 90 seconds.",   // v1.532 (C.10): written for your crew holding it with you (a crew match since v1.524)
     builderFn: 'buildGroceryStoreScene',
     builderArg: 'default',
     scenarioType: 'defend',
