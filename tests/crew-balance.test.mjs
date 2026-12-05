@@ -164,6 +164,25 @@ check('an added kid who hides 25 s comes looking with 6 on his side; the match\'
   fill.added.every(k => k.bored) && fill.own.length > 0 && fill.own.every(k => !k.bored), fill);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 await g.spin(2);
+// v1.535 (Found in play, v1.527): Raking Season on a fresh save was a walkover (a bot won 23 of 24 rounds): the street
+// filled your side with AKs and MP5s and theirs with shotguns and a MAC-10. The kids filling the two sides are evened up
+// by reach: no kid filling yours reaches 10 m past one filling theirs, in Raking Season or any team match
+const even = await page.evaluate(() => {
+  Game.persist.crew = []; Game.persist.completed = {}; crewBench.clear();
+  const bad = [], raking = crewSetup('fall_bn_raking');
+  // (a captain's finale plays his crew whole on their own guns, v1.401: not the street's fill)
+  for (const id of Object.keys(SCENARIOS).filter(id => crewTeamMatch(id) && !Object.values(CAPTAIN_FINALES).flat().includes(id))) {
+    const s = crewSetup(id), ours = s.filter(e => e.streetFill), theirs = s.filter(e => e.crewFill && e.team !== 'player');
+    if (!ours.length || !theirs.length) continue;
+    const hi = Math.max(...ours.map(e => CREW_FILL_REACH[e.weapon] || 12)), lo = Math.min(...theirs.map(e => CREW_FILL_REACH[e.weapon] || 12));
+    if (hi - lo >= 10 && !theirs.some(e => SETH_CREW_ROSTER.includes(e.charId))) bad.push({ id, hi, lo });
+  }
+  return { bad, ours: raking.filter(e => e.team === 'player').map(e => e.weapon), theirs: raking.filter(e => e.team !== 'player').map(e => e.weapon) };
+});
+console.log('   Raking Season, fresh save:', JSON.stringify(even));
+check('Raking Season on a fresh save: their side has the AK and an MP5 the street brings, yours the shotgun and the MAC-10',
+  even.theirs.includes('ak47') && even.ours.includes('shotgun') && even.ours.includes('mac10') && even.ours.length === 5 && even.theirs.length === 6, even);
+check('no team match but a captain\'s finale, on a fresh save, fills your side with a gun 10 m longer than one filling theirs', even.bad.length === 0, even.bad);
 // v1.349 (Found in play, critic v1.337): a briefing's "N a side" says the sides as built, the first time through and on a
 // replay with all five (Night Swim said "Three a side" over a 6 v 6 roster)
 const W = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
