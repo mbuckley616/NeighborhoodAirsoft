@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **The long walks back to base (maps builder, 2026-12-05; v1.534, backlog C.14)**
   v1.534 measured 1,182 walks home on the 69 Lives matches: median 15.9 m, 40 % over 20 m. The longest are the team
   battles whose bases stand behind each side's start (D.105) on a long field: the twins' 3v3 38.5 m median, The Eighteenth
@@ -15,6 +17,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
      kids really walk it, and the numbers move once they do)_
   B) Pull the six longest matches' bases 8-10 m toward the middle, each still out of the other side's sight from its starts
   C) Kids jog home faster on a long walk (say 4.5 m/s past 20 m), bases where they are (play lane)
+  Michael: **A) Leave the bases; fix the wedged walks first, then measure again** (control room, 2026-12-05).
 
 - **Defend the Treehouse: the attackers' base is in your crew's sight (maps builder, 2026-12-05; v1.534)**
   With your crew in (v1.526), the attackers' base at the foot of Seth's back yard is seen at about 37 m from your start
@@ -25,8 +28,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
      grows from 37 to 45 m _(recommended: a base nobody can shoot into, as D.105 asked)_
   B) Move the crew post that sees it best (the yard behind the fort) so fewer posts look down on it
   C) Leave it: the attackers come in through Seth's yard and it is your crew's job to stop them
-
-## Answered
+  Michael: **A) Move their base 22 m west to (85.5, 42)** (control room, 2026-12-05).
 
 - **Blocker — both builder lanes are out of work (producer, 2026-12-04)**
   Both builders finished the audit's D.104–D.111 and had nothing left they could take; the critic's next run is Monday.
