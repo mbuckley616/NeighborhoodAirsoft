@@ -2622,6 +2622,26 @@
     #worldMap .nb-paper .scenario-info .sc-card.polaroid .sc-card-title { font-size: 13px; }
     #worldMap .nb-paper .sc-cork .cork-head { font-size: 17px; }
   }
+  #worldMap .sc-nw { white-space: nowrap; }   /* v1.533 (C.12): "♥ 3," and "back to base" keep together on a Polaroid */
+  /* v1.533 (C.12): the map at phone width. The header wraps, so the season tabs and BACK TO ROOM stay on the paper
+     (they ran off its right edge at 390 px); the pins' labels crowded and covered one another on a 260 px map, so only
+     the chosen pin keeps its label (the name is written under the map too); and the page scrolls as one, map and
+     corkboard together, where the corkboard scrolled in a box a Polaroid and a half tall. */
+  @media (max-width: 560px) {
+    #worldMap .map-content.nb-paper { overflow-y: auto; padding-right: 16px !important; }
+    #worldMap .nb-paper .map-head { flex-wrap: wrap; gap: 6px 10px; }
+    #worldMap .nb-paper .map-head > div:first-child { flex: 1 1 100%; }
+    #worldMap .nb-paper .map-title { font-size: 24px; }
+    #worldMap .map-seasons { margin-left: 0; gap: 6px; flex-wrap: wrap; }
+    #worldMap .nb-paper .map-head .nb-btn { font-size: 13px !important; height: 30px; line-height: 30px !important; padding: 0 9px !important; }
+    #worldMap .nb-paper .map-close { margin-left: auto; }
+    #worldMap .map-body { flex: 0 0 auto; display: block; }
+    #worldMap .map-left { height: auto; aspect-ratio: 700 / 560; margin-bottom: 14px; }
+    #worldMap .map-right { min-width: 0; }
+    #worldMap .nb-paper .scenario-info { overflow: visible; }
+    #worldMap .pin .label { display: none; }
+    #worldMap .pin.selected .label { display: inline-block; font-size: 10px; padding: 1px 4px; white-space: normal; width: max-content; max-width: 84px; }
+  }
   /* -- v1.287 (D.46): the loadout, the workbench and the shop on paper. Their lists are rows written on the rules:
      no vertical padding or margin, outlines drawn as box-shadows (they take no room), so a row of one or two lines
      is one or two rules high. The kid, the gun's viewport and the shop's pictures are filled blocks of whole rules.

@@ -79,10 +79,16 @@ function renderScenarioCard(scenarioId, num, isNext, shown) {
         ${stamp}
       </div>
       <div class="sc-card-title">${locked ? '🔒 ' : ''}${locked ? '???' : sc.scenarioName}</div>
-      <div class="sc-card-meta">${isSideMatch(scenarioId) ? '<span class="sc-card-side">SIDE</span> · ' : ''}${sc.name} · ${cardLivesText(scenarioId)}</div>
+      <div class="sc-card-meta">${isSideMatch(scenarioId) ? '<span class="sc-card-side">SIDE</span> · ' : ''}${sc.name} · ${cardLivesNoBreak(cardLivesText(scenarioId))}</div>
       ${foot}
     </div>
   `;
+}
+
+// v1.533 (C.12): on a phone's Polaroid the lives line wraps, so "♥ 3," and "back to base" each keep together and the
+// line breaks only between them (it broke "♥ 3, back to" / "base")
+function cardLivesNoBreak(t) {
+  return t.replace(/♥ [^,(]+,?/, m => `<span class="sc-nw">${m}</span>`).replace('back to base', '<span class="sc-nw">back to base</span>');
 }
 
 // ---------------------------------------------------------------------

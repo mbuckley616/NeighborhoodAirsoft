@@ -5,6 +5,27 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **The long walks back to base (maps builder, 2026-12-05; v1.534, backlog C.14)**
+  v1.534 measured 1,182 walks home on the 69 Lives matches: median 15.9 m, 40 % over 20 m. The longest are the team
+  battles whose bases stand behind each side's start (D.105) on a long field: the twins' 3v3 38.5 m median, The Eighteenth
+  37.9, Hollins Ridge's night 4v4 36.5, Cover Nick 35 (your side 43). At a kid's 3.2 m/s that is 10-13 s out of the fight.
+  Moving those bases toward the middle shortens the walk but puts them in the open where the fight is.
+  A) Leave the bases: the walk is the cost of a tag, and the long walks are on the long fields; fix the wedged walks first
+     (29 % of walks end in a teleport, filed in Found in play), then measure again _(recommended: the walk only counts once
+     kids really walk it, and the numbers move once they do)_
+  B) Pull the six longest matches' bases 8-10 m toward the middle, each still out of the other side's sight from its starts
+  C) Kids jog home faster on a long walk (say 4.5 m/s past 20 m), bases where they are (play lane)
+
+- **Defend the Treehouse: the attackers' base is in your crew's sight (maps builder, 2026-12-05; v1.534)**
+  With your crew in (v1.526), the attackers' base at the foot of Seth's back yard is seen at about 37 m from your start
+  and four of the five crew posts. In v1.534's measure, with you untouchable, they were tagged 171 times in 60 s,
+  median 1.2 m from their base, a second after each comeback (The Treehouse in the Snow: 52). With you able to be tagged
+  the hold is still hard (v1.532: the bot won 2 of 3, your crew alone 0 of 3), so it reads more as a sight than a walkover.
+  A) Move their base 22 m west to (85.5, 42), the nearest open ground out of every post's sight; their walk to the fort
+     grows from 37 to 45 m _(recommended: a base nobody can shoot into, as D.105 asked)_
+  B) Move the crew post that sees it best (the yard behind the fort) so fewer posts look down on it
+  C) Leave it: the attackers come in through Seth's yard and it is your crew's job to stop them
+
 ## Answered
 
 - **Blocker — both builder lanes are out of work (producer, 2026-12-04)**

@@ -91,6 +91,16 @@ check("Winnmark's three holds: NO CREW YET and alone before Eric; CREW with him,
     r.one.type === 'crew' && r.one.ours === 1 && r.one.posts && r.one.theirs === Math.max(r.own, 2) &&
     r.all.type === 'crew' && r.all.ours === 5 && r.all.posts && r.all.theirs === 6), wkHolds);
 
+// v1.532 (C.10): their briefings fit who holds: the solo words before Eric, "You and your crew" once your crew holds with you
+const wkBriefs = await page.evaluate(() => ['winnmark_defend_treehouse', 'winnmark_defend_culdesac', 'winnmark_last_stand', 'store_defend_desk'].map(id => {
+  Game.persist.crew = []; const solo = getScenarioBriefing(id).desc;
+  Game.persist.crew = CREW_ROSTER.slice(); const all = getScenarioBriefing(id).desc;
+  Game.persist.crew = [];
+  return { id, solo: solo.slice(0, 40), all: all.slice(0, 40), store: !SCENARIOS[id].crewDesc };
+}));
+check('the holds\' briefings: Winnmark\'s three alone before Eric and "You and your crew" with him; Customer Service always with your crew',
+  wkBriefs.every(r => /^You and your crew/.test(r.all) && (r.store ? /^You and your crew/.test(r.solo) : !/crew/.test(r.solo))), wkBriefs);
+
 // Each map card shows its chip; the briefing shows its line
 const cards = await page.evaluate(() => {
   const res = [];
