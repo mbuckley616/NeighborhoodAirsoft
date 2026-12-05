@@ -69,5 +69,28 @@ for (let r = 0; r < 6; r++) {
 // at that rate stays inside 1 m for up to about 4 s and is not stuck. CI, 6 Oct: Andrew 3 s once; locally 1-2 s over
 // 48 rounds. The bug this guards against held him 17 s.
 check('Northcliff twins 3v3, six rounds: no kid holds retreating within 1 m of one spot for 4 s or more', worst.every(w => w[1] < 4), worst);
+// 3. v1.537 (Found in play, v1.534): the walk home steers round what it meets. Cover Nick with all five in your crew,
+// you untouchable at your start, 60 s: 7 of 8 walks home ended in the watchdog's teleport (a car, a fence, a corner).
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = ['eric', 'sean', 'nick', 'alex', 'diego']; });
+await g.scenario('bunratty_vip');
+const walks = await page.evaluate(() => {
+  Game.player._infected = true;
+  const open = new Map(), done = [];
+  for (let f = 0; f < 60 * 60 && Game.mode === 'scenario'; f++) {
+    stepGame(1 / 60);
+    for (const e of Game.scenario.enemies) {
+      const o = open.get(e);
+      if (e.state === 'retreating') {
+        if (!o) open.set(e, { lx: e.pos.x, lz: e.pos.z, jump: 0 });
+        else { if (Math.hypot(e.pos.x - o.lx, e.pos.z - o.lz) > 1.5) o.jump++; o.lx = e.pos.x; o.lz = e.pos.z; }
+      } else if (o) { done.push(o.jump); open.delete(e); }
+    }
+  }
+  return { walks: done.length, teleported: done.filter(j => j).length, stillOut: open.size };
+});
+console.log('   Cover Nick, 60 s:', JSON.stringify(walks));
+check('Cover Nick with your crew: at least 5 walks home in 60 s, and no more than 1 in 5 of them ends in the teleport (was 7 of 8)',
+  walks.walks >= 5 && walks.teleported * 5 <= walks.walks, walks);
+await page.evaluate(() => { Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

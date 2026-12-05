@@ -897,8 +897,25 @@ function crewSides(id, crew, fielded, alliesN, foeN, turned) {
     }
   }
   // v1.275: places left on your side come after theirs, so the street's own kids stand on their side first
-  while (left-- > 0) { const k = fromStreet(false); if (!k) break; out.push(Object.assign(spare(), { charId: k.charId, weapon: k.weapon, team: 'player' })); }
+  const ourFill = [];
+  while (left-- > 0) { const k = fromStreet(false); if (!k) break; const es = Object.assign(spare(), { charId: k.charId, weapon: k.weapon, team: 'player', streetFill: true }); ourFill.push(es); out.push(es); }
+  crewEvenFill(ourFill, them.filter(es => es.crewFill));
   return out.concat(them);
+}
+// v1.538 (Found in play, v1.527: Raking Season a walkover, 23 of 24 rounds): the street's kids who make up the numbers
+// on both sides are evened up by their guns' reach. The street's own kids go to their side first, so where both sides
+// need kids their side took the street's shotguns and MAC-10s and yours the wider pool's AKs and MP5s. While a kid filling
+// your side carries a gun that reaches 10 m or more past one filling theirs, the longest of yours and the shortest of
+// theirs swap guns (the kids stay where they are, so the side rule and the cards that name them are as they were)
+// (a kid's reach is where he fights in full, ENGAGE_NEAR in updateEnemies; any other gun fights as a pistol does, at 12 m)
+const CREW_FILL_REACH = { shotgun: 8, mac10: 14, pistol: 12, ump: 35, mp5: 35, ar: 40, ak47: 50, sniper: 100 };
+function crewEvenFill(ours, theirs) {
+  const reach = es => CREW_FILL_REACH[es.weapon] || 12;
+  for (let n = 0; n < 8 && ours.length && theirs.length; n++) {
+    const a = ours.reduce((x, y) => reach(y) > reach(x) ? y : x), b = theirs.reduce((x, y) => reach(y) < reach(x) ? y : x);
+    if (reach(a) - reach(b) < 10) break;
+    const wa = a.weapon; a.weapon = b.weapon; b.weapon = wa;
+  }
 }
 // A scenario as it will be played: the same object when the crew changes nothing, else a copy with the crew's sides
 function crewScenario(id) {
