@@ -61,6 +61,8 @@ Michael (chat, 5 Dec 2026), asked whether what was already waiting would reach t
 - **Clips:** the desktop runner records them in rank order as it has time, the first ten before the rest.
 - **Done once.** When the sweep is written, the producer adds a line under this section, `Done: <date>, <N> playtests`, and never sweeps again; after that, new work reaches the list only through the weekly batch.
 
+Done: 5 Dec 2026, 13 playtests (the producer; jumpins `bf-01` to `bf-13`, ranked). Swept: backlog C.9–C.14 and the *Still open* of v1.497–v1.526; the consistency audit had no open looks. Left out as not judgeable in a few minutes from a link: the season fields (v1.497, v1.499) and the ice on the winter driveways (v1.498, waits on his feel for the snow). Every `jump_url` is empty until D.112 lands; `pickup-ctf` (the Pickup Game's flag hold) needs a named extra (D.114). The first weekly batch waits for D.112 too, since a request for his eyes carries a link.
+
 ## Clips (the desktop runner)
 
 With each batch the producer queues one desktop-runner to-do, "Record this week's clips", listing the jump ids. On Michael's PC, with its real GPU, the runner opens each link in a headed browser, plays the jump's `demo` (or stands and fights with the test bot when it has none), and records 45 to 60 seconds at 1280 x 720 as an mp4. It notes the median frame rate and the worst frame of the recording on the card, uploads the clip to the batch's Slack thread, and sets the card's `Clip` link. Clips never go in the repository. A clip it cannot record comes back on the to-do with the reason, and the batch goes out with links alone.
