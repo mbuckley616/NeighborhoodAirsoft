@@ -2223,7 +2223,9 @@ const SCENARIO_BASES = {
   // Winnmark, round Seth's lot
   winnmark_team_2v2:        { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
   winnmark_night_team_2v2:  { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
-  winnmark_defend_treehouse:{                               enemy: { x: 101.5, z: 57 } },
+  // v1.536 (backlog D.117, Michael: A, 5 Dec): the attackers' base 22 m west of the foot of Seth's back yard, at the nearest open
+  // ground out of every crew post's sight (v1.534: at (101.5, 57) your crew tagged them 0.9 s after each comeback)
+  winnmark_defend_treehouse:{                               enemy: { x: 85.5, z: 42 } },
   fall_wk_wingman:          { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
   winter_wk_treehouse:      {                               enemy: { x: 100, z: 58 } },
   // Bunratty Court
@@ -2324,4 +2326,90 @@ function scenarioBases(id) {
 function baseOfSide(id, team) {
   const b = scenarioBases(id);
   return (b && (team === 'player' || team === 'enemy') && b[team]) || null;
+}
+
+// v1.535 (backlog D.113, Michael, chat, 5 Dec; docs/jump-ins.md): NAMED SPOTS for jump-in links. `&at=<spot>` on a match's
+// link stands you at a spot on its map once the match is up (`jumpTo`, 64-scenario-flow), facing the way the spot looks,
+// and `&demo` plays the spot's own few seconds of input. Every match has three spots worked out from its own data:
+//   base        your side's base (`SCENARIO_BASES`), or your start where it has none, facing the other side
+//   their-base  3 m short of their base, or of their huddle (the middle of their kids at BEGIN), facing it
+//   lane        halfway from your start to their huddle, on clear ground, facing them: where the two sides meet
+// and each map names the places worth a look on its own ground in `JUMP_SPOTS`, by its scene builder (so a season copy
+// has its base match's spots): to begin, the edges the critic last flagged (C.6 and C.8, the posts of v1.502 and v1.520)
+// and the pool umbrella (v1.521). A map spot counts only where the match's play box holds it (Winnmark's bulb spots are
+// not in Seth's matches). Each is { x, z, look: [x, z] (the point it faces), name, demo? ([seconds, key code, down]) }.
+const JUMP_SPOT_DEMO_EDGE = [[0.5, 'KeyW', true], [4, 'KeyW', false], [4.5, 'KeyA', true], [6, 'KeyA', false]];   // walk into the edge, then along it
+const JUMP_SPOTS = {
+  buildBunrattyCourtScene: {
+    'edge-road': { x: -36, z: 1, look: [-50, 1], name: "the road's west edge", demo: JUMP_SPOT_DEMO_EDGE },
+    umbrella: { x: 25.6, z: 34.4, look: [40, 34.4], name: "the pool deck's umbrella", demo: [[0.5, 'KeyW', true], [3, 'KeyW', false]] },
+  },
+  buildHollowScene: {
+    'edge-meadow': { x: -35, z: -30, look: [-50, -30], name: "the meadow's west edge", demo: JUMP_SPOT_DEMO_EDGE },
+  },
+  buildWinnmarkCourtScene: {
+    'edge-lawn': { x: -41, z: 5, look: [-55, 5], name: "the bulb's west lawn by the course", demo: JUMP_SPOT_DEMO_EDGE },
+  },
+  buildMarketLotScene: {
+    'edge-lawn': { x: -40, z: 0, look: [-55, 0], name: "the lot's west lawn strip", demo: JUMP_SPOT_DEMO_EDGE },
+  },
+  buildNorthcliffScene: {
+    'edge-road': { x: 39, z: -3.5, look: [55, -3.5], name: "the road's east edge", demo: JUMP_SPOT_DEMO_EDGE },
+  },
+  buildNorthcliffPoolScene: {
+    'edge-road': { x: 3.5, z: -17, look: [3.5, -35], name: "the road past the pool's north edge", demo: JUMP_SPOT_DEMO_EDGE },
+  },
+  buildTwinsCourseScene: {
+    'edge-lawn': { x: -8.8, z: 13, look: [-8.8, 30], name: "the lawn's south edge", demo: JUMP_SPOT_DEMO_EDGE },
+  },
+};
+// The spots this match has, now that it is built and in play: { id: { x, z, yaw, name, demo } }. Reads the live match
+// (your start, their kids, the play box), so call it once `Game.mode` is 'scenario'.
+function jumpSpots(id) {
+  const sc = SCENARIOS[id], S = Game.scenario, out = {};
+  if (!sc || !S || !S.playerStart) return out;
+  const yawTo = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z));   // yaw 0 faces −z (72-player)
+  const start = S.playerStart.pos;
+  const them = (S.enemies || []).filter(e => e.team !== 'player' && e.pos);
+  const hud = them.length ? { x: them.reduce((s, e) => s + e.pos.x, 0) / them.length, z: them.reduce((s, e) => s + e.pos.z, 0) / them.length }
+    : { x: start.x, z: start.z - 20 };
+  const b = scenarioBases(id) || {};
+  const box = Game.player.bounds;
+  const inBox = (x, z) => !box || (x >= box.minX && x <= box.maxX && z >= box.minZ && z <= box.maxZ);
+  // the nearest clear ground to (x, z), searched outward in rings (a lane's midpoint can fall on a car)
+  const clear = (x, z) => {
+    const r = (Game.player.radius || 0.35) + 0.15;
+    for (let ring = 0; ring <= 12; ring++) {
+      const n = ring ? ring * 8 : 1;
+      for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2, px = x + Math.cos(a) * ring * 0.5, pz = z + Math.sin(a) * ring * 0.5;
+        if (inBox(px, pz) && !collidesObstacles(px, pz, r, scenarioGroundY(px, pz))) return { x: px, z: pz };
+      }
+    }
+    return { x, z };
+  };
+  const mine = b.player || { x: start.x, z: start.z };
+  const p0 = clear(mine.x, mine.z);
+  out.base = { x: p0.x, z: p0.z, yaw: yawTo(p0.x, p0.z, hud.x, hud.z), name: b.player ? 'your base' : 'your start' };
+  const tb = b.enemy || hud, dx = start.x - tb.x, dz = start.z - tb.z, dl = Math.hypot(dx, dz) || 1;
+  const p1 = clear(tb.x + dx / dl * 3, tb.z + dz / dl * 3);
+  out['their-base'] = { x: p1.x, z: p1.z, yaw: yawTo(p1.x, p1.z, tb.x, tb.z), name: b.enemy ? 'their base' : 'their huddle' };
+  const p2 = clear((start.x + hud.x) / 2, (start.z + hud.z) / 2);
+  out.lane = { x: p2.x, z: p2.z, yaw: yawTo(p2.x, p2.z, hud.x, hud.z), name: 'the lane between the sides' };
+  for (const [k, s] of Object.entries(JUMP_SPOTS[sc.builderFn] || {})) {
+    if (!inBox(s.x, s.z)) continue;
+    out[k] = { x: s.x, z: s.z, yaw: yawTo(s.x, s.z, s.look[0], s.look[1]), name: s.name, demo: s.demo };
+  }
+  return out;
+}
+// Stand the player at a spot of the match in play. Returns the spot, or null (and he stays at his start) where the
+// match has no spot of that name.
+function jumpToSpot(id, at) {
+  const s = jumpSpots(id)[at];
+  if (!s) return null;
+  const P = Game.player;
+  P.pos.x = s.x; P.pos.z = s.z;
+  P.pos.y = scenarioGroundY(s.x, s.z); P._lastGroundY = P.pos.y; P.velY = 0; P.onGround = true;
+  P.yaw = s.yaw; P.pitch = 0;
+  return s;
 }

@@ -164,7 +164,7 @@ check('an added kid who hides 25 s comes looking with 6 on his side; the match\'
   fill.added.every(k => k.bored) && fill.own.length > 0 && fill.own.every(k => !k.bored), fill);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 await g.spin(2);
-// v1.535 (Found in play, v1.527): Raking Season on a fresh save was a walkover (a bot won 23 of 24 rounds): the street
+// v1.538 (Found in play, v1.527): Raking Season on a fresh save was a walkover (a bot won 23 of 24 rounds): the street
 // filled your side with AKs and MP5s and theirs with shotguns and a MAC-10. The kids filling the two sides are evened up
 // by reach: no kid filling yours reaches 10 m past one filling theirs, in Raking Season or any team match
 const even = await page.evaluate(() => {

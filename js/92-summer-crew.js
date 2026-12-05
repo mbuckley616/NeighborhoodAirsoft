@@ -902,7 +902,7 @@ function crewSides(id, crew, fielded, alliesN, foeN, turned) {
   crewEvenFill(ourFill, them.filter(es => es.crewFill));
   return out.concat(them);
 }
-// v1.535 (Found in play, v1.527: Raking Season a walkover, 23 of 24 rounds): the street's kids who make up the numbers
+// v1.538 (Found in play, v1.527: Raking Season a walkover, 23 of 24 rounds): the street's kids who make up the numbers
 // on both sides are evened up by their guns' reach. The street's own kids go to their side first, so where both sides
 // need kids their side took the street's shotguns and MAC-10s and yours the wider pool's AKs and MP5s. While a kid filling
 // your side carries a gun that reaches 10 m or more past one filling theirs, the longest of yours and the shortest of
