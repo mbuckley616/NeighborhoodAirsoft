@@ -7,6 +7,14 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Answered
 
+- **Blocker — both builder lanes are out of work (producer, 2026-12-04)**
+  Both builders finished the audit's D.104–D.111 and had nothing left they could take; the critic's next run is Monday.
+  A) Builders play the week's open checks themselves: the producer files the week's devlog "Still open" checks as section C
+     items by lane, and each builder plays them headless and fixes what it finds _(recommended)_
+  B) Michael plays this weekend's build and leaves notes on the control room
+  C) Wait for Monday's critic run
+  Michael: **A) Builders play the week's open checks themselves** (control room, 2026-12-05). Filed as backlog C.9–C.14.
+
 - **Winnmark's three solo defends: your crew watches, or holds with you? (play builder, 2026-12-04; v1.524's Still open)**
   Since v1.524 (audit 2, your A) every match is Crew, Callout or Everybody for themselves. Winnmark's three solo defends,
   The Treehouse, the Cul-de-Sac and Last Stand, became callouts once you have a crew: "your crew watches from the curb",
