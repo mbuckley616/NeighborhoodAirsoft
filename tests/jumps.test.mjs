@@ -1,0 +1,63 @@
+// v1.528 (backlog D.112, docs/jump-ins.md): jump-in links. `?jump=<id>` on the address stands you in that match (or on that
+// screen) within seconds, on a profile kept in memory: the real save reads the same before and after. This suite opens
+// the named extras, a match with every option, the list, and the first half of the scenario ids by their links;
+// jumps-2 opens the second half. Each match is stepped 2 s with g.spin and must stay in play with no page error.
+import { boot, check } from './lib/game.mjs';
+export async function jumpSuite(half) {
+  const g = await boot(); const { page } = g;
+  const base = page.url().split('?')[0];
+  const SAVE = JSON.stringify({ version: 1, savedAt: 1, accSeq: 1, persist: { cash: 77, completed: { winnmark_tutorial: true } } });
+  await page.evaluate(s => localStorage.setItem('neighborhood_airsoft_save_v1', s), SAVE);
+  const go = async (q) => {
+    const t0 = Date.now();
+    await page.goto(base + q);
+    await page.waitForFunction(() => typeof Game !== 'undefined' && (Game.mode === 'scenario' || document.getElementById('jumpList').classList.contains('active')
+      || (Game.jump && !['title', 'scenario_intro', 'bedroom'].includes(Game.mode))), null, { timeout: 60000 }).catch(() => {});
+    return Object.assign(await page.evaluate(() => ({ mode: Game.mode, jump: Game.jump && Game.jump.id, gun: Game.persist.equipped.gun, crew: Game.persist.crew,
+      tod: Game.scenario.timeOfDay, banner: document.getElementById('jumpBanner').textContent, list: document.querySelectorAll('#jumpList.active .jl-row').length,
+      save: localStorage.getItem('neighborhood_airsoft_save_v1') })), { s: +((Date.now() - t0) / 1000).toFixed(1) });
+  };
+  const ids = await page.evaluate(() => Object.keys(SCENARIOS));
+  const mine = ids.filter((_, i) => (i % 2) === (half - 1));
+  if (half === 1) {
+    const extras = await page.evaluate(() => Object.keys(JUMPS));
+    // the lobby hosts a room: a stub link, as tests/online-lobby does, so no network is asked for
+    const want = { 'first-night': 'mirror', shop: 'shop', workbench: 'workbench', mirror: 'mirror', map: 'map', phone: 'modal', lobby: 'modal' };
+    const got = {};
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      Net.makeTransport = (role, code, h) => { Promise.resolve().then(() => h.ready(code)); return { send: () => {}, drop: () => {}, voice: () => {}, close: () => {} }; };
+    }));
+    for (const x of extras) got[x] = await go('?jump=' + x);
+    got.lobby.room = await page.evaluate(() => !!document.getElementById('netLobby') && Net.active && Net.role === 'host');
+    console.log('   extras', JSON.stringify(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, [v.mode, v.s]]))));
+    check('every named extra opens its screen, with the banner, in under ten seconds',
+      extras.length === 7 && extras.every(x => got[x].mode === want[x] && got[x].jump === x && /^JUMP · /.test(got[x].banner) && got[x].s < 10) && got.lobby.room, got);
+    const o = await go('?jump=hollow_big_battle&gun=ak47&crew=eric,sean&time=night&lives=4&q=Is%20it%20fair%3F');
+    const lives = await page.evaluate(() => (Game.scenario.enemies || []).filter(e => e.team !== 'player').map(e => e.lives));
+    console.log('   options', JSON.stringify(o), JSON.stringify(lives));
+    check('a match link with options: in play, the AK in hand, Eric and Sean in, at night, 4 lives each, the question in the banner',
+      o.mode === 'scenario' && o.jump === 'hollow_big_battle' && o.gun === 'ak47' && o.crew.join() === 'eric,sean' && o.tod === 'night'
+      && lives.length > 0 && lives.every(n => n === 4) && /Is it fair\?/.test(o.banner), { o, lives });
+    const l = await go('?jump'), bad = await go('?jump=no_such_thing');
+    check('?jump alone lists every extra and every match; an unknown id lists them too', l.list === 7 + ids.length && bad.list === l.list, { l: l.list, bad: bad.list });
+    // a jump's match won: the result shows, nothing is saved
+    await go('?jump=winnmark_seth_house');
+    const w = await page.evaluate(() => { endScenario('win');   // the result's autosave runs here
+      const r = saveGame(); return { mode: Game.mode, r, save: localStorage.getItem('neighborhood_airsoft_save_v1') }; });
+    check('a jumped match won: its result shows, and the autosave and saveGame both leave the real save byte for byte what it was',
+      w.mode === 'result' && w.save === SAVE && w.r.ok === false, w);
+  }
+  const bad = [], slow = [];
+  for (const id of mine) {
+    const r = await go('?jump=' + id);
+    const m = r.mode === 'scenario' ? await g.spin(120) : r.mode;
+    if (r.mode !== 'scenario' || r.jump !== id || !['scenario', 'result'].includes(m) || r.save !== SAVE) bad.push({ id, r, m });
+    if (r.s > 10) slow.push([id, r.s]);
+  }
+  console.log(`   ${mine.length} matches by link; slow: ${JSON.stringify(slow)}`);
+  check(`each of ${mine.length} scenario ids by its link is in play and runs 2 s, the save untouched`, mine.length > 40 && bad.length === 0, bad.slice(0, 5));
+  check('each stands the player in its match within ten seconds', slow.length === 0, slow);
+  check('no page errors', g.errs.length === 0, g.errs.slice(0, 5));
+  await g.close();
+}
+if (/jumps\.test\.mjs$/.test(process.argv[1] || '')) await jumpSuite(1);

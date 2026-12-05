@@ -65,4 +65,10 @@ window.addEventListener('load', () => setTimeout(() => {
 // Start render loop immediately (title screen renders nothing but stays warm)
 Game.clock.start();
 tick();
+// v1.528 (D.112): a jump-in link (`?jump=<id>`, 64-scenario-flow) goes straight there once the page has loaded
+window.addEventListener('load', () => {
+  const jp = jumpParams();
+  if (!jp) return;
+  try { if (jp.id) jumpTo(jp.id, jp); else showJumpList(); } catch (e) { console.warn('jump', e); showJumpList(jp.id); }
+});
 

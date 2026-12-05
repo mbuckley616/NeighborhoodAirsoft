@@ -1561,3 +1561,112 @@ function endScenario(outcome) {
   card.classList.add('active');
   autoSave();   // v1.218 (D.29): the match's pay, unlocks and stats are saved as the result shows, not only back home
 }
+
+// === v1.528 (backlog D.112, Michael, chat, 5 Dec: "if we can add 'jump-in' links that would be HUGE"; docs/jump-ins.md) ===
+// JUMP-IN LINKS. `?jump=<scenario id>` on the page's address stands you in that match within seconds, past its lock, the
+// title, the opening cards and the briefing; `?jump=<extra>` opens one screen (JUMPS below); `?jump` alone lists them all.
+// Options ride on the address: `&gun=<id>`, `&crew=all|none|eric,sean`, `&time=day|night`, `&lives=<n>`, `&q=<the
+// question being asked>` for the banner. It is the tests' own door (tests/lib/game.mjs's g.scenario) in the game.
+// A jump runs on a fresh profile with every match won, kept in memory only: `Game.jump` stops saveGame and the wipe of
+// deleteSaveAndReset, so the player's real save reads the same before and after. Match play draws from a seed fixed
+// by the jump's id, so two looks at one link see the same match. Backspace reloads the link (the jump again).
+const JUMPS = {
+  'first-night': { name: 'A new game: the opening cards, the mirror, the room', fresh: true,
+    go: () => { enterBedroom(); openMirror(); openStoryCards(); } },
+  shop: { name: 'The shop', go: () => { enterBedroom(); openShop(); } },
+  workbench: { name: 'The workbench', go: () => { enterBedroom(); openWorkbench(); } },
+  mirror: { name: 'The bathroom mirror', go: () => { enterBedroom(); openMirror(); } },
+  map: { name: 'The map', go: () => { enterBedroom(); openMap(); } },
+  phone: { name: 'The phone', go: () => { enterBedroom(); openPhone(); } },
+  lobby: { name: 'The online lobby (you host a room)', go: () => {
+    enterBedroom(); openPickupBoard(); Object.assign(pickupState, { map: 'winnmark', size: 3, lives: 3, clock: 0, tod: 'day' });
+    document.getElementById('pickupOnlineBtn').click(); Net.name = Net.name || 'Mike'; netHost(); } },
+};
+// The address's options, read once: { id, gun, crew, time, lives, q } or null when there is no `jump` at all
+function jumpParams(search) {
+  let p;
+  try { p = new URLSearchParams(search != null ? search : location.search); } catch (e) { return null; }
+  if (!p.has('jump')) return null;
+  const n = parseInt(p.get('lives'), 10);
+  return { id: (p.get('jump') || '').trim(), gun: p.get('gun') || null, crew: p.get('crew'), time: p.get('time'),
+    lives: n > 0 ? Math.min(n, 99) : null, q: p.get('q') || '' };
+}
+// The in-memory profile a jump plays on: a fresh one, every match won (so the map, the zones and the ladder are open),
+// the whole crew in unless `crew` says otherwise, cash and BBs to spare, and the gun asked for in hand
+function jumpProfile(opts) {
+  Game.jump = Object.assign({}, opts);
+  Game._saveEnabled = false;
+  Game.persist = JSON.parse(JSON.stringify(DEFAULT_PERSIST));
+  _accInstanceSeq = 1;
+  if (opts.fresh) return;   // a new game's first night is a new game
+  for (const [id, sc] of Object.entries(SCENARIOS)) if (!sc.tutorial && !sc.pickup) Game.persist.completed[id] = true;
+  isScenarioUnlocked = () => true;   // as the tests' g.scenario; scenarioUnlockedForResult keeps the real rule
+  const crew = (opts.crew == null || opts.crew === '' || opts.crew === 'all') ? CREW_ROSTER.slice()
+    : opts.crew === 'none' ? [] : String(opts.crew).toLowerCase().split(/[,\s]+/).filter(k => CREW_ROSTER.includes(k));
+  Game.persist.crew = crew;
+  Game.persist.cash = 5000; Game.persist.bag = 5000;
+  if (opts.gun && GUN_MAGS[opts.gun]) {
+    Game.persist.cash += (GUN_MAGS[opts.gun].price || 0);
+    buyGun(opts.gun);
+    Game.persist.loadoutSlots[0] = { kind: 'gun', refId: opts.gun };
+  }
+}
+// Go: a scenario id or a JUMPS extra. Returns false (and shows the list) for an id that is neither.
+function jumpTo(id, opts = {}) {
+  const extra = JUMPS[id], sc = SCENARIOS[id];
+  if (!extra && !sc) { showJumpList(id); return false; }
+  hideAllMenus();
+  initAudio();
+  jumpProfile(Object.assign({ id }, opts, { fresh: !!(extra && extra.fresh) }));
+  _gameRng = _mulberry32(_hashStringToSeed('jump|' + id));   // the match plays the same way on every look
+  jumpBanner(extra ? extra.name : (sc.scenarioName || sc.name || id), opts.q);
+  if (extra) { extra.go(); return true; }
+  if (opts.time === 'day' || opts.time === 'night' || opts.lives) {
+    const o = {};
+    if (opts.time === 'day' || opts.time === 'night') o.timeOfDay = opts.time;
+    if (opts.lives) { o.npcLives = opts.lives; o.playerLives = opts.lives; }
+    SCENARIOS[id] = Object.assign({}, sc, o);   // in memory for this visit only, as the rest of the jump
+  }
+  enterBedroom();
+  enterScenario(id);
+  // BEGIN as soon as the briefing has the field ready (it shows once the build is done)
+  const t0 = performance.now();
+  const press = () => {
+    const b = document.getElementById('introBeginBtn');
+    if (Game.mode !== 'scenario_intro') return;
+    if (b && b.offsetParent !== null && !b.disabled) { b.click(); return; }
+    if (performance.now() - t0 < 60000) setTimeout(press, 50);
+  };
+  press();
+  return true;
+}
+// The banner across the top for six seconds: what this is, the build, and the question
+function jumpBanner(name, q) {
+  const el = document.getElementById('jumpBanner'); if (!el) return;
+  const ver = (document.querySelector('#titleScreen .version') || {}).textContent || '';
+  el.textContent = '';
+  const a = document.createElement('div'); a.className = 'jb-name'; a.textContent = `JUMP · ${name}${ver ? ' · ' + ver : ''}`; el.appendChild(a);
+  if (q) { const b = document.createElement('div'); b.className = 'jb-q'; b.textContent = q; el.appendChild(b); }
+  const c = document.createElement('div'); c.className = 'jb-key'; c.textContent = 'Backspace: start this jump again'; el.appendChild(c);
+  el.classList.add('show');
+  clearTimeout(jumpBanner._t); jumpBanner._t = setTimeout(() => el.classList.remove('show'), 6000);
+}
+// `?jump` alone (or an id that is not one): every jump as a button, the extras first, then each match by its id
+function showJumpList(bad) {
+  const el = document.getElementById('jumpList'); if (!el) return;
+  const link = id => { const p = new URLSearchParams(location.search); p.set('jump', id); return '?' + p.toString(); };
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const row = (id, name) => `<a class="jl-row" href="${esc(link(id))}"><b>${esc(id)}</b><span>${esc(name)}</span></a>`;
+  el.innerHTML = `<div class="jl-head">Jump in${bad ? ` <span class="jl-bad">(no jump called “${esc(bad)}”)</span>` : ''}</div>`
+    + `<div class="jl-sub">Screens</div>` + Object.entries(JUMPS).map(([id, j]) => row(id, j.name)).join('')
+    + `<div class="jl-sub">Matches</div>` + Object.entries(SCENARIOS).map(([id, s]) => row(id, s.scenarioName || s.name || '')).join('')
+    + `<div class="jl-sub">Add &amp;gun=… &amp;crew=all|none|eric,sean &amp;time=day|night &amp;lives=N to a link</div>`;
+  el.classList.add('active');
+}
+// Backspace in a jump goes again: the same link, loaded afresh
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Backspace' || !Game.jump || e.repeat) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  e.preventDefault();
+  location.reload();
+});

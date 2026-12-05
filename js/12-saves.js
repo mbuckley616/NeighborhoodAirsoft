@@ -43,6 +43,7 @@ function hasSaveGame() {
 
 // Serialize the current profile to localStorage. Returns {ok, reason?}.
 function saveGame() {
+  if (Game.jump) return { ok: false, reason: 'jump' };   // v1.528 (D.112): a jump-in link plays on a profile in memory, never the save
   try {
     const payload = {
       version: SAVE_VERSION,
@@ -114,7 +115,7 @@ function autoSave() {
 
 // Wipe the save and reset the in-memory profile to a fresh start.
 function deleteSaveAndReset() {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  if (!Game.jump) try { localStorage.removeItem(SAVE_KEY); } catch (e) {}   // v1.528 (D.112): nor wipe it
   Game.persist = JSON.parse(JSON.stringify(DEFAULT_PERSIST));
   _accInstanceSeq = 1;
   Game._saveEnabled = false;   // back to "haven't opted in" until next deliberate save
