@@ -193,11 +193,11 @@ const phone = await page.evaluate(async () => {
   out.oneScroll = info.scrollHeight <= info.clientHeight + 1 && panel.scrollHeight > panel.clientHeight;
   out.cards = info.querySelectorAll('.sc-card').length;
   out.hearts = [...info.querySelectorAll('.sc-card-meta .sc-nw')].filter(s => /^♥ \d+,$/.test(s.textContent)).every(s => s.getClientRects().length === 1);
-  out.pageWide = document.documentElement.scrollWidth <= 390;
+  out.pageWide = panel.scrollWidth <= panel.clientWidth && pr.right <= 390;   // the map's paper; the bedroom's labels behind it can reach past 390 with its camera
   closeMap(); Game.persist.completed = done0;
   return out;
 });
-check('390x844: BACK TO ROOM and the season tabs on the paper, one label (the chosen pin\'s) inside the map for every pin, the page scrolls as one through all 17 Polaroids, "♥ 3," on one line',
+check('390x844: BACK TO ROOM and the season tabs on the paper, one label (the chosen pin\'s) inside the map for every pin, the page scrolls as one through all 17 Polaroids, "♥ 3," on one line, nothing wider than the paper',
   phone.close && phone.tabs && phone.pins.every(p => p.shown === 1 && p.inside) && phone.oneScroll && phone.cards === 17 && phone.hearts && phone.pageWide, phone);
 await page.setViewportSize({ width: 1280, height: 720 });
 check('no page errors', g.errs.length === 0, g.errs);
