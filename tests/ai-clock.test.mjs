@@ -54,12 +54,21 @@ for (let r = 0; r < 3; r++) {
       if (d.health > 0 && d._hasLOSNow) { losSecs += 1 / 60; if (d.state === 'peeking' || d.state === 'shooting') upSecs += 1 / 60; }
     }
     spawnEnemyBB = o; applyBBHit = orig; performance.now = pn;
-    return { fired, losSecs: +losSecs.toFixed(1), upSecs: +upSecs.toFixed(1), at: [+d.pos.x.toFixed(1), +d.pos.z.toFixed(1)] };
+    // tests fix-up (red on main, 5 Dec, 3 of 3 runs): since v1.514 a tagged Devon walks to his side's base behind the
+    // doorway (Michael: A, audit 1), not to his post, and on his way back takes a shot where one presents itself (the
+    // deploy's reactive bail), so a round can end with him 3-7 m behind the doorway. "Holds the doorway" is now: within
+    // 4 m of the line from his post to his base, the stockroom corridor he plays along, not out in the aisles
+    const a = d._deployAnchor || d.anchorPos, b = d._respawnPos || a;
+    const abx = b.x - a.x, abz = b.z - a.z, L2 = abx * abx + abz * abz || 1;
+    const u = Math.max(0, Math.min(1, ((d.pos.x - a.x) * abx + (d.pos.z - a.z) * abz) / L2));
+    const offPath = Math.hypot(d.pos.x - (a.x + abx * u), d.pos.z - (a.z + abz * u));
+    return { fired, losSecs: +losSecs.toFixed(1), upSecs: +upSecs.toFixed(1), at: [+d.pos.x.toFixed(1), +d.pos.z.toFixed(1)],
+      post: [+a.x.toFixed(1), +a.z.toFixed(1)], base: [+b.x.toFixed(1), +b.z.toFixed(1)], offPath: +offPath.toFixed(1) };
   }));
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
   await g.spin(60);
 }
 console.log('  Devon, wall clock 5x:', JSON.stringify(rounds));
 check('Lights Out: with the wall clock racing, Devon holds the doorway and fires in every round he is up with a line for 1 s or more, and in at least one',
-  rounds.every(r => (r.upSecs < 1 || r.fired > 0) && Math.hypot(r.at[0] + 1, r.at[1] + 20) < 4) && rounds.some(r => r.fired > 0), rounds);
+  rounds.every(r => (r.upSecs < 1 || r.fired > 0) && r.offPath < 4 && Math.hypot(r.post[0] + 1, r.post[1] + 20) < 0.5) && rounds.some(r => r.fired > 0), rounds);
 await g.close();
