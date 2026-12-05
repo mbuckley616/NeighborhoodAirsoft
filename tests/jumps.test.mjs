@@ -22,16 +22,31 @@ export async function jumpSuite(half) {
   if (half === 1) {
     const extras = await page.evaluate(() => Object.keys(JUMPS));
     // the lobby hosts a room: a stub link, as tests/online-lobby does, so no network is asked for
-    const want = { 'first-night': 'mirror', shop: 'shop', workbench: 'workbench', mirror: 'mirror', map: 'map', phone: 'modal', lobby: 'modal' };
+    const want = { 'first-night': 'mirror', shop: 'shop', workbench: 'workbench', mirror: 'mirror', map: 'map', phone: 'modal', lobby: 'modal', 'ctf-hold': 'scenario' };   // v1.531: ctf-hold
     const got = {};
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
       Net.makeTransport = (role, code, h) => { Promise.resolve().then(() => h.ready(code)); return { send: () => {}, drop: () => {}, voice: () => {}, close: () => {} }; };
     }));
-    for (const x of extras) got[x] = await go('?jump=' + x);
-    got.lobby.room = await page.evaluate(() => !!document.getElementById('netLobby') && Net.active && Net.role === 'host');
-    console.log('   extras', JSON.stringify(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, [v.mode, v.s]]))));
+    for (const x of extras) {
+      got[x] = await go('?jump=' + x);
+      if (x === 'lobby') got.lobby.room = await page.evaluate(() => !!document.getElementById('netLobby') && Net.active && Net.role === 'host');
+    }
+    console.log('   extras', JSON.stringify(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, [v.mode, v.jump, v.s, v.banner.slice(0, 12)]]))));
     check('every named extra opens its screen, with the banner, in under ten seconds',
-      extras.length === 7 && extras.every(x => got[x].mode === want[x] && got[x].jump === x && /^JUMP · /.test(got[x].banner) && got[x].s < 10) && got.lobby.room, got);
+      extras.length === 8 && extras.every(x => got[x].mode === want[x] && got[x].jump === x && /^JUMP · /.test(got[x].banner) && got[x].s < 10) && got.lobby.room, got);
+    // v1.531 (D.114): ctf-hold is Flags on Bellfield, you tagged short of your flag: you walk in and are held there
+    await go('?jump=ctf-hold');
+    const h0 = await page.evaluate(() => ({ home: !!Game.player._goingHome, id: Game.scenario.active }));
+    await page.evaluate(() => { Game.mouse.locked = true; Game.keys.KeyW = true; });   // facing the flag: walk in
+    await g.spin(240);
+    await page.evaluate(() => { Game.keys.KeyW = false; });
+    const h1 = await page.evaluate(() => ({ home: !!Game.player._goingHome, hold: +(Game.player._holdT || 0).toFixed(1) }));
+    check('ctf-hold: Flags on Bellfield, you tagged and walking to your flag, then held there', h0.home && h0.id === 'bellfield_ctf' && !h1.home && h1.hold > 4 && h1.hold <= 10, { h0, h1 });
+    // &demo: a few seconds of input once the match is up (forward, then stop)
+    await go('?jump=winnmark_seth_house&demo');
+    await page.waitForFunction(() => Game.keys.KeyW === true, null, { timeout: 5000 }).catch(() => {});
+    const d = await page.evaluate(() => ({ w: Game.keys.KeyW, locked: Game.mouse.locked }));
+    check('&demo holds forward once the match is up', d.w === true && d.locked, d);
     const o = await go('?jump=hollow_big_battle&gun=ak47&crew=eric,sean&time=night&lives=4&q=Is%20it%20fair%3F');
     const lives = await page.evaluate(() => (Game.scenario.enemies || []).filter(e => e.team !== 'player').map(e => e.lives));
     console.log('   options', JSON.stringify(o), JSON.stringify(lives));
@@ -39,7 +54,7 @@ export async function jumpSuite(half) {
       o.mode === 'scenario' && o.jump === 'hollow_big_battle' && o.gun === 'ak47' && o.crew.join() === 'eric,sean' && o.tod === 'night'
       && lives.length > 0 && lives.every(n => n === 4) && /Is it fair\?/.test(o.banner), { o, lives });
     const l = await go('?jump'), bad = await go('?jump=no_such_thing');
-    check('?jump alone lists every extra and every match; an unknown id lists them too', l.list === 7 + ids.length && bad.list === l.list, { l: l.list, bad: bad.list });
+    check('?jump alone lists every extra and every match; an unknown id lists them too', l.list === 8 + ids.length && bad.list === l.list, { l: l.list, bad: bad.list });
     // a jump's match won: the result shows, nothing is saved
     await go('?jump=winnmark_seth_house');
     const w = await page.evaluate(() => { endScenario('win');   // the result's autosave runs here

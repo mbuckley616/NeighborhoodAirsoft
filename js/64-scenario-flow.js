@@ -1581,7 +1581,26 @@ const JUMPS = {
   lobby: { name: 'The online lobby (you host a room)', go: () => {
     enterBedroom(); openPickupBoard(); Object.assign(pickupState, { map: 'winnmark', size: 3, lives: 3, clock: 0, tod: 'day' });
     document.getElementById('pickupOnlineBtn').click(); Net.name = Net.name || 'Mike'; netHost(); } },
+  // v1.531 (D.114, the backfill's "Waiting at your flag"): Flags on Bellfield with you just tagged 6 m out from your flag
+  // stand, so you walk the last of the way and wait out capture the flag's 10 s hold beside your own flag (v1.518).
+  // (The backfill called it the Pickup Game's; the Pickup Game has no flags: the hold is capture the flag's.)
+  'ctf-hold': { name: 'Flags on Bellfield: tagged, the walk to your flag and its 10 s hold', scenario: 'bellfield_ctf',
+    after: () => {
+      const P = Game.player, home = Game.scenario.playerHome || Game.scenario.playerStart.pos;
+      const mid = new THREE.Vector3(-home.x, 0, -home.z).normalize();
+      P.pos.x = home.x + mid.x * 6; P.pos.z = home.z + mid.z * 6;
+      P.yaw = Math.atan2(mid.x, mid.z); P.pitch = 0;   // facing your flag: W walks you in
+      P._graceT = 0; P.hitsTaken = P.maxHits - 1;
+      applyBBHit({ team: 'enemy', canDamage: true }, P);
+    } },
 };
+// v1.531 (D.114): `&demo` plays a few seconds of input once the match is up, for the desktop runner's clip (docs/jump-ins.md):
+// a jump's own `demo`, else walk forward 3 s and stop. Each step is [seconds from the start, key code, down].
+const JUMP_DEMO = [[0.5, 'KeyW', true], [3.5, 'KeyW', false]];
+function jumpDemo(steps) {
+  Game.mouse.locked = true;   // the keys move you only while the mouse is held (a click takes the real lock)
+  for (const [at, code, down] of steps) setTimeout(() => { if (Game.mode === 'scenario') Game.keys[code] = !!down; }, at * 1000);
+}
 // The address's options, read once: { id, gun, crew, time, lives, q } or null when there is no `jump` at all
 function jumpParams(search) {
   let p;
@@ -1589,7 +1608,7 @@ function jumpParams(search) {
   if (!p.has('jump')) return null;
   const n = parseInt(p.get('lives'), 10);
   return { id: (p.get('jump') || '').trim(), gun: p.get('gun') || null, crew: p.get('crew'), time: p.get('time'),
-    lives: n > 0 ? Math.min(n, 99) : null, q: p.get('q') || '' };
+    lives: n > 0 ? Math.min(n, 99) : null, q: p.get('q') || '', demo: p.has('demo') };
 }
 // The in-memory profile a jump plays on: a fresh one, every match won (so the map, the zones and the ladder are open),
 // the whole crew in unless `crew` says otherwise, cash and BBs to spare, and the gun asked for in hand
@@ -1620,12 +1639,13 @@ function jumpTo(id, opts = {}) {
   jumpProfile(Object.assign({ id }, opts, { fresh: !!(extra && extra.fresh) }));
   _gameRng = _mulberry32(_hashStringToSeed('jump|' + id));   // the match plays the same way on every look
   jumpBanner(extra ? extra.name : (sc.scenarioName || sc.name || id), opts.q);
-  if (extra) { extra.go(); return true; }
+  if (extra && !extra.scenario) { extra.go(); return true; }
+  if (extra) id = extra.scenario;   // v1.531: an extra that is a match set up a certain way
   if (opts.time === 'day' || opts.time === 'night' || opts.lives) {
     const o = {};
     if (opts.time === 'day' || opts.time === 'night') o.timeOfDay = opts.time;
     if (opts.lives) { o.npcLives = opts.lives; o.playerLives = opts.lives; }
-    SCENARIOS[id] = Object.assign({}, sc, o);   // in memory for this visit only, as the rest of the jump
+    SCENARIOS[id] = Object.assign({}, SCENARIOS[id], o);   // in memory for this visit only, as the rest of the jump
   }
   enterBedroom();
   enterScenario(id);
@@ -1633,8 +1653,12 @@ function jumpTo(id, opts = {}) {
   const t0 = performance.now();
   const press = () => {
     const b = document.getElementById('introBeginBtn');
-    if (Game.mode !== 'scenario_intro') return;
-    if (b && b.offsetParent !== null && !b.disabled) { b.click(); return; }
+    if (Game.mode === 'scenario') {   // v1.531: in play: the extra's setup, then the demo if asked
+      if (extra && extra.after) extra.after();
+      if (opts.demo) jumpDemo(extra && extra.demo || JUMP_DEMO);
+      return;
+    }
+    if (b && b.offsetParent !== null && !b.disabled && !press.begun) { press.begun = true; b.click(); }
     if (performance.now() - t0 < 60000) setTimeout(press, 50);
   };
   press();
@@ -1660,7 +1684,7 @@ function showJumpList(bad) {
   el.innerHTML = `<div class="jl-head">Jump in${bad ? ` <span class="jl-bad">(no jump called “${esc(bad)}”)</span>` : ''}</div>`
     + `<div class="jl-sub">Screens</div>` + Object.entries(JUMPS).map(([id, j]) => row(id, j.name)).join('')
     + `<div class="jl-sub">Matches</div>` + Object.entries(SCENARIOS).map(([id, s]) => row(id, s.scenarioName || s.name || '')).join('')
-    + `<div class="jl-sub">Add &amp;gun=… &amp;crew=all|none|eric,sean &amp;time=day|night &amp;lives=N to a link</div>`;
+    + `<div class="jl-sub">Add &amp;gun=… &amp;crew=all|none|eric,sean &amp;time=day|night &amp;lives=N &amp;demo to a link</div>`;
   el.classList.add('active');
 }
 // Backspace in a jump goes again: the same link, loaded afresh
