@@ -5,7 +5,16 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
-_(none)_
+- **Flags on Bellfield: how long the hold at base (builder, 2026-12-06; v1.546, backlog D.123)**
+  Your playtest of "Waiting at your flag" said the 10 s hold "feels like too much time / not right", and that their flag
+  sat on their spawn. v1.546 moved both flags about 10 m up the street from each side's start, so a tagged kid now waits
+  out his hold at his start, not on his flag, and walks back up to defend it. The 10 s is your number from D.47 ("You
+  cannot move or shoot after you get back to your base for 10 seconds"), so the builder left it for you. A tag already
+  costs the walk home before the hold starts (from your flag to your base 9.5 m, about 3 s).
+  A) 5 s: with the walk, about 8 s out of the fight a tag _(recommended: half the wait, and the walk still makes a tag
+     cost something)_
+  B) 7 s
+  C) Keep 10 s now that the flag is off the base; look again after a playtest (jump: `ctf-hold`)
 
 ## Answered
 
