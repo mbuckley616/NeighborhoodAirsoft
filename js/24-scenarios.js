@@ -2230,7 +2230,8 @@ const SCENARIO_BASES = {
   // ground out of every crew post's sight (v1.534: at (101.5, 57) your crew tagged them 0.9 s after each comeback)
   winnmark_defend_treehouse:{                               enemy: { x: 85.5, z: 42 } },
   fall_wk_wingman:          { player: { x: 130, z: 0 },     enemy: { x: 70.5, z: 21.5 } },
-  winter_wk_treehouse:      {                               enemy: { x: 100, z: 58 } },
+  // v1.547 (backlog 124, Michael: A, 6 Dec): the winter copy's attackers' base moved to the summer's spot, as v1.536
+  winter_wk_treehouse:      {                               enemy: { x: 85.5, z: 42 } },
   // Bunratty Court
   bunratty_team_2v1:        { player: { x: -22, z: -1.5 },  enemy: { x: 19.5, z: 0.5 } },
   bunratty_team_2v2:        { player: { x: -22, z: -1 },    enemy: { x: 20, z: 1 } },
