@@ -34,7 +34,7 @@ const PICKUP_CLOCKS = [0, 180, 300, 600];
 // It holds for the pickup match only; the ladder's matches always go by the date.
 const PICKUP_HOLIDAYS = ['date', 'halloween', 'none'];
 const PICKUP_HOLIDAY_LABELS = { date: 'By the date', halloween: 'Halloween', none: 'Off' };
-const pickupState = { map: 'winnmark', mode: 'teams', size: 2, ways: 4, tod: 'day', lives: 3, clock: 0, holiday: 'date', ours: null, theirs: null, ffaKids: null };
+const pickupState = { map: 'winnmark', mode: 'teams', size: 2, ways: 4, tod: 'day', lives: 3, clock: 0, holiday: 'date', ours: null, theirs: null, ffaKids: null, weapons: 'own' };   // v1.545: weapons, the online room's rule
 function pickupMapsOpen() { return PICKUP_MAPS.filter(m => isZoneUnlocked(m.zone)); }
 // The most a side can be on a map: its template's allies plus you, against its enemies, at most four
 function pickupMaxSize(m) {
@@ -462,7 +462,8 @@ function netHostOpts() {
   pickupState.map = m.key;
   pickupState.size = Math.max(most, 1, Math.min(pickupMaxSize(m), pickupState.size));
   Net.opts = { map: m.key, mode: 'teams', size: pickupState.size, tod: pickupState.tod === 'night' ? 'night' : 'day',
-    lives: PICKUP_LIVES.includes(pickupState.lives) ? pickupState.lives : 3, clock: PICKUP_CLOCKS.includes(pickupState.clock) ? pickupState.clock : 0 };
+    lives: PICKUP_LIVES.includes(pickupState.lives) ? pickupState.lives : 3, clock: PICKUP_CLOCKS.includes(pickupState.clock) ? pickupState.clock : 0,
+    weapons: netWeaponRule(pickupState.weapons).key };   // v1.545 (D.121)
   return Net.opts;
 }
 // Each side's kids: kids of this street, none on both sides, as many as the side has empty slots; a side short of
@@ -646,13 +647,27 @@ const NET_MAP_LINES = {
   store: 'Inside the store after close: the aisles, the checkouts and the stockroom.',
 };
 const NET_GAME_TYPES = [{ key: 'teams', name: 'Team Battle', line: 'Two sides, lives each, back to your base when you’re tagged.' }];
+// v1.545 (backlog D.121, Michael, playtest "The online lobby", 5 Dec: "options for weapon restrictions - can you bring your
+// own, or does everyone get pistols, or does everyone get automatics, or does only one player per team get a 'power
+// weapon'"): the room's weapons rule, set under OPTIONS. Bring your own is the room as it was. Otherwise every person and
+// kid in the match carries the rule's gun, the same for all so it is even: the Electric Pistol (no rack between shots),
+// the MP5, or with a power weapon one player a side, drawn at START among that side's people (a kid when it has none),
+// carries the M60 and everyone else the Electric Pistol. Your own gun is lent back to you after the match: the rule's gun
+// is in your hand for the match only and never bought or saved.
+const NET_WEAPON_RULES = [
+  { key: 'own',     name: 'Bring your own', short: 'Own guns',   line: 'Everyone brings the gun they carry; the kids carry theirs.' },
+  { key: 'pistols', name: 'Pistols',        short: 'Pistols',    line: 'Everyone gets the Electric Pistol, kids too.', gun: 'epistol' },
+  { key: 'autos',   name: 'Automatics',     short: 'Automatics', line: 'Everyone gets an MP5, kids too.', gun: 'mp5' },
+  { key: 'power',   name: 'Power weapon',   short: 'Power weapon', line: 'One player a side, drawn at START, gets the M60; the rest the Electric Pistol.', gun: 'epistol', power: 'm60' },
+];
+function netWeaponRule(key) { return NET_WEAPON_RULES.find(r => r.key === key) || NET_WEAPON_RULES[0]; }
 // The map's card colour while it has no picture: a hue from its key, so each place keeps its own
 function netMapHue(key) { let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
-function netMapThumbHTML(m, big) {
-  return `<div class="lb-thumb${big ? ' big' : ''}" data-shot="${m.template}" style="--lb-hue:${netMapHue(m.key)}"><span class="lb-thumb-name">${m.name}</span></div>`;
+function netMapThumbHTML(m, big) {   // v1.545 (D.121): the picture is taken at the room's time of day
+  return `<div class="lb-thumb${big ? ' big' : ''}" data-shot="${m.template}" data-tod="${Net.opts && Net.opts.tod === 'night' ? 'night' : 'day'}" style="--lb-hue:${netMapHue(m.key)}"><span class="lb-thumb-name">${m.name}</span></div>`;
 }
-function netOptionsText(o) {
-  return `${o.size}v${o.size} · ${o.tod === 'night' ? 'Night' : 'Day'} · ${o.lives === 1 ? '1 life' : o.lives + ' lives'} · ${o.clock ? pickupClockText(o.clock) + ' clock' : 'no clock'}`;
+function netOptionsText(o) {   // v1.545 (D.121): day or night has its own row now, before the map; the weapons rule here
+  return `${o.size}v${o.size} · ${o.lives === 1 ? '1 life' : o.lives + ' lives'} · ${o.clock ? pickupClockText(o.clock) + ' clock' : 'no clock'} · ${netWeaponRule(o.weapons).short}`;
 }
 // One person or kid in the players column: his face, his name, what he is
 function netPlayerRowHTML(side, face, name, tag, me) {
@@ -678,6 +693,11 @@ function netRoomHTML() {
   let left = big('game', 'GAME', game.name);
   if (pick === 'game') left += `<div class="lb-picker" id="netPickGame">${NET_GAME_TYPES.map(g => `<button class="lb-game${g.key === o.mode ? ' on' : ''}" data-lbgame="${g.key}"><b>${g.name}</b><span>${g.line}</span></button>`).join('')}`
     + `<div class="lb-soon">More game types come online one at a time.</div></div>`;
+  // v1.545 (D.121, Michael: "the map list has day and night maps all intermixed before you even choose time of day"):
+  // day or night is chosen before the map, as its own row of two, and the map grid's pictures are taken at that time
+  left += `<div class="lb-big lb-time" id="netLb_time"><span class="lb-big-label">TIME</span><span class="lb-time-btns">`
+    + ['day', 'night'].map(t => `<button class="pk-opt lb-time-btn${o.tod === t ? ' on' : ''}" data-grp="tod" data-val="${t}"${host ? '' : ' disabled'}>${t === 'day' ? '☀ Day' : '☾ Night'}</button>`).join('')
+    + `</span></div>`;
   left += big('map', 'MAP', m.name, netMapThumbHTML(m, false));
   if (pick === 'map') {
     const shown = PICKUP_MAPS.find(k => k.key === Net.lbHover) || m;
@@ -690,10 +710,11 @@ function netRoomHTML() {
   left += big('options', 'OPTIONS', netOptionsText(o));
   if (pick === 'options') left += `<div class="lb-picker" id="netPickOptions">`
     + row('Team size', [1, 2, 3, 4].filter(n => n <= pickupMaxSize(m)).map(n => btn('size', n, `${n}v${n}`, n === o.size, n < most)).join(''))
-    + row('Time of day', btn('tod', 'day', 'Day', o.tod === 'day') + btn('tod', 'night', 'Night', o.tod === 'night'))
     + row('Lives', PICKUP_LIVES.map(n => btn('lives', n, String(n), n === o.lives)).join(''))
-    + row('Clock', PICKUP_CLOCKS.map(n => btn('clock', n, n ? pickupClockText(n) : 'Off', n === o.clock)).join('')) + '</div>';
-  if (!host) left += `<div class="pk-note" id="netMatchNote">${o.size}v${o.size} on ${m.name}, ${o.tod === 'night' ? 'after dark' : 'in the afternoon'}, ${o.lives === 1 ? 'one life' : o.lives + ' lives'} each, ${o.clock ? pickupClockText(o.clock) + ' on the clock' : 'no clock'}.</div>`;
+    + row('Clock', PICKUP_CLOCKS.map(n => btn('clock', n, n ? pickupClockText(n) : 'Off', n === o.clock)).join(''))
+    + row('Weapons', NET_WEAPON_RULES.map(r => btn('weapons', r.key, r.name, r.key === netWeaponRule(o.weapons).key)).join(''))   // v1.545 (D.121)
+    + `<div class="pk-note" id="netWeaponsLine">${netWeaponRule(o.weapons).line}</div></div>`;
+  if (!host) left += `<div class="pk-note" id="netMatchNote">${o.size}v${o.size} on ${m.name}, ${o.tod === 'night' ? 'after dark' : 'in the afternoon'}, ${o.lives === 1 ? 'one life' : o.lives + ' lives'} each, ${o.clock ? pickupClockText(o.clock) + ' on the clock' : 'no clock'}. Weapons: ${netWeaponRule(o.weapons).line}</div>`;
   // the right column: the players, side by side in their colours, then START
   const pool = pickupPool(m);
   Net.lbFaces = [];
@@ -737,7 +758,7 @@ function netLobbyDraw(body) {
   if (typeof mapShot !== 'function') return;   // D.109's shots; until then the drawn cards stay
   for (const el of lobby.querySelectorAll('.lb-thumb[data-shot]')) {
     const big = el.classList.contains('big');
-    mapShot(el.dataset.shot, { w: big ? 320 : 160, h: big ? 180 : 90, still: () => el.isConnected }).then(url => {
+    mapShot(el.dataset.shot, { w: big ? 320 : 160, h: big ? 180 : 90, tod: el.dataset.tod, still: () => el.isConnected }).then(url => {
       if (url && el.isConnected) { el.style.backgroundImage = `url(${url})`; el.classList.add('shot'); }
     }).catch(() => {});
   }
@@ -864,6 +885,7 @@ function netClose() {
   netVoiceStop(true);   // v1.370: and the browser's mic is let go
   netMmUnlist(); Net.mm.listed = false;   // v1.460: a closed room comes off the list at once
   if (Net.bagSaved != null) { Game.persist.bag = Net.bagSaved; Net.bagSaved = null; }
+  netReturnGun();   // v1.545 (D.121)
   Object.assign(Net, { active: false, role: null, phase: 'idle', people: [], lobby: null, me: null, coop: false });
   coopReset();   // v1.380 (D.73): a friend who was over is gone
   netResetMatch();
@@ -935,7 +957,7 @@ function netReceive(m, pid) {
       if (!map) return;
       Net.phase = 'lobby';
       Net.opts = { map: map.key, mode: 'teams', size: Math.max(1, Math.min(pickupMaxSize(map), o.size | 0)), tod: o.tod === 'night' ? 'night' : 'day',
-        lives: PICKUP_LIVES.includes(o.lives) ? o.lives : 3, clock: PICKUP_CLOCKS.includes(o.clock) ? o.clock : 0 };
+        lives: PICKUP_LIVES.includes(o.lives) ? o.lives : 3, clock: PICKUP_CLOCKS.includes(o.clock) ? o.clock : 0, weapons: netWeaponRule(o.weapons).key };   // v1.545
       Net.people = (Array.isArray(m.people) ? m.people : []).slice(0, NET_MAX_PEOPLE).filter(p => p && netCleanId(p.id))
         .map(p => ({ id: p.id, name: netCleanName(p.name), side: p.side === 'B' ? 'B' : 'A', look: netCleanLook(p.look), gun: netCleanGun(p.gun) }));
       const kids = m.kids || {}, pool = pickupPool(map).map(k => k.charId);
@@ -1096,6 +1118,7 @@ function netStartRoom() {
   const me = Net.people.find(p => p.id === NET_HOST_ID);
   roster.push({ id: NET_HOST_ID, side: 'A', human: true, name: netCleanName(Net.name), look: me.look, gun: me.gun,
     anchor: (spots.A[0] || spots.B[0]).anchor });   // the host stands at the map's start; the anchor only places his kid in the other games
+  netApplyWeaponRule(roster, o);   // v1.545 (D.121)
   Net.roster = roster;
   Net.people = Net.people.filter(p => !p.gone);
   const wire = roster.map(r => ({ id: r.id, side: r.side, human: !!r.human, name: r.name, look: r.look, gun: r.gun, anchor: r.anchor }));
@@ -1131,7 +1154,12 @@ function netBuildMatch() {
   sc.desc = `${NET_SIDE_NAMES[mine.side]} against ${NET_SIDE_NAMES[mine.side === 'A' ? 'B' : 'A']} on ${netMap().name}, ${o.tod === 'night' ? 'after dark' : 'in the afternoon'}` +
     (mates.length ? `, you with ${list(mates)}` : '') + (other.length ? `, against ${list(other)}` : '') + `; kids from the street fill the other spots. ` +
     `${o.lives === 1 ? 'One life' : o.lives + ' lives'} each; a tag sends you back to your start, and with none left you watch till your side is done` +
-    (o.clock ? `; more lives left at ${pickupClockText(o.clock)} wins.` : '.') + ' Nothing on the line.';
+    (o.clock ? `; more lives left at ${pickupClockText(o.clock)} wins.` : '.') + (netWeaponRule(o.weapons).gun ? ` Weapons: ${netWeaponRule(o.weapons).line}` : '') + ' Nothing on the line.';
+  const rule = netWeaponRule(o.weapons);   // v1.545 (D.121): who drew the power weapon
+  if (rule.power) {
+    const who = Net.roster.filter(r => r.gun === rule.power).map(r => r.id === Net.me ? 'you' : r.human ? r.name : (CHARACTERS[r.id] || { name: r.id }).name);
+    if (who.length) sc.desc = sc.desc.replace(/ Nothing on the line\.$/, ` The M60 went to ${list(who)}. Nothing on the line.`);
+  }
   sc.rewards = { win: 0, lose: 0 };
   sc.online = true;
   return sc;
@@ -1139,6 +1167,7 @@ function netBuildMatch() {
 function netStartMatch() {
   Net.phase = 'matched';
   netResetMatchKeepRoster();
+  netLendGun();   // v1.545 (D.121)
   netBuildMatch();
   if (document.getElementById('modalScreen').classList.contains('active')) closeModal();
   enterScenario('pickup_game');
@@ -1155,6 +1184,33 @@ function netStartMatch() {
     if (r.human) e.lives = Net.opts.lives;
     if (host) e._netPid = (Net.people.find(p => p.id === r.id) || {}).pid;
   }
+}
+// v1.545 (D.121): the room's weapons rule on the roster at START (host): every gun the rule's, and with a power weapon
+// one player a side drawn for the M60, a person when the side has one. The kids' setups carry it too.
+function netApplyWeaponRule(roster, o) {
+  const rule = netWeaponRule(o.weapons);
+  if (!rule.gun) return;
+  const give = (r, gun) => { r.gun = gun; if (r.setup) r.setup = Object.assign({}, r.setup, { weapon: gun }); };
+  for (const r of roster) give(r, rule.gun);
+  if (!rule.power) return;
+  for (const side of NET_SIDES) {
+    const mine = roster.filter(r => r.side === side), ppl = mine.filter(r => r.human), from = ppl.length ? ppl : mine;
+    if (from.length) give(from[Math.floor(Math.random() * from.length)], rule.power);
+  }
+}
+// v1.545 (D.121): in your own game the roster's gun is in your hand for the match (slot 1), and yours comes back after
+function netLendGun() {
+  const P = Game.persist, mine = Net.roster && Net.roster.find(r => r.id === Net.me);
+  if (Net.coop || !mine || !Net.opts || netWeaponRule(Net.opts.weapons).key === 'own' || !GUN_MAGS[mine.gun]) return;
+  if (!Net.gunSaved) Net.gunSaved = { gun: P.equipped.gun, slot0: P.loadoutSlots[0] ? Object.assign({}, P.loadoutSlots[0]) : null };
+  P.equipped.gun = mine.gun;
+  P.loadoutSlots[0] = { kind: 'gun', refId: mine.gun };
+}
+function netReturnGun() {
+  if (!Net.gunSaved) return;
+  Game.persist.equipped.gun = Net.gunSaved.gun;
+  Game.persist.loadoutSlots[0] = Net.gunSaved.slot0;
+  Net.gunSaved = null;
 }
 function netResetMatchKeepRoster() {
   const roster = Net.roster;
@@ -1386,7 +1442,7 @@ function netEnded(outcome) {
   Net.phase = 'over';
   netHud('');
 }
-function netRestoreBag() { if (Net.bagSaved != null) { Game.persist.bag = Net.bagSaved; Net.bagSaved = null; } }
+function netRestoreBag() { if (Net.bagSaved != null) { Game.persist.bag = Net.bagSaved; Net.bagSaved = null; } netReturnGun(); }   // v1.545: and your own gun
 function netResultCard(outcome) {
   const mySide = (Net.roster && Net.roster.find(r => r.id === Net.me) || { side: 'A' }).side;
   const others = (Net.roster || []).filter(r => r.human && r.side !== mySide).map(r => r.name);
