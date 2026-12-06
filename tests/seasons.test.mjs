@@ -117,15 +117,19 @@ check('a fall place says which place opens it', /Winnmark Court/.test(ladder.rea
 check('winter opens when the fall is won', ladder.winterShut && ladder.winterOpen);
 check("the season matches don't count in the summer's score against Seth's crew", ladder.rivalTotal0 === ladder.rivalTotal1 && ladder.rivalTotal0 > 0, ladder);
 
-// the map: no tabs in the summer; Summer and Fall once the Last Saturday is won; Fall shows the fall's places
+// the map: Fall and Winter locked in the summer (v1.544, D.120); Summer and Fall once the Last Saturday is won; Fall shows the fall's places
 const map = await page.evaluate(() => {
   isScenarioUnlocked = scenarioUnlockedForResult;
   const P = Game.persist, keep = JSON.stringify(P.completed);
-  const tabs = () => { const b = document.getElementById('mapSeasons'); return b.hidden ? [] : [...b.querySelectorAll('button')].map(x => x.dataset.season + (x.classList.contains('on') ? '*' : '')); };
+  const tabs = () => { const b = document.getElementById('mapSeasons'); return b.hidden ? [] : [...b.querySelectorAll('button')].map(x => x.dataset.season + (x.classList.contains('on') ? '*' : '') + (x.classList.contains('locked') ? '-' : '')); };
   const pin = k => document.querySelector(`#worldMap .pin[data-scenario="${k}"]`);
   const r = {};
   P.completed = {}; Game._mapZone = null; Game._mapSeason = null;
-  openMap(); r.tabsNew = tabs(); closeMap();
+  openMap(); r.tabsNew = tabs();
+  document.querySelector('#mapSeasons button[data-season="fall"]').click();   // v1.544 (D.120): a locked tab says what opens it
+  r.fallLock = document.getElementById('scenarioInfo').textContent.replace(/\s+/g, ' ').trim() + ' | ' + Game._mapSeason;
+  r.winterLock = document.querySelector('#mapSeasons button[data-season="winter"]').title;
+  closeMap();
   for (const z of ZONE_LADDER) for (const id of PIN_SCENARIO_GROUPS[z.key]) P.completed[id] = true;
   Game._mapZone = null;
   openMap();
@@ -147,12 +151,13 @@ const map = await page.evaluate(() => {
   return r;
 });
 console.log('   ' + JSON.stringify(map));
-check('a new game has no season tabs', map.tabsNew.length === 0, map.tabsNew);
-check('the Last Saturday won: Summer and Fall tabs, and the map opens on the fall\'s first place', map.tabsWon.join() === 'summer,fall*' && map.openedOn === 'fall_winnmark', map);
+check('a new game shows the Fall and Winter tabs locked', map.tabsNew.join() === 'summer*,fall-,winter-', map.tabsNew);   // v1.544 (D.120)
+check('a locked Fall tab names the summer\'s last match and changes nothing; Winter names the fall', /beaten the summer: win “The Last Saturday”/.test(map.fallLock) && / \| summer$/.test(map.fallLock) && /beaten the fall/.test(map.winterLock), { f: map.fallLock, w: map.winterLock });
+check('the Last Saturday won: Summer and Fall tabs, and the map opens on the fall\'s first place', map.tabsWon.join() === 'summer,fall*,winter-' && map.openedOn === 'fall_winnmark', map);
 check('the Fall tab: Winnmark\'s three fall matches, the first open, with the month', map.cards.join() === 'fall_wk_wingman+,fall_wk_leaf_fort-,fall_wk_squad-' && /Fall 2003 · September/.test(map.when || ''), map);
 check('in Fall, a place with no fall matches fades, and one not yet reached is locked', map.lotFaded && map.hollowLocked, map);
 check('a pin in Fall opens that place in fall (Bunratty, locked behind the school); a faded one says nothing is on there', map.bunratty === 'fall_bunratty true' && /Nothing on here in Fall 2003/.test(map.lotText), map);
-check('back to Summer: no pin faded, and the summer\'s places as they were', map.backSummer === 'summer*,fall bunratty_court 0 false', map.backSummer);   // v1.508 (D.109): the summer won, its tab opens where it ended, the Last Saturday's pin (was the store's)
+check('back to Summer: no pin faded, and the summer\'s places as they were', map.backSummer === 'summer*,fall,winter- bunratty_court 0 false', map.backSummer);   // v1.508 (D.109): the summer won, its tab opens where it ended, the Last Saturday's pin (was the store's)
 
 // a fall match plays in fall, and Halloween Night brings the parked Halloween back for itself
 await g.scenario('fall_bn_halloween');

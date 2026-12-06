@@ -338,12 +338,37 @@ function mapSeasonSync() {
   if (!open.includes(Game._mapSeason)) Game._mapSeason = 'summer';
   const bar = document.getElementById('mapSeasons');
   if (bar) {
-    bar.hidden = open.length < 2;
+    // v1.544 (D.120, Michael, 5 Dec: "the Fall tab should be locked until you beat Summer. And Winter unlocks when you
+    // beat fall"): every season's tab is on the map from a new game, and one not yet reached is greyed with a lock; a
+    // click on it says what opens it. Which season opens when is the ladder's, as before (v1.486).
+    bar.hidden = false;
+    const all = ['summer'].concat(SEASON_CHAPTERS.map(ch => ch.season));
     const label = s => s === 'summer' ? 'Summer' : seasonChapter(s).name.split(' ')[0];
-    bar.innerHTML = open.map(s => `<button class="nb-btn${s === Game._mapSeason ? ' on' : ''}" data-season="${s}">${label(s)}</button>`).join('');
-    bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectMapPin(mapSeasonDefaultPin(b.dataset.season), b.dataset.season)));
+    bar.innerHTML = all.map(s => open.includes(s)
+      ? `<button class="nb-btn${s === Game._mapSeason ? ' on' : ''}" data-season="${s}">${label(s)}</button>`
+      : `<button class="nb-btn locked" data-season="${s}" title="${mapSeasonLockLine(s)}">🔒 ${label(s)}</button>`).join('');
+    bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.classList.contains('locked')
+      ? mapSeasonLockShow(b.dataset.season) : selectMapPin(mapSeasonDefaultPin(b.dataset.season), b.dataset.season)));
   }
   mapSeasonPinStates();
+}
+// v1.544 (D.120): what opens a season's tab: the season before it, won to its last match
+function mapSeasonLockLine(season) {
+  const ch = seasonChapter(season);
+  const i = SEASON_CHAPTERS.indexOf(ch);
+  const prev = i <= 0 ? 'the summer' : 'the ' + seasonChapter(SEASON_CHAPTERS[i - 1].season).name.split(' ')[0].toLowerCase();
+  const cap = ch && zoneCapstoneId(ladderZones()[zoneLadderIndex(ch.zones[0].key) - 1].key);
+  const name = cap && SCENARIOS[cap] ? (SCENARIOS[cap].scenarioName || SCENARIOS[cap].name) : '';
+  return `${ch ? ch.name : 'This season'} opens when you've beaten ${prev}${name ? ': win “' + name + '”' : ''}.`;
+}
+function mapSeasonLockShow(season) {
+  const info = document.getElementById('scenarioInfo');
+  if (!info) return;
+  const ch = seasonChapter(season);
+  info.scrollTop = 0;
+  info.className = 'scenario-info';
+  info.innerHTML = `<div class="sc-name">🔒 ${ch ? ch.name : ''}</div>
+    <div class="sc-row-lock" style="margin-top:6px;">${mapSeasonLockLine(season)}</div>`;
 }
 // The place a tab opens on: where that season's next match is, else its furthest open place, else its first
 function mapSeasonDefaultPin(season) {
@@ -371,7 +396,24 @@ function mapSeasonPinStates() {
     const any = pinMatchIds(key, season).length > 0;
     pin.classList.toggle('offseason', !any);
     if (any) pin.classList.toggle('locked', !isMapPinOpen(key, season));
+    mapPinCount(pin, any ? pinMatchIds(key, season) : []);
   });
+}
+// v1.541 (D.119, Michael, 5 Dec: "the pins on the map probably need to have a count of how many maps remain / whether
+// or not a zone has been completed entirely"): a badge on each pin's marker, the matches there this season not yet won
+// (locked ones too), or a tick once every one is won. A faded pin (none there this season) has none.
+function mapPinCountOf(ids) {
+  const left = ids.filter(id => !Game.persist.completed[id]).length;
+  return { left, done: ids.length > 0 && left === 0 };
+}
+function mapPinCount(pin, ids) {
+  let b = pin.querySelector('.pin-count');
+  if (!ids.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'pin-count'; pin.insertBefore(b, pin.firstChild); }
+  const c = mapPinCountOf(ids);
+  b.classList.toggle('done', c.done);
+  b.textContent = c.done ? '✓' : String(c.left);
+  b.title = c.done ? 'All ' + ids.length + ' won' : c.left + ' of ' + ids.length + ' left';
 }
 
 // ---------------------------------------------------------------------
