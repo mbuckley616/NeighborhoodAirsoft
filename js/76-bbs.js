@@ -911,7 +911,9 @@ const CTF_GUARD_R = 15, CTF_PUSH_D = 24;
 // base as before and then waits CTF_HOLD_SEC there, still out (no shot, no flag, nothing tags him), before he plays
 // again. You come back at your start held for CTF_HOLD_SEC: you can look round but not move, jump, fire or swing, nothing
 // tags you, and the flag box counts it down. The respawn's 2 s grace then starts as you are let go.
-const CTF_HOLD_SEC = 10;
+// v1.548 (backlog 125, Michael: A on "Flags on Bellfield: how long the hold at base", 6 Dec): 5 s, now the flags stand
+// apart from the bases (v1.546); with the walk home a tag costs about 8 s out of the fight.
+const CTF_HOLD_SEC = 5;
 function ctfSide(c) { return combatantTeam(c) === combatantTeam(Game.player) ? 'ours' : 'theirs'; }
 function ctfOther(side) { return side === 'ours' ? 'theirs' : 'ours'; }
 function ctfAlive(c) {

@@ -40,7 +40,8 @@ console.log('   hud:', JSON.stringify(hud));
 check('the clock starts at BEGIN: run under 15 s when the match is handed over, and the HUD shows what is left', hud.ran >= 0 && hud.ran < 15 && hud.now.includes(hud.nowWant), hud);
 check('the clock is 300 s and the HUD starts at 0 – 0 5:00', hud.clock === 300 && /0 – 0 5:00/.test(hud.start), hud.start);
 check('it counts down, red under 30 s and not before', /1:40/.test(hud.mid.v) && !hud.mid.urgent && /0:20/.test(hud.late.v) && hud.late.urgent, hud);
-check('their push point is mid-street, 24 m up from their flag, on clear ground', hud.push && Math.abs(hud.push.theirs.x - 0.9) < 2 && Math.abs(hud.push.theirs.z) < 4, hud.push);
+// v1.546 (D.123): their flag at (-14, -3), so 24 m up the street toward ours is x 9.9 (test caught up in v1.548)
+check('their push point is 24 m up the street from their flag, on clear ground', hud.push && Math.abs(hud.push.theirs.x - 9.9) < 2 && Math.abs(hud.push.theirs.z) < 4, hud.push);
 
 // --- time up, three ways: ahead wins, behind loses, level is a draw paid as a loss
 const timeUp = async (ours, theirs) => {
