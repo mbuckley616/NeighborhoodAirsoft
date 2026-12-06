@@ -48,7 +48,7 @@ export async function jumpSuite(half) {
     await g.spin(240);
     await page.evaluate(() => { Game.keys.KeyW = false; });
     const h1 = await page.evaluate(() => ({ home: !!Game.player._goingHome, hold: +(Game.player._holdT || 0).toFixed(1) }));
-    check('ctf-hold: Flags on Bellfield, you tagged and walking to your flag, then held there', h0.home && h0.id === 'bellfield_ctf' && !h1.home && h1.hold > 4 && h1.hold <= 10, { h0, h1 });
+    check('ctf-hold: Flags on Bellfield, you tagged and walking to your flag, then held there', h0.home && h0.id === 'bellfield_ctf' && !h1.home && h1.hold > 0 && h1.hold <= 5, { h0, h1 });   // v1.548: the hold is 5 s (backlog 125)
     // &demo: a few seconds of input once the match is up (forward, then stop)
     await go('?jump=winnmark_seth_house&demo');
     await page.waitForFunction(() => Game.keys.KeyW === true, null, { timeout: 5000 }).catch(() => {});
