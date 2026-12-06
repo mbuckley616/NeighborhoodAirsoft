@@ -65,11 +65,15 @@ const walk = await page.evaluate(() => {
     }
   }
   applyBBHit = orig;
-  return { reached: kids.map((k, i) => [k.character.name, reached[i], how[i]]), back, playerHits };
+  const bases = scenarioBases('bellfield_night_4v4'), base = bases && bases.enemy;
+  return { reached: kids.map((k, i) => [k.character.name, reached[i], how[i]]), back, base: base ? [base.x, base.z] : null, rp: m._respawnPos ? [+m._respawnPos.x.toFixed(1), +m._respawnPos.z.toFixed(1)] : null, playerHits };
 });
 console.log('  reached their spots (s):', JSON.stringify(walk));
 check('each Bellfield kid is out of his yard inside 25 s: at his spot, or fighting 6 m or more from his start', walk.reached.every(r => r[1] !== null), walk.reached);
-check('a tagged kid comes back at his yard start', walk.back && Math.hypot(walk.back[0] - STARTS.Mason[0], walk.back[1] - STARTS.Mason[1]) < 3, walk.back);
+// since v1.516 (D.105) a tagged kid walks back to his side's base, theirs in the bulb at (-18.5, -2.5), and turns round
+// there, not at his yard start (the weekly run of 6 Dec was the first full run since): at his own respawn point, one of
+// the spread points round the base (`enemyRespawnCluster`), so 1.6-2.7 m from its centre in five runs
+check('a tagged kid comes back at his side\'s base', walk.back && walk.base && walk.rp && Math.hypot(walk.back[0] - walk.rp[0], walk.back[1] - walk.rp[1]) < 1.5 && Math.hypot(walk.rp[0] - walk.base[0], walk.rp[1] - walk.base[1]) < 4, [walk.back, walk.rp, walk.base]);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
 await g.spin(30);
 
