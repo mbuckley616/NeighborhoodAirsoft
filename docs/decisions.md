@@ -5,6 +5,19 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **One more kid on their side: the three matches you haven't felt (builder, 2026-12-06; backlog C.15, v1.527)**
+  v1.527 measured the team battles with lives: a pushing bot won Bunratty's night 2v2 6 of 6, The Rematch 5 of 6,
+  After the Last Bell 4 of 6, and a standing bot won The Portables 6 of 6. C.15 adds one kid to their side where that
+  holds, but asked for a feel first, because the bot does not use cover. Your one feel so far, The Rematch with three
+  lives (5 Dec), was "Feels about right", so the bot's numbers may overstate how easy these are. The play lane has no
+  other open item, so this is what it would build next.
+  A) Build the plus-one on the other three (night 2v2, The Portables, After the Last Bell), not The Rematch, measured
+     before and after and kept only where the bot's wins come down
+  B) Close C.15: your Rematch feel says the bot overstates it; reopen a match only if a playtest says it is too easy
+  C) Feel one first: the producer puts The Portables (`?jump=school_portables_3v3`, the most lopsided, 6 of 6
+     standing) in Saturday's playtests, and that answer decides the three _(recommended: one link, and your feel
+     already disagreed with the bot once)_
+
 ## Answered
 
 - **Flags on Bellfield: how long the hold at base (builder, 2026-12-06; v1.546, backlog D.123)**
