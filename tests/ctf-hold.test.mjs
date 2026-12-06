@@ -52,7 +52,10 @@ check('held: W and D walk you nowhere in 2 s', t1.moved < 0.02, t1.moved);
 check('held: Space does not jump', t1.velY <= 0, t1.velY);
 check('held: the trigger fires nothing', t1.ammo === 0 && t1.shots === 0, t1);
 check('held: a BB does not tag you', t1.hit === 0 && t1.respawns === 1, t1);
-check('the flag box counts it down', new RegExp('BACK AT YOUR BASE · PLAY IN ' + (H - 2)).test(t1.hud), t1.hud);
+// v1.548: the HUD is drawn by the page's own frames on the real clock, so after 2 s of steps it reads 3 or 4 (CI read 4
+// where this container read 3): any count below the hold's start, still running, is the countdown.
+const cd = +((t1.hud.match(/BACK AT YOUR BASE · PLAY IN (\d+)/) || [])[1] || 0);
+check('the flag box counts it down', cd >= 1 && cd < H, t1.hud);
 // CI fix-up (20 Oct): stepped in the page to the moment of release. Between evaluates the page's own frame loop also
 // steps the game on the real clock, so on CI (9/10, ea49739) the hold had already run out 0.65 s before the old fixed
 // count of frames ended, and the grace read 1.35 against "just begun".
