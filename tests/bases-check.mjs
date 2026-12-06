@@ -44,6 +44,18 @@ for (const label of ids) {
     const starts = { player: [P.pos, ...kids.filter(e => e.team === 'player').map(at)], enemy: kids.filter(e => e.team !== 'player').map(at) };
     const marks = [];
     Game.scene.traverse(o => { if (o.userData && o.userData.baseMarker) marks.push({ c: o.userData.baseMarker.color, x: o.position.x, z: o.position.z }); });
+    // v1.540 (D.116): a marker is its border and a hip-high see-through wall, no filled disc, and both follow the ground
+    const gY = Game.scenario.groundY || (() => 0);
+    Game.scene.traverse(o => { if (!(o.userData && o.userData.baseMarker)) return;
+      if (o.children.some(c => c.geometry && c.geometry.type === 'CircleGeometry')) out.push('a filled disc under a marker');
+      const wall = o.children.find(c => c.userData.baseWall), border = o.children.find(c => c.userData.baseBorder);
+      if (!wall || !border) { out.push('a marker with no wall or border'); return; }
+      const p = wall.geometry.attributes.position; let worst = 0;
+      for (let i = 0; i < p.count; i += 2) {
+        const wx = o.position.x + p.getX(i), wz = o.position.z + p.getZ(i), g = gY(wx, wz);
+        worst = Math.max(worst, Math.abs(o.position.y + p.getY(i) - 0.04 - g), Math.abs(p.getY(i + 1) - p.getY(i) - 0.81));
+      }
+      if (worst > 0.02) out.push(`a marker's wall leaves the ground or its 0.85 m by ${worst.toFixed(2)} m`); });
     const COL = { player: 0x3d7bd6, enemy: 0xd6453d };
     for (const side of ['player', 'enemy']) {
       const b = bases[side], m = marks.filter(k => k.c === COL[side]);
@@ -73,7 +85,7 @@ for (const label of ids) {
   console.log(`  ${label}: ${r.n} starts${r.out.length ? ' — ' + r.out.join('; ') : ', ok'}`);
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('forfeit'); enterBedroom(); }); await g.spin(2);
 }
-check(`part ${part}: every base of ${ids.length} matches is clear, in the box, walkable from its side's starts, and marked`, bad.length === 0, bad);
+check(`part ${part}: every base of ${ids.length} matches is clear, in the box, walkable from its side's starts, and marked (v1.540: a border and a hip-high wall on the ground, no disc)`, bad.length === 0, bad);
 // a one-life match (Seth's shotgun duel, a callout) draws no base markers
 if (!process.env.ONLY && part === 1) {
   await g.scenario('winnmark_seth_shotgun_duel');
