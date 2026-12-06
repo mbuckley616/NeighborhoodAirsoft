@@ -393,6 +393,7 @@
     border-radius: 4px;
     display: none;
   }
+  #healthHud.lives-in-party { display: none !important; }   /* v1.539 (D.118): your lives are your party card's pips */
   #healthHud .label {
     font-size: 11px;
     color: var(--ui-accent);
@@ -1150,7 +1151,7 @@
   #worldMap .map-seasons button.on { background: #2a2520; color: #f4e9d8; border-color: #2a2520; }
   #worldMap .map-seasons button[data-season="fall"].on { background: #b3541e; border-color: #b3541e; }
   #worldMap .map-seasons button[data-season="winter"].on { background: #3d6a9a; border-color: #3d6a9a; }
-  #worldMap .map-seasons button.locked { opacity: 0.55; border-style: dashed; }   /* v1.542 (D.120): not reached yet */
+  #worldMap .map-seasons button.locked { opacity: 0.55; border-style: dashed; }   /* v1.544 (D.120): not reached yet */
   #worldMap .pin.offseason { opacity: 0.35; }
   /* v1.541 (D.119): matches left at a pin this season, or a tick when it is all won */
   #worldMap .pin .pin-count {
@@ -2920,7 +2921,7 @@
   <button class="start-btn nb-btn settings-open-btn" id="titleBackBtn">◀ BACK</button>   <!-- v1.459 -->
   </div>
   </div>
-  <div class="version">v1.538</div>
+  <div class="version">v1.542</div>
 </div>
 
 <!-- === WORLD MAP === -->

@@ -173,9 +173,8 @@ function findClearSpawn(x, z, obstacles, radius = 0.4, footY = null) {
   return { x: px, z: pz };
 }
 
-// v1.34: purely cosmetic team-base marker. Lays a flat translucent colored disc
-// + a brighter ring border on the ground (sits just above terrain so it reads as
-// painted-on), and plants a little flag (pole + triangular pennant) at the
+// v1.34: purely cosmetic team-base marker. Lays a border on the ground and (v1.540)
+// a hip-high see-through wall round it in the team colour, and plants a little flag (pole + triangular pennant) at the
 // center to flag the base from a distance. No obstacle entry, no collision —
 // BBs and bodies pass straight through. Returns the THREE.Group (added to scene)
 // so the caller can keep a handle if needed.
@@ -198,29 +197,41 @@ function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
   const group = new THREE.Group();
   group.position.set(x, gy, z);
 
-  // Flat filled disc — translucent team color.
-  const disc = new THREE.Mesh(
-    new THREE.CircleGeometry(radius, 40),
-    new THREE.MeshBasicMaterial({
-      color, transparent: true, opacity: 0.16,
-      depthWrite: false, side: THREE.DoubleSide,
-    })
-  );
-  disc.rotation.x = -Math.PI / 2;
-  disc.position.y = 0.03;                 // hover a hair above ground (no z-fight)
-  group.add(disc);
-
-  // Brighter ring border (annulus) so the boundary reads crisply.
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(radius - 0.28, radius, 48),
-    new THREE.MeshBasicMaterial({
-      color, transparent: true, opacity: 0.55,
-      depthWrite: false, side: THREE.DoubleSide,
-    })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.04;
-  group.add(ring);
+  // v1.540 (D.116, Michael 5 Dec: "the ground circles are a bit sloppy ... replace them with just the border, and a blue /
+  // red semi-opaque wall (no collision on it) that's around hip-height. Oftentimes ... the circle can overlap with other
+  // meshes, and be partially obscured or just completely covered"). The filled disc is gone. The base is its border, a
+  // band on the ground, and a see-through wall in the team colour standing on it to hip height (0.85 m), with a brighter
+  // rim along its top. Both follow the ground round the ring (each of the 48 steps at its own height, so a base on a
+  // slope neither floats nor sinks), and the wall shows over grass, kerbs and props a flat circle went under. Still no
+  // obstacle entry and no collision: BBs, kids and you pass straight through.
+  const SEG = 48, WALL_H = 0.85, RIM = 0.06;
+  const ringY = [];
+  for (let i = 0; i <= SEG; i++) {
+    const a = i / SEG * Math.PI * 2, wx = x + Math.cos(a) * radius, wz = z + Math.sin(a) * radius;
+    let y = 0;
+    if (typeof groundYFn === 'function') { const v = groundYFn(wx, wz); if (Number.isFinite(v)) y = v - gy; }
+    ringY.push(y);
+  }
+  // a strip round the ring: inner and outer radius, each side's height above the ground under it
+  const strip = (rIn, rOut, yIn, yOut, opacity) => {
+    const pos = [], idx = [];
+    for (let i = 0; i <= SEG; i++) {
+      const a = i / SEG * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+      pos.push(c * rIn, ringY[i] + yIn, sn * rIn, c * rOut, ringY[i] + yOut, sn * rOut);
+      if (i < SEG) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+    m.renderOrder = 1;
+    group.add(m);
+    return m;
+  };
+  const border = strip(radius - 0.3, radius, 0.04, 0.04, 0.6);          // the border on the ground
+  const wall = strip(radius, radius, 0.04, WALL_H, 0.2);                 // the hip-high wall
+  const rim = strip(radius, radius, WALL_H - RIM, WALL_H, 0.55);         // its top edge
+  border.userData.baseBorder = true; wall.userData.baseWall = true; rim.userData.baseRim = true;
 
   // Center flag — thin pole + triangular pennant in the team color.
   const poleH = 2.4;

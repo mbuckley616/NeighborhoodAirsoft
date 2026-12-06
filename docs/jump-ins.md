@@ -18,7 +18,7 @@ A jump point is a named, saved setup that puts a player in one moment of the gam
 
 `?jump` with no id shows the list, one line each, as buttons.
 
-Every id in `SCENARIOS` is a jump id: `?jump=<scenario id>` starts that match past its lock and its intro. Options ride on the address: `&gun=<id>`, `&crew=all|none|<names>`, `&time=day|night`, `&lives=<n>`, and `&at=<spot>` for a named spot on that map (the maps lane names them: `edge-road`, `treehouse`). Named extras live in `JUMPS`: `first-night` (a new game's opening card and the bedroom), `shop`, `workbench`, `mirror`, `map`, `map-summer` (the summer one match short, the season tabs locked; v1.542), `phone`, `lobby` (the friends' room). A jump may carry a `demo`: a few seconds of scripted input for the clip.
+Every id in `SCENARIOS` is a jump id: `?jump=<scenario id>` starts that match past its lock and its intro. Options ride on the address: `&gun=<id>`, `&crew=all|none|<names>`, `&time=day|night`, `&lives=<n>`, and `&at=<spot>` for a named spot on that map (the maps lane names them: `edge-road`, `treehouse`). Named extras live in `JUMPS`: `first-night` (a new game's opening card and the bedroom), `shop`, `workbench`, `mirror`, `map`, `map-summer` (the summer one match short, the season tabs locked; v1.544), `phone`, `lobby` (the friends' room). A jump may carry a `demo`: a few seconds of scripted input for the clip.
 
 Rules:
 1. **It is the tests' own door, in the game.** `jumpTo(id, opts)` is lifted from the harness's `g.scenario(id)`; the boot calls it when the address carries `?jump=`. It changes only core files (`98-boot`, `64-scenario-flow`, `60-scene-entry`), so it is the play lane's; the named spots are the maps lane's.

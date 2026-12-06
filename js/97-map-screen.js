@@ -338,7 +338,7 @@ function mapSeasonSync() {
   if (!open.includes(Game._mapSeason)) Game._mapSeason = 'summer';
   const bar = document.getElementById('mapSeasons');
   if (bar) {
-    // v1.542 (D.120, Michael, 5 Dec: "the Fall tab should be locked until you beat Summer. And Winter unlocks when you
+    // v1.544 (D.120, Michael, 5 Dec: "the Fall tab should be locked until you beat Summer. And Winter unlocks when you
     // beat fall"): every season's tab is on the map from a new game, and one not yet reached is greyed with a lock; a
     // click on it says what opens it. Which season opens when is the ladder's, as before (v1.486).
     bar.hidden = false;
@@ -352,7 +352,7 @@ function mapSeasonSync() {
   }
   mapSeasonPinStates();
 }
-// v1.542 (D.120): what opens a season's tab: the season before it, won to its last match
+// v1.544 (D.120): what opens a season's tab: the season before it, won to its last match
 function mapSeasonLockLine(season) {
   const ch = seasonChapter(season);
   const i = SEASON_CHAPTERS.indexOf(ch);

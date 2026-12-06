@@ -811,12 +811,27 @@ function updateHealthHud() {
     slots.appendChild(s);
   }
   // v1.509 (D.104): in a team battle the panel also counts your lives (each life is the row of hits under it)
+  // v1.539 (D.118, Michael 5 Dec: "2 overlapping systems - the circles indicating lives, and the text indicator of '3
+  // lives left'"): your lives are shown once, as the pips on your card in the party panel, like every kid on your side.
+  // With that panel up, this panel no longer counts lives: it is your hits this life, and with no armor (one hit a
+  // life) it is not shown at all, since your one pip already says it. With no party panel (no kid on your side) it
+  // still counts your lives, the only place they show.
   const lab = document.getElementById('healthLabel');
+  const hud = document.getElementById('healthHud');
+  const n = Game.mode === 'scenario' || Game.mode === 'scenario_intro' ? (Game.player.livesLeft | 0) : 0;
+  const party = n > 0 && partyHasMates();
   if (lab) {
-    const n = Game.mode === 'scenario' || Game.mode === 'scenario_intro' ? (Game.player.livesLeft | 0) : 0;
-    const t = n ? `♥ ${n} ${n === 1 ? 'life' : 'lives'} · hits` : 'Hits Taken';
+    const t = !n ? 'Hits Taken' : party ? 'Hits this life' : `♥ ${n} ${n === 1 ? 'life' : 'lives'} · hits`;
     if (lab.textContent !== t) lab.textContent = t;
   }
+  if (hud) hud.classList.toggle('lives-in-party', party && Game.player.maxHits <= 1);
+}
+// v1.539 (D.118): the party panel's own test for kids on your side (updatePartyHud)
+function partyHasMates() {
+  const S = Game.scenario, P = Game.player;
+  if (!S || !S.enemies || S.ffa || !(Game.mode === 'scenario' || Game.mode === 'scenario_intro')) return false;
+  const playerTeam = (P && P.team) || 'player';
+  return S.enemies.some(e => (e.team || 'enemy') === playerTeam);
 }
 
 // Roster HUD — list of opposing kids with name, lives (red pips), distance.

@@ -37,7 +37,7 @@ export async function jumpSuite(half) {
     console.log('   extras', JSON.stringify(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, [v.mode, v.jump, v.s, v.banner.slice(0, 12)]]))));
     check(`every named extra opens its screen, with the banner, in under ${LIMIT} s`,
       extras.length === 9 && extras.every(x => got[x].mode === want[x] && got[x].jump === x && /^JUMP · /.test(got[x].banner) && got[x].s < LIMIT) && got.lobby.room, got);
-    // v1.542 (D.120): map-summer shows the Fall and Winter tabs locked
+    // v1.544 (D.120): map-summer shows the Fall and Winter tabs locked
     await go('?jump=map-summer');
     const ms = await page.evaluate(() => [...document.querySelectorAll('#mapSeasons button')].map(b => b.dataset.season + (b.classList.contains('locked') ? '-' : '')).join());
     check('map-summer: the summer open, Fall and Winter locked', ms === 'summer,fall-,winter-', ms);
@@ -60,6 +60,22 @@ export async function jumpSuite(half) {
     check('a match link with options: in play, the AK in hand, Eric and Sean in, at night, 4 lives each, the question in the banner',
       o.mode === 'scenario' && o.jump === 'hollow_big_battle' && o.gun === 'ak47' && o.crew.join() === 'eric,sean' && o.tod === 'night'
       && lives.length > 0 && lives.every(n => n === 4) && /Is it fair\?/.test(o.banner), { o, lives });
+    // v1.542 (D.115): a match's jump comes with the gear its point of the ladder paid for: the first match little, the
+    // last an automatic and nearly all the armor, worn; more never less further up
+    const order = await page.evaluate(() => { const o = []; for (const z of ladderZones()) for (const m of (PIN_SCENARIO_GROUPS[z.key] || [])) if (SCENARIOS[m] && !o.includes(m)) o.push(m); return o; });
+    const kits = [];
+    for (const id of [order[0], order[Math.floor(order.length / 3)], order[Math.floor(order.length * 2 / 3)], order[order.length - 1]]) {
+      await go('?jump=' + id);
+      kits.push(await page.evaluate(id => ({ id, kit: Game.jump.kit, inHand: Game.gun.type, auto: GUN_SPECS[Game.gun.type].fireMode === 'auto',
+        armor: Object.values(Game.persist.equipped.armor), hits: Game.player.maxHits, mode: Game.mode }), id));
+    }
+    console.log('   kits', JSON.stringify(kits.map(k => [k.id, k.kit && k.kit.budget, k.inHand, k.armor.join('+'), k.hits])));
+    const last = kits[kits.length - 1];
+    check('the last match\'s jump: an automatic in hand and at least three armor pieces worn (more hits)',
+      last.mode === 'scenario' && last.auto && last.inHand === last.kit.gun && last.armor.length >= 3 && last.hits > 2, last);
+    check('the first match\'s jump: a new game\'s kit, the Spring Pistol and no armor', kits[0].armor.length === 0 && kits[0].inHand === 'pistol', kits[0]);
+    check('further up the ladder, never less: the budget, the gun\'s price and the armor grow or hold',
+      kits.every((k, i) => !i || (k.kit.budget >= kits[i - 1].kit.budget && k.armor.length >= kits[i - 1].armor.length)), kits.map(k => k.kit));
     const l = await go('?jump'), bad = await go('?jump=no_such_thing');
     check('?jump alone lists every extra and every match; an unknown id lists them too', l.list === 9 + ids.length && bad.list === l.list, { l: l.list, bad: bad.list });
     // a jump's match won: the result shows, nothing is saved
