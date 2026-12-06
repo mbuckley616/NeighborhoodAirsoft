@@ -1135,6 +1135,7 @@ function updateKidPatience(e, dt) {
   e._patWalks = (e._patWalks || 0) + 1;
   e.deployTarget = spot.pos;
   e.deployDelay = 0;
+  e._toPost = false;   // v1.550
   e.state = 'deploying';
   e.stateTime = 0;
   tryNpcSpeak(e, 'taunt');
@@ -1797,7 +1798,11 @@ function updateEnemies(dt) {
           const patFight = e._patGoal && losNow && patD <= kidGunReach(e.weapon) - 4 &&
             (e._patPast || patD <= Math.hypot(tgt.pos.x - e._patGoal.x, tgt.pos.z - e._patGoal.z) + 0.5);
           if (patFight) kidPatienceArrive(e);
-          if (losNow && (patFight || (!e._patGoal && inFullRange))) {
+          // v1.550 (Found in play, weekly run 6 Dec): a defender back from his base with his post near goes on to it
+          // first. Graveyard Shift's Devon redeployed at their base (6, -25), 8.6 m from his doorway; with the rifle's
+          // reach anything he saw from there was "in range", so he crouched at the base and sniped from it for the rest
+          // of the round (2 rounds in 6 here), not from the doorway the card puts him in
+          if (losNow && (patFight || (!e._patGoal && !e._toPost && inFullRange))) {
             e.state = 'hiding';
             e.stateTime = 0;
             e.nextStateChange = 0.3 + gameRandom() * 0.3;
@@ -1812,6 +1817,7 @@ function updateEnemies(dt) {
         }
         if (dd < 1.6) {
           // Arrived at fighting position → settle into normal behavior.
+          e._toPost = false;   // v1.550
           if (e._patGoal) kidPatienceArrive(e);   // v1.481: the cover he walked out to is his spot now
           e.state = 'hiding';
           e.stateTime = 0;
@@ -1827,7 +1833,9 @@ function updateEnemies(dt) {
         // working around a house never reads as "stuck" for long.
         const deploySpeed = 2.6 * (ch.moveSpeed ?? 1.0) * Season.moveMult;   // v1.487 (D.96): deep snow
         // v1.481: walking out of patience, by the kids' route grid (round the houses), not straight at the spot
-        const pw = e._patF ? kidFieldNext(e._patF, e.pos.x, e.pos.z) : null;
+        // v1.550: a defender back to his post near his base goes by it too (round the stockroom's racking)
+        const fld = e._patF || (e._toPost ? e._postF : null);
+        const pw = fld ? kidFieldNext(fld, e.pos.x, e.pos.z) : null;
         const sx = pw ? pw.x - e.pos.x : dxd, sz = pw ? pw.z - e.pos.z : dzd, sl = Math.hypot(sx, sz) || 1;
         const stepX = (sx / sl) * deploySpeed * dt;
         const stepZ = (sz / sl) * deploySpeed * dt;
@@ -1873,6 +1881,9 @@ function updateEnemies(dt) {
         if (e._deployStuck > 1.0) {
           e._deployStuck = 0;
           e._deployBest = null;
+          // v1.550: wedged on the way back to his post, a defender holds where he is (a defender never chases; CI on
+          // PR #443: handed to 'advancing', Devon walked out of the stockroom toward you)
+          if (e._toPost) { e._toPost = false; e.state = 'hiding'; e.stateTime = 0; e.nextStateChange = 0.4 + gameRandom() * 0.6; break; }
           // v1.431: a kid still holding his spot (holdNear) settles where the wedge left him, by his spot, instead of
           // pushing on: on Northcliff at night Haden, boxed in 3 m short of his spot in their base, was handed to
           // 'advancing', walked down the west leg and drew a 55-57 m first shot from your crew on the straight
@@ -2628,6 +2639,14 @@ function updateEnemies(dt) {
               e.homeCover = newCover;
               e.coverMemory.push(newCover);
               if (e.coverMemory.length > 2) e.coverMemory.shift();
+            } else if (movedByHolds && e.role === 'defender') {
+              // v1.550: a defender keeps his post: he crouches and peeks again later rather than marching off it.
+              // Graveyard Shift's Devon, his line held at the doorway's jamb, walked out 14 m into the stockroom
+              // (3 rounds in 30 under load; CI on PR #443)
+              e._lineHolds = 0;
+              e.state = 'hiding';
+              e.stateTime = 0;
+              e.nextStateChange = 1.0 + gameRandom() * 1.0;
             } else if (movedByHolds) {
               // v1.122 fix-up: no cover he can walk straight to (a kid inside a Hollow fort: every
               // cover lies past a wall) and his line keeps hitting a wall. Push toward the target
@@ -2722,6 +2741,9 @@ function updateEnemies(dt) {
           e.coverMemory = [];
           e.homeCover = null;
           e.deployTarget = (e._deployAnchor || e.anchorPos).clone();
+          // v1.550: a defender whose post is within 15 m walks back to it before he takes a shot (see 'deploying')
+          e._toPost = e.role === 'defender' && Math.hypot(e.deployTarget.x - e.pos.x, e.deployTarget.z - e.pos.z) < 15;
+          e._postF = e._toPost ? kidFieldTo(e.deployTarget.x, e.deployTarget.z) : null;
           e.deployDelay = (e._baseDeployDelay ?? 0.4) * 0.5 + gameRandom() * 0.3; // quicker than first deploy
           e.state = 'deploying';
           e.stateTime = 0;
