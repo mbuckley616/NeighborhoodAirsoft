@@ -2921,7 +2921,13 @@ function updateEnemies(dt) {
     // kid is fighting around — instead of running parallel down the gun's own
     // offset axis and slipping past trunks (the "penetrates everything" bug).
     // Done here after the terrain plant so the gunGroup world matrix is current.
-    if (e.mesh && e.mesh._hasLaser) {
+    // v1.549 (Found in play, `laser` red under load): a kid walking home after a tag is out, gun down and facing home,
+    // but his beam was still re-aimed at his target every frame: a dot from a kid at his base on you 20 m off. Hidden
+    // while he walks, as a downed kid's is (v1.77); the next live frame aims it again.
+    if (e.mesh && e.mesh._hasLaser && e.state === 'retreating') {
+      const lu = e.mesh._laserUnit && e.mesh._laserUnit.userData;
+      if (lu) { if (lu.beam) lu.beam.visible = false; if (lu.dot) lu.dot.visible = false; }
+    } else if (e.mesh && e.mesh._hasLaser) {
       LASER_DIAG.ran++;
       let aimPt = null;
       const _lt = (typeof tgt !== 'undefined' && tgt) ? tgt : null;
