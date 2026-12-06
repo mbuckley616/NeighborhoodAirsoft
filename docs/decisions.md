@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **One more kid on their side: the three matches you haven't felt (builder, 2026-12-06; backlog C.15, v1.527)**
   v1.527 measured the team battles with lives: a pushing bot won Bunratty's night 2v2 6 of 6, The Rematch 5 of 6,
   After the Last Bell 4 of 6, and a standing bot won The Portables 6 of 6. C.15 adds one kid to their side where that
@@ -17,8 +19,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   C) Feel one first: the producer puts The Portables (`?jump=school_portables_3v3`, the most lopsided, 6 of 6
      standing) in Saturday's playtests, and that answer decides the three _(recommended: one link, and your feel
      already disagreed with the bot once)_
-
-## Answered
+  Michael: **C) Feel one first: The Portables in Saturday's playtests**. (2026-12-06)
 
 - **Flags on Bellfield: how long the hold at base (builder, 2026-12-06; v1.546, backlog D.123)**
   Your playtest of "Waiting at your flag" said the 10 s hold "feels like too much time / not right", and that their flag
