@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **Flags on Bellfield: how long the hold at base (builder, 2026-12-06; v1.546, backlog D.123)**
   Your playtest of "Waiting at your flag" said the 10 s hold "feels like too much time / not right", and that their flag
   sat on their spawn. v1.546 moved both flags about 10 m up the street from each side's start, so a tagged kid now waits
@@ -15,8 +17,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
      cost something)_
   B) 7 s
   C) Keep 10 s now that the flag is off the base; look again after a playtest (jump: `ctf-hold`)
-
-## Answered
+  Michael: **A) 5 s**. (2026-12-06)
 
 - **The Treehouse in the Snow: move the attackers' base too? (producer, 2026-12-05; from v1.536's Still open)**
   v1.536 moved Defend the Treehouse's attackers' base out of your crew's sight, as you chose (A). Its winter copy, The
