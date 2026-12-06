@@ -113,7 +113,7 @@ const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z, stops]) => {
     m.getMatrixAt(i, M); p.setFromMatrixPosition(M);
     const dx = Math.max(B.minX - p.x, p.x - B.maxX, 0), dz = Math.max(B.minZ - p.z, p.z - B.maxZ, 0);
     if (Math.max(dx, dz) > 0.3 && Math.max(dx, dz) < 0.4) out++;
-    if (Math.abs(p.y - 0.275 - (built.groundY ? built.groundY(p.x, p.z) : 0)) < 0.01) onGround++;
+    if (Math.abs(p.y - 0.225 - (built.groundY ? built.groundY(p.x, p.z) : 0)) < 0.01) onGround++;
     nearest = Math.min(nearest, Math.hypot(p.x - ex, p.z - z));
   }
   if (stops) nearest = Math.max(...stops.map(([sx, sz]) => {   // the farthest of the stops from its nearest post
@@ -127,10 +127,14 @@ const posts = await page.evaluate((EDGE) => EDGE.map(([fn, side, z, stops]) => {
   const b = built.edgeBands, night = withSeededRandom(fn, () => window[fn](undefined, 'night')).edgeBands;
   const band = { n: b && b.count, child: !!b && b.parent === m, dayGlow: b && b.material.emissiveIntensity, nightGlow: night && night.material.emissiveIntensity,
     solid: built.obstacles.filter(o => o.mesh === b).length };
-  return { fn, side, count: m.count, out, onGround, nearest: +nearest.toFixed(2), solid, baked: !!m.userData.noBake && m.parent === built.scene, band };
+  // v1.543 (D.122): each post is an orange training cone 0.45 m tall, its collar the band
+  m.geometry.computeBoundingBox(); const gb = m.geometry.boundingBox;
+  const cone = { color: m.material.color.getHexString(), h: +(gb.max.y - gb.min.y).toFixed(3), foot: +(gb.max.x - gb.min.x).toFixed(3) };
+  return { fn, side, cone, count: m.count, out, onGround, nearest: +nearest.toFixed(2), solid, baked: !!m.userData.noBake && m.parent === built.scene, band };
 }), EDGE);
 for (const r of posts) {
   check(`${r.fn}: the box's open edge has its posts, each 0.35 m out on the ground, none solid`, !r.none && r.count >= 15 && r.out === r.count && r.onGround === r.count && r.solid === 0 && r.baked, r);
+  check(`${r.fn}: the posts are orange training cones, 0.45 m on a 0.26 m foot`, r.cone.color === 'f26a1b' && r.cone.h === 0.45 && r.cone.foot === 0.26, r.cone);
   if (r.side) check(`${r.fn}: a post within 3 m of the critic's stop`, r.nearest < 3, r);
   check(`${r.fn}: every post has its reflective band, glowing by night only, none solid`, r.band.n === r.count && r.band.child && r.band.dayGlow === 0 && r.band.nightGlow > 0 && r.band.solid === 0, r.band);
 }

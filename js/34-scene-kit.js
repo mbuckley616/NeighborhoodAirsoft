@@ -793,7 +793,7 @@ function markAreaEdge(built, opt = {}) {
   const B = built && built.bounds;
   if (!B || !built.scene) return built;
   const gY = built.groundY || (() => 0);
-  const step = opt.step || 3, out = 0.35, H = 0.55, near = 0.45;
+  const step = opt.step || 3, out = 0.35, H = 0.45, near = 0.45;   // v1.543: H the cone's height (the post's was 0.55)
   // what already shows the edge: anything solid 0.4 m tall or more at the post's spot. The sunk, tall blockers past
   // the edge (rivers, the street on past the area) and the walls a builder marks `edge: true` are invisible, so they don't count.
   const shown = (built.obstacles || []).filter(o => o && o.minX != null && (o.h || 0) >= 0.4 && !o.edge && !((o.baseY || 0) < -1 && (o.h || 0) >= 5));
@@ -803,8 +803,17 @@ function markAreaEdge(built, opt = {}) {
   for (let z = B.minZ; z <= B.maxZ + 0.01; z += step) { add(B.minX - out, z); add(B.maxX + out, z); }
   for (let x = B.minX + step; x < B.maxX - 0.01; x += step) { add(x, B.minZ - out); add(x, B.maxZ + out); }
   if (!spots.length) return built;
-  const geo = new THREE.BoxGeometry(0.1, H, 0.1);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.9 });
+  // v1.543 (D.122, Michael, 5 Dec: "replace them with like orange or green soccer / agility training cones ... likely to
+  // be something we would have utilized if we needed to create borders"): each post is now an orange training cone,
+  // CONE_H tall on a thin square foot, its centre at half its height as the post's was. Orange, not green: on the lawns
+  // most of the edges cross, green would vanish. Still one InstancedMesh (cone and foot merged), none solid.
+  const rB = 0.12, rT = 0.022, foot = 0.26, footH = 0.025;
+  const cone = new THREE.CylinderGeometry(rT, rB, H - footH, 12, 1, true);
+  const geo = _houseMergeParts([
+    { geo: cone, m: new THREE.Matrix4().makeTranslation(0, footH / 2, 0) },
+    { geo: new THREE.CircleGeometry(rT, 12), m: new THREE.Matrix4().makeTranslation(0, H / 2, 0).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)) },
+    { geo: new THREE.BoxGeometry(foot, footH, foot), m: new THREE.Matrix4().makeTranslation(0, -H / 2 + footH / 2, 0) }]);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf26a1b, roughness: 0.65 });
   const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
   const m4 = new THREE.Matrix4();
   spots.forEach(([x, z], i) => { m4.makeTranslation(x, gY(x, z) + H / 2, z); mesh.setMatrixAt(i, m4); });
@@ -819,11 +828,13 @@ function markAreaEdge(built, opt = {}) {
   // flashlight and the lamps catch it bright; by night a faint pale glow of its own stands in for the light a real
   // reflector throws back toward the eye, so it still shows at 12 m where no lamp or beam reaches. By day it is a plain
   // white band. A second InstancedMesh, a child of the posts so the race's hide takes both; not solid, kept out of the bake.
-  const BAND_H = 0.09, BAND_Y = H - 0.1;
+  const BAND_H = 0.09, BAND_Y = H - 0.12;
+  // v1.543: on the cone it is a collar round its taper (a reflective sleeve, as road cones wear), a hair proud of it
+  const coneR = y => rB + (rT - rB) * (y - footH) / (H - footH) + 0.004;
   const night = !!(built.scene.userData && built.scene.userData.night);
   const bandMat = new THREE.MeshStandardMaterial({ color: 0xfffef6, roughness: 0.3, metalness: 0,
     emissive: 0xe6ecf2, emissiveIntensity: night ? EDGE_BAND_GLOW : 0 });
-  const band = new THREE.InstancedMesh(new THREE.BoxGeometry(0.112, BAND_H, 0.112), bandMat, spots.length);
+  const band = new THREE.InstancedMesh(new THREE.CylinderGeometry(coneR(BAND_Y + BAND_H / 2), coneR(BAND_Y - BAND_H / 2), BAND_H, 12, 1, true), bandMat, spots.length);
   spots.forEach(([x, z], i) => { m4.makeTranslation(x, gY(x, z) + BAND_Y, z); band.setMatrixAt(i, m4); });   // the posts' own object sits at the origin
   band.instanceMatrix.needsUpdate = true;
   band.castShadow = false; band.receiveShadow = false;
