@@ -1577,6 +1577,13 @@ const JUMPS = {
   workbench: { name: 'The workbench', go: () => { enterBedroom(); openWorkbench(); } },
   mirror: { name: 'The bathroom mirror', go: () => { enterBedroom(); openMirror(); } },
   map: { name: 'The map', go: () => { enterBedroom(); openMap(); } },
+  // v1.542 (D.120): the map with the summer won but its last match, so the Fall and Winter tabs show locked
+  'map-summer': { name: 'The map, the summer one match short (the season tabs locked)', go: () => {
+    for (const id of [zoneCapstoneId(ZONE_LADDER[ZONE_LADDER.length - 1].key)].concat(...SEASON_ZONES.map(z => PIN_SCENARIO_GROUPS[z.key] || [])))
+      delete Game.persist.completed[id];
+    isScenarioUnlocked = scenarioUnlockedForResult;   // the real locks, so the pins and tabs read as a player's would
+    Game._mapZone = null; Game._mapSeason = null;
+    enterBedroom(); openMap(); } },
   phone: { name: 'The phone', go: () => { enterBedroom(); openPhone(); } },
   lobby: { name: 'The online lobby (you host a room)', go: () => {
     enterBedroom(); openPickupBoard(); Object.assign(pickupState, { map: 'winnmark', size: 3, lives: 3, clock: 0, tod: 'day' });

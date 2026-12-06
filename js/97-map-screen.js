@@ -338,12 +338,37 @@ function mapSeasonSync() {
   if (!open.includes(Game._mapSeason)) Game._mapSeason = 'summer';
   const bar = document.getElementById('mapSeasons');
   if (bar) {
-    bar.hidden = open.length < 2;
+    // v1.542 (D.120, Michael, 5 Dec: "the Fall tab should be locked until you beat Summer. And Winter unlocks when you
+    // beat fall"): every season's tab is on the map from a new game, and one not yet reached is greyed with a lock; a
+    // click on it says what opens it. Which season opens when is the ladder's, as before (v1.486).
+    bar.hidden = false;
+    const all = ['summer'].concat(SEASON_CHAPTERS.map(ch => ch.season));
     const label = s => s === 'summer' ? 'Summer' : seasonChapter(s).name.split(' ')[0];
-    bar.innerHTML = open.map(s => `<button class="nb-btn${s === Game._mapSeason ? ' on' : ''}" data-season="${s}">${label(s)}</button>`).join('');
-    bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectMapPin(mapSeasonDefaultPin(b.dataset.season), b.dataset.season)));
+    bar.innerHTML = all.map(s => open.includes(s)
+      ? `<button class="nb-btn${s === Game._mapSeason ? ' on' : ''}" data-season="${s}">${label(s)}</button>`
+      : `<button class="nb-btn locked" data-season="${s}" title="${mapSeasonLockLine(s)}">🔒 ${label(s)}</button>`).join('');
+    bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.classList.contains('locked')
+      ? mapSeasonLockShow(b.dataset.season) : selectMapPin(mapSeasonDefaultPin(b.dataset.season), b.dataset.season)));
   }
   mapSeasonPinStates();
+}
+// v1.542 (D.120): what opens a season's tab: the season before it, won to its last match
+function mapSeasonLockLine(season) {
+  const ch = seasonChapter(season);
+  const i = SEASON_CHAPTERS.indexOf(ch);
+  const prev = i <= 0 ? 'the summer' : 'the ' + seasonChapter(SEASON_CHAPTERS[i - 1].season).name.split(' ')[0].toLowerCase();
+  const cap = ch && zoneCapstoneId(ladderZones()[zoneLadderIndex(ch.zones[0].key) - 1].key);
+  const name = cap && SCENARIOS[cap] ? (SCENARIOS[cap].scenarioName || SCENARIOS[cap].name) : '';
+  return `${ch ? ch.name : 'This season'} opens when you've beaten ${prev}${name ? ': win “' + name + '”' : ''}.`;
+}
+function mapSeasonLockShow(season) {
+  const info = document.getElementById('scenarioInfo');
+  if (!info) return;
+  const ch = seasonChapter(season);
+  info.scrollTop = 0;
+  info.className = 'scenario-info';
+  info.innerHTML = `<div class="sc-name">🔒 ${ch ? ch.name : ''}</div>
+    <div class="sc-row-lock" style="margin-top:6px;">${mapSeasonLockLine(season)}</div>`;
 }
 // The place a tab opens on: where that season's next match is, else its furthest open place, else its first
 function mapSeasonDefaultPin(season) {
