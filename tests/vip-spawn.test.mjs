@@ -88,8 +88,10 @@ const back = await page.evaluate(() => {
 });
 console.log('   tagged at his anchor:', JSON.stringify(back));
 // v1.522: he walks back to his side's base (D.104), 1.7 m east of his start behind the same car
+// 6 Dec (play builder): within 3 m, not 1.5. Since v1.514 a tagged kid walks to his own spot on a ring 1.6 m round the
+// base and redeploys within 1.2 m of it, so Owen came back at (40.8, -1.5), 1.6 m off, every run (on main too)
 check('tagged at his anchor, Owen walks back to the base behind the car and redeploys inside 30 s',
-  back.t != null && Math.hypot(back.pos[0] - BASE[0], back.pos[1] - BASE[1]) < 1.5, back);
+  back.t != null && Math.hypot(back.pos[0] - BASE[0], back.pos[1] - BASE[1]) < 3, back);
 
 // --- played rounds, the player untaggable at his start
 const rounds = [];
