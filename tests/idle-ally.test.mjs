@@ -92,6 +92,10 @@ check('The Portables: Owen, nobody in sight, goes looking at 8 s (unless a foe c
 // true, so the look never fired (`look` stays null) and he sat. We read the look firing and his handoff to advancing,
 // not how far he gets: his advance crosses the creek dip, whose ground slows it by an amount that is not deterministic
 // (0-24 m over 20 s in sampling here), so a distance bound would be flaky.
+// tests (CI red on main, weekly run 6 Dec): since v1.538 `crewEvenFill` evens the street's fill kids by their guns' reach,
+// which hands Mitchell's AK (and the 18th's Owen's AR) to a kid on the other side. These reads are about an AK or AR kid's
+// look, not who fills the sides, so the swap is held off for them and put back after.
+await page.evaluate(() => { window._evenFill = crewEvenFill; window.crewEvenFill = () => {}; });
 await g.scenario('hollow_skirmish_3v3');
 const MID = await page.evaluate(() => {
   const kid = Game.scenario.enemies.find(e => e.charId === 'mitchell' && e.team === 'player');
@@ -113,6 +117,7 @@ const MID = await page.evaluate(() => {
   return { dist: +startDist.toFixed(1), reach: +kidGunReach('ak47').toFixed(1), sawLOS, sawReach, sawAdvancing, look: look && +look.toFixed(1), mode: Game.mode };
 });
 console.log('   woods mitchell:', JSON.stringify(MID));
+await page.evaluate(() => { window.crewEvenFill = window._evenFill; });
 check('First Time in the Woods: Mitchell sees a foe past his AK carry (42 m > ~35 m) but reads him out of reach',
   !MID.missing && MID.sawLOS && !MID.sawReach && MID.dist > MID.reach, MID);
 check('First Time in the Woods: so he takes the early look at ~8 s and sets out to close in (advancing), not sit and fire into the dip',
@@ -198,6 +203,7 @@ check('snipers and VIPs hold', H.length > 0 && H.every(k => !k.bored) && Array.i
 // 47 m off as a shot, and his first string with a line ended the look (`spawnEnemyBB`). He moved 0.4 m all minute in 3
 // rounds of 4. Now a bored AK kid closes to his carry before he settles in, and a shot past it doesn't end his look.
 // Read: whether he ever settles back (looking ended) with his target still past his carry, and how far he gets by 20 s.
+await page.evaluate(() => { window.crewEvenFill = () => {}; });   // (as for MID above)
 const WOODS = [];
 for (let i = 0; i < 2; i++) {
   await g.scenario('hollow_skirmish_3v3');
@@ -254,6 +260,7 @@ for (let i = 0; i < 2; i++) {
   }));
 }
 console.log('   eighteenth owen, real match:', JSON.stringify(EIGHTEENTH));
+await page.evaluate(() => { window.crewEvenFill = window._evenFill; });
 const BOUNDED = await page.evaluate(() => ['ak47', 'ar', 'ump', 'mp5', 'pistol', 'shotgun', 'mac10', 'sniper'].map(w => kidCarryBounded(w)));
 check('the AK, AR, UMP and MP5 are bounded by their carry; the pistol, shotgun, MAC-10 and sniper keep their FAR',
   BOUNDED.join() === 'true,true,true,true,false,false,false,false', BOUNDED);
