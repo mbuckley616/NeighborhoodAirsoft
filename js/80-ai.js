@@ -1135,6 +1135,7 @@ function updateKidPatience(e, dt) {
   e._patWalks = (e._patWalks || 0) + 1;
   e.deployTarget = spot.pos;
   e.deployDelay = 0;
+  e._toPost = false;   // v1.550
   e.state = 'deploying';
   e.stateTime = 0;
   tryNpcSpeak(e, 'taunt');
@@ -1797,7 +1798,11 @@ function updateEnemies(dt) {
           const patFight = e._patGoal && losNow && patD <= kidGunReach(e.weapon) - 4 &&
             (e._patPast || patD <= Math.hypot(tgt.pos.x - e._patGoal.x, tgt.pos.z - e._patGoal.z) + 0.5);
           if (patFight) kidPatienceArrive(e);
-          if (losNow && (patFight || (!e._patGoal && inFullRange))) {
+          // v1.550 (Found in play, weekly run 6 Dec): a defender back from his base with his post near goes on to it
+          // first. Graveyard Shift's Devon redeployed at their base (6, -25), 8.6 m from his doorway; with the rifle's
+          // reach anything he saw from there was "in range", so he crouched at the base and sniped from it for the rest
+          // of the round (2 rounds in 6 here), not from the doorway the card puts him in
+          if (losNow && (patFight || (!e._patGoal && !e._toPost && inFullRange))) {
             e.state = 'hiding';
             e.stateTime = 0;
             e.nextStateChange = 0.3 + gameRandom() * 0.3;
@@ -1812,6 +1817,7 @@ function updateEnemies(dt) {
         }
         if (dd < 1.6) {
           // Arrived at fighting position → settle into normal behavior.
+          e._toPost = false;   // v1.550
           if (e._patGoal) kidPatienceArrive(e);   // v1.481: the cover he walked out to is his spot now
           e.state = 'hiding';
           e.stateTime = 0;
@@ -1873,6 +1879,7 @@ function updateEnemies(dt) {
         if (e._deployStuck > 1.0) {
           e._deployStuck = 0;
           e._deployBest = null;
+          e._toPost = false;   // v1.550: wedged on the way, he fights from where he is
           // v1.431: a kid still holding his spot (holdNear) settles where the wedge left him, by his spot, instead of
           // pushing on: on Northcliff at night Haden, boxed in 3 m short of his spot in their base, was handed to
           // 'advancing', walked down the west leg and drew a 55-57 m first shot from your crew on the straight
@@ -2722,6 +2729,8 @@ function updateEnemies(dt) {
           e.coverMemory = [];
           e.homeCover = null;
           e.deployTarget = (e._deployAnchor || e.anchorPos).clone();
+          // v1.550: a defender whose post is within 15 m walks back to it before he takes a shot (see 'deploying')
+          e._toPost = e.role === 'defender' && Math.hypot(e.deployTarget.x - e.pos.x, e.deployTarget.z - e.pos.z) < 15;
           e.deployDelay = (e._baseDeployDelay ?? 0.4) * 0.5 + gameRandom() * 0.3; // quicker than first deploy
           e.state = 'deploying';
           e.stateTime = 0;

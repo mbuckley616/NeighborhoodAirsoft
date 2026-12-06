@@ -91,7 +91,10 @@ for (const id of ladder.ids.filter(id => id !== 'last_saturday')) {   // v1.205:
   const r = await page.evaluate(() => {
     const orig = applyBBHit; applyBBHit = (bb, who) => { if (who === Game.player) return; return orig(bb, who); };
     const kids = Game.scenario.enemies.slice(), fired = kids.map(() => 0);
-    const o = spawnEnemyBB; let shots = 0; spawnEnemyBB = (e, t) => { shots++; const i = kids.indexOf(e); if (i >= 0) fired[i]++; return o(e, t); };
+    // v1.550: shots a defender fires from their base after a tag (Graveyard Shift's Devon sniped from it, not his doorway)
+    const eb = Game.scenario.active === 'store_night_4v4' && SCENARIO_BASES.store_night_4v4.enemy; let baseShots = 0;
+    const o = spawnEnemyBB; let shots = 0; spawnEnemyBB = (e, t) => { shots++; const i = kids.indexOf(e); if (i >= 0) fired[i]++;
+      if (eb && e.role === 'defender' && Math.hypot(e.pos.x - eb.x, e.pos.z - eb.z) < 3) baseShots++; return o(e, t); };
     const st = kids.map(k => ({ run: 0, longest: 0, path: 0, mark: [k.pos.x, k.pos.z], minD: 1e9, front: false, back: false, onTop: 0, oppD: 1e9 }));
     const livesLost = t => kids.filter(k => k.team === t).reduce((a, k) => a + (k.maxLives - k.lives), 0);
     const wiped = () => ['enemy', 'player'].find(t => kids.filter(k => k.team === t).every(k => !npcInFight(k))) || null;
@@ -119,7 +122,7 @@ for (const id of ladder.ids.filter(id => id !== 'last_saturday')) {   // v1.205:
       });
     }
     spawnEnemyBB = o; applyBBHit = orig;
-    return { team, secs: Math.round((f - 1) / 60), shots, wiped: team ? wiped() : null, lostEnemy: livesLost('enemy'), lostAlly: livesLost('player'),
+    return { team, secs: Math.round((f - 1) / 60), shots, baseShots, wiped: team ? wiped() : null, lostEnemy: livesLost('enemy'), lostAlly: livesLost('player'),
       kids: kids.map((k, i) => ({ n: k.character?.name, t: k.team, walked: +st[i].path.toFixed(0), fired: fired[i], wedged: st[i].longest, lost: k.maxLives - k.lives, front: st[i].front, back: st[i].back, onTop: st[i].onTop, nearest: +st[i].minD.toFixed(1), opp: +st[i].oppD.toFixed(1), at: [+k.pos.x.toFixed(1), +k.pos.z.toFixed(1)], state: k.state, out: !npcInFight(k), clutch: !!k.clutchOut })) };   // v1.393 (D.57): a CLUTCH crew kid is out from the start
   });
   console.log(`  ${id}, ${r.secs} s:`, JSON.stringify(r));
@@ -149,7 +152,9 @@ for (const id of ladder.ids.filter(id => id !== 'last_saturday')) {   // v1.205:
   // spent at the doorway; 1 round in 36 sampled, out by 15 s). His 0 shots in a loaded run were the wall-clock memory
   // (tests/ai-clock.test.mjs).
   if (id === 'store_night_4v4') { const d = r.kids.find(k => k.n === 'Devon');
-    check(`${id}: Devon holds the stockroom's centre doorway and fires (or is out)`, d && Math.hypot(d.at[0] + 1, d.at[1] + 20) < 4 && (d.fired > 0 || d.out), d); }
+    check(`${id}: Devon holds the stockroom's centre doorway and fires (or is out)`, d && Math.hypot(d.at[0] + 1, d.at[1] + 20) < 4 && (d.fired > 0 || d.out), d);
+    // v1.550: back from their base after a tag he walks to his doorway (8.6 m) before he fires again
+    check(`${id}: Devon fires nothing from their base after a tag`, r.baseShots === 0, { baseShots: r.baseShots, lost: d && d.lost }); }
   check(`${id}: no kid is wedged in advancing for 4 s or more`, r.kids.every(k => k.wedged < 4), r.kids);
   await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
   await g.spin(60);
