@@ -55,23 +55,26 @@ const hit = (n = 1) => page.evaluate(n => {
   const P = Game.player, st = Game.scenario.playerStart, home = !!P._goingHome;
   if (home) { P.pos.copy(Game.scenario.playerHome || st.pos); playerWalkHomeStep(0); }   // v1.514: your base where there is one
   return { mode: Game.mode, home, lives: P.livesLeft, hits: P.hitsTaken, max: P.maxHits, grace: +P._graceT.toFixed(2),
-    label: document.getElementById('healthLabel').textContent, respawns: Game.scenario.playerRespawns || 0 };
+    label: document.getElementById('healthLabel').textContent, respawns: Game.scenario.playerRespawns || 0, ...livesShown() };
 }, n);
+// v1.539 (D.118): your lives show once, as the pips on your card in the party panel; the hits panel no longer counts them
+await page.evaluate(() => { window.livesShown = () => { updatePartyHud(); const h = document.getElementById('healthHud'), you = document.querySelector('#partyHud .pt-kid');
+  return { pips: you ? you.querySelectorAll('.r-pip:not(.empty)').length : -1, hitsPanel: getComputedStyle(h).display !== 'none' }; }; });
 const away = () => page.evaluate(() => { Game.player.pos.x += 6; Game.player.pos.z += 2; });
 const brief = await page.evaluate(ID => { const b = getScenarioBriefing(ID); return { teamLives: b.teamLives, html: renderBriefingRosterHTML(b, {}) }; }, ID);
 check('the briefing gives you ♥ 3, back to base', brief.teamLives === 3 && /♥ 3, back to base/.test(brief.html), brief.teamLives);
 await g.scenario(ID);
 await g.spin(10);
-const h0 = await page.evaluate(() => ({ lives: Game.player.livesLeft, max: Game.player.maxHits, label: document.getElementById('healthLabel').textContent }));
-check('bare, you start with 3 lives of one hit each, and the panel says ♥ 3 lives', h0.lives === 3 && h0.max === 1 && /♥ 3 lives/.test(h0.label), h0);
+const h0 = await page.evaluate(() => ({ lives: Game.player.livesLeft, max: Game.player.maxHits, label: document.getElementById('healthLabel').textContent, ...livesShown() }));
+check('bare, you start with 3 lives of one hit each, shown once: 3 pips on your party card, no hits panel, no "♥ 3 lives" (v1.539)', h0.lives === 3 && h0.max === 1 && h0.pips === 3 && !h0.hitsPanel && !/♥/.test(h0.label), h0);
 await away();
 const h1 = await hit();
-check('a tag costs a life and walks you home with the pool full, 3 s of cover once there', h1.mode === 'scenario' && h1.home && h1.lives === 2 && h1.hits === 0 && h1.grace === 3 && h1.respawns === 1 && /♥ 2 lives/.test(h1.label), h1);
+check('a tag costs a life and walks you home with the pool full, 3 s of cover once there', h1.mode === 'scenario' && h1.home && h1.lives === 2 && h1.hits === 0 && h1.grace === 3 && h1.respawns === 1 && h1.pips === 2 && !h1.hitsPanel, h1);
 const h2 = await hit(4);
 check('the rest of a burst lands in the cover', h2.lives === 2 && h2.hits === 0 && h2.mode === 'scenario', h2);
 await g.spin(185); await away();
 const h3 = await hit();
-check('a second tag, a second life', h3.lives === 1 && h3.mode === 'scenario' && /♥ 1 life/.test(h3.label), h3);
+check('a second tag, a second life', h3.lives === 1 && h3.mode === 'scenario' && h3.pips === 1, h3);
 await g.spin(185);
 await hit();
 await g.spin(60);
@@ -82,9 +85,9 @@ await g.scenario(ID);
 await g.spin(10);
 await away();
 const a1 = await hit(2);
-check('in armor (+2), two hits leave you standing on the same life', a1.max === 3 && a1.hits === 2 && a1.lives === 3 && !a1.home, a1);
+check('in armor (+2), two hits leave you standing on the same life', a1.max === 3 && a1.hits === 2 && a1.lives === 3 && !a1.home && a1.pips === 3 && a1.hitsPanel && a1.label === 'Hits this life', a1);
 const a2 = await hit();
-check('the third empties the pool: a life gone, home with all three hits back', a2.home && a2.lives === 2 && a2.hits === 0 && a2.max === 3, a2);
+check('the third empties the pool: a life gone, home with all three hits back', a2.home && a2.lives === 2 && a2.hits === 0 && a2.max === 3 && a2.pips === 2, a2);
 await page.evaluate(() => { getArmorBonusHits = window.__realArmor || getArmorBonusHits; });
 // a one-life match keeps one tag, you're out (a 1v1 callout)
 await g.scenario('lot_1v1_marcus');

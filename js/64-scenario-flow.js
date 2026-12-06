@@ -1624,6 +1624,7 @@ function jumpProfile(opts) {
   const crew = (opts.crew == null || opts.crew === '' || opts.crew === 'all') ? CREW_ROSTER.slice()
     : opts.crew === 'none' ? [] : String(opts.crew).toLowerCase().split(/[,\s]+/).filter(k => CREW_ROSTER.includes(k));
   Game.persist.crew = crew;
+  jumpKit(opts.match);   // v1.542 (D.115): the gear of that point of the game
   Game.persist.cash = 5000; Game.persist.bag = 5000;
   if (opts.gun && GUN_MAGS[opts.gun]) {
     Game.persist.cash += (GUN_MAGS[opts.gun].price || 0);
@@ -1631,13 +1632,60 @@ function jumpProfile(opts) {
     Game.persist.loadoutSlots[0] = { kind: 'gun', refId: opts.gun };
   }
 }
+// v1.542 (backlog D.115, Michael, control room note, 5 Dec: "Testing scenarios should provide me with gear/weapons that are
+// appropriate for that portion of the game. For example towards the end of the game, I should have an automatic weapon
+// and almost all armor pieces."). Nothing in the shop is locked by the ladder: what a player owns at a match is what the
+// pay of the matches before it bought. So a jump into a match spends that pay, as a player would have: the money he
+// started with (once a match is behind him) and the win of every match before this one on the ladder (`ladderZones`, the summer then the seasons),
+// once each, with nothing for losses, replays or hits (so it is the least he could have). Armor first, the pieces in the
+// shop's order (the light vest, knee pads, elbow pads, then the plate carrier in place of the vest), then the Utility
+// Belt, each only while it leaves 60 % of what is left for a gun; then the dearest automatic the rest buys (the Spring
+// Pistol when none does), in hand in slot 1. All of it worn. `&gun=` still puts that gun in hand instead. Returns what it
+// gave, for the tests: { budget, before, gun, armor, belt }. A screen's jump (the shop, the map…) gets no kit.
+const JUMP_KIT_ARMOR = ['chest_light', 'knee_pads', 'elbow_pads', 'chest_heavy'];
+function jumpLadderBudget(id) {
+  let pay = DEFAULT_PERSIST.cash || 0, before = 0;
+  for (const z of ladderZones()) for (const m of (PIN_SCENARIO_GROUPS[z.key] || [])) {
+    if (m === id) return { budget: before ? pay : 0, before };   // the very first match: a new game's Spring Pistol
+    const r = SCENARIOS[m] && SCENARIOS[m].rewards;
+    pay += scaledReward((r || { win: 10 }).win); before++;
+  }
+  return null;   // not on the ladder (a pickup game, the range, the tutorial)
+}
+function jumpKit(id) {
+  const lb = id ? jumpLadderBudget(id) : null;
+  if (!lb) return null;
+  const P = Game.persist;
+  let left = lb.budget;
+  const armor = [];
+  for (const a of JUMP_KIT_ARMOR) {
+    const piece = ARMOR[a];
+    if (!piece || piece.price > left * 0.4 || (piece.requires && !P.ownedEquipment.armor[piece.requires])) continue;
+    left -= piece.price; P.ownedEquipment.armor[a] = true; P.equipped.armor[piece.zone] = a; armor.push(a);
+  }
+  let belt = false;
+  const beltItem = SHOP_CATALOG.find(i => i.id === 'slot_3');
+  if (beltItem && beltItem.price <= left * 0.4) { left -= beltItem.price; P.owned.slot_3 = true; belt = true; }
+  let gun = 'pistol', best = -1;
+  for (const [k, cfg] of Object.entries(GUN_MAGS)) {
+    const spec = GUN_SPECS[k];
+    if (!spec || spec.fireMode !== 'auto' || !(cfg.price > best) || cfg.price > left) continue;
+    gun = k; best = cfg.price;
+  }
+  if (gun !== 'pistol') {
+    P.cash = GUN_MAGS[gun].price; buyGun(gun); left -= GUN_MAGS[gun].price;
+    P.loadoutSlots[0] = { kind: 'gun', refId: gun };
+  }
+  Game.jump.kit = { budget: lb.budget, before: lb.before, gun, armor, belt, left };
+  return Game.jump.kit;
+}
 // Go: a scenario id or a JUMPS extra. Returns false (and shows the list) for an id that is neither.
 function jumpTo(id, opts = {}) {
   const extra = JUMPS[id], sc = SCENARIOS[id];
   if (!extra && !sc) { showJumpList(id); return false; }
   hideAllMenus();
   initAudio();
-  jumpProfile(Object.assign({ id }, opts, { fresh: !!(extra && extra.fresh) }));
+  jumpProfile(Object.assign({ id }, opts, { fresh: !!(extra && extra.fresh), match: extra ? extra.scenario : id }));   // v1.542: match, for its kit
   _gameRng = _mulberry32(_hashStringToSeed('jump|' + id));   // the match plays the same way on every look
   jumpBanner(extra ? extra.name : (sc.scenarioName || sc.name || id), opts.q);
   if (extra && !extra.scenario) { extra.go(); return true; }
