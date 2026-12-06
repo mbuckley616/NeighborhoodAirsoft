@@ -95,8 +95,20 @@ check('v1.345: the 3v3\'s south fort has no blast wall and its 0.75 m sill', awa
 // east redoubt; tagged, they walk back to the north fort and come again from there. 90 s with you untaggable in the
 // fort, crouched; an attacker who has spent 2 s within 22 m of you is tagged, as you would tag him. Before: back
 // within 25 m 17.5-19.1 s after a tag, 67-70 attacker-seconds within 25 m, 15-16 tags.
+// Tests only (builder (maps), 6 Dec; the weekly run on main, 6 Dec, read firstNear 40 and backs [33.7, 34]): two things
+// made this round's numbers depend on the runner. (1) g.scenario() lets the page's own frames run the round while the
+// pointer lock settles (about 1 s here, more or less on CI), so the loop began at a varying point of the fight; run with
+// 2.5 s or more of it, the crew had often tagged attackers already and they were walking home to the north fort (one
+// round in four read no one within 25 m in 30 s). The page's frames now step with dt 0 until the loop starts, so every
+// runner measures from BEGIN. (2) Since v1.393 your crew (Mason, Rebecca, Joe) fights from the fort, and a long
+// firefight at 30-40 m with them held the five off for 15-16 s in 2 rounds of 14 here, and 40 s on CI. These checks
+// are about the five and the north-fort respawn (B.13), so the crew stands aside, out of the fight, as in the 3v3 case.
+await page.evaluate(() => { Game.clock.getDelta = () => 0; });
 await g.scenario('hollow_defend_south_fort');
 const hold = await page.evaluate(() => {
+  delete Game.clock.getDelta; Game.clock.getDelta();   // drop the time the frozen frames stood still
+  const roundAt = +Game.scenario.roundTime.toFixed(2);
+  for (const e of Game.scenario.enemies) if (e.team === 'player') { e.noFire = true; e.pos.x += 300; }
   const orig = applyBBHit; let hits = 0;
   applyBBHit = (bb, t) => { if (t === Game.player) { hits++; return true; } return orig(bb, t); };
   const p = Game.player; Game.mouse.locked = true; p.crouching = true;
@@ -118,7 +130,7 @@ const hold = await page.evaluate(() => {
     }
   }
   applyBBHit = orig;
-  return { homes, hits, tags, firstNear, near: Math.round(near), backs, backAvg: backs.length ? +(backs.reduce((a, b) => a + b, 0) / backs.length).toFixed(1) : null, you: [+p.pos.x.toFixed(1), +p.pos.z.toFixed(1)] };
+  return { roundAt, homes, hits, tags, firstNear, near: Math.round(near), backs, backAvg: backs.length ? +(backs.reduce((a, b) => a + b, 0) / backs.length).toFixed(1) : null, you: [+p.pos.x.toFixed(1), +p.pos.z.toFixed(1)] };
 });
 console.log('  south fort', JSON.stringify(hold));
 check('Hold the South Fort: the five open from the east redoubt (z under 5) and go back to the north fort (z under -28)',
