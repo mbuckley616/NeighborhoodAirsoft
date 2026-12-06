@@ -3,7 +3,7 @@
 // player standing at the entry tagged at 4.6 s (Fernando's AK from 55.5 m; 1 of 45 rounds locally). Now each starts in
 // a bulb house's west yard, hidden from the entry by the house, and walks out to his spot. Checked: where they start
 // (in the first build after a page load and a later one), that nobody there has a line to the entry at any height a
-// kid shoots or looks from, that they come back there when tagged, that each still reaches his spot, and played rounds
+// kid shoots or looks from, that they come back to their base when tagged (v1.514), that each still reaches his spot, and played rounds
 // with a player standing at the entry, taggable, first tagged after 5 s.
 import { boot, check } from './lib/game.mjs';
 const g = await boot(); const { page } = g;
@@ -65,15 +65,14 @@ const walk = await page.evaluate(() => {
     }
   }
   applyBBHit = orig;
-  const bases = scenarioBases('bellfield_night_4v4'), base = bases && bases.enemy;
-  return { reached: kids.map((k, i) => [k.character.name, reached[i], how[i]]), back, base: base ? [base.x, base.z] : null, rp: m._respawnPos ? [+m._respawnPos.x.toFixed(1), +m._respawnPos.z.toFixed(1)] : null, playerHits };
+  return { reached: kids.map((k, i) => [k.character.name, reached[i], how[i]]), back, playerHits };
 });
 console.log('  reached their spots (s):', JSON.stringify(walk));
 check('each Bellfield kid is out of his yard inside 25 s: at his spot, or fighting 6 m or more from his start', walk.reached.every(r => r[1] !== null), walk.reached);
-// since v1.516 (D.105) a tagged kid walks back to his side's base, theirs in the bulb at (-18.5, -2.5), and turns round
-// there, not at his yard start (the weekly run of 6 Dec was the first full run since): at his own respawn point, one of
-// the spread points round the base (`enemyRespawnCluster`), so 1.6-2.7 m from its centre in five runs
-check('a tagged kid comes back at his side\'s base', walk.back && walk.base && walk.rp && Math.hypot(walk.back[0] - walk.rp[0], walk.back[1] - walk.rp[1]) < 1.5 && Math.hypot(walk.rp[0] - walk.base[0], walk.rp[1] - walk.base[1]) < 4, [walk.back, walk.rp, walk.base]);
+// tests (CI red on main, weekly run 6 Dec): since v1.514 (D.104) a tagged kid walks back to his side's real base, a ring
+// round SCENARIO_BASES' spot, not to his yard start; their base here is by the bulb's mouth (D.105)
+const BASE = await page.evaluate(id => SCENARIO_BASES[id] && SCENARIO_BASES[id].enemy, ID);
+check('a tagged kid comes back at his side\'s base (within 3.5 m of it)', BASE && walk.back && Math.hypot(walk.back[0] - BASE.x, walk.back[1] - BASE.z) < 3.5, { back: walk.back, base: BASE });
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
 await g.spin(30);
 
