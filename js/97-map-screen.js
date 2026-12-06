@@ -371,7 +371,24 @@ function mapSeasonPinStates() {
     const any = pinMatchIds(key, season).length > 0;
     pin.classList.toggle('offseason', !any);
     if (any) pin.classList.toggle('locked', !isMapPinOpen(key, season));
+    mapPinCount(pin, any ? pinMatchIds(key, season) : []);
   });
+}
+// v1.541 (D.119, Michael, 5 Dec: "the pins on the map probably need to have a count of how many maps remain / whether
+// or not a zone has been completed entirely"): a badge on each pin's marker, the matches there this season not yet won
+// (locked ones too), or a tick once every one is won. A faded pin (none there this season) has none.
+function mapPinCountOf(ids) {
+  const left = ids.filter(id => !Game.persist.completed[id]).length;
+  return { left, done: ids.length > 0 && left === 0 };
+}
+function mapPinCount(pin, ids) {
+  let b = pin.querySelector('.pin-count');
+  if (!ids.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'pin-count'; pin.insertBefore(b, pin.firstChild); }
+  const c = mapPinCountOf(ids);
+  b.classList.toggle('done', c.done);
+  b.textContent = c.done ? '✓' : String(c.left);
+  b.title = c.done ? 'All ' + ids.length + ' won' : c.left + ' of ' + ids.length + ' left';
 }
 
 // ---------------------------------------------------------------------

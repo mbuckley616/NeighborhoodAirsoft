@@ -1151,6 +1151,15 @@
   #worldMap .map-seasons button[data-season="fall"].on { background: #b3541e; border-color: #b3541e; }
   #worldMap .map-seasons button[data-season="winter"].on { background: #3d6a9a; border-color: #3d6a9a; }
   #worldMap .pin.offseason { opacity: 0.35; }
+  /* v1.541 (D.119): matches left at a pin this season, or a tick when it is all won */
+  #worldMap .pin .pin-count {
+    position: absolute; top: -7px; left: calc(50% + 7px);
+    min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box;
+    border-radius: 9px; border: 1.5px solid #2a2520; background: #f4e9d8; color: #2a2520;
+    font: bold 11px/14px sans-serif; text-align: center; pointer-events: none; z-index: 1;
+  }
+  #worldMap .pin .pin-count.done { background: #3f7a3a; color: #f4e9d8; }
+  #worldMap .pin.locked .pin-count { background: #d8d2c6; color: #6a655d; border-color: #6a655d; }
   #worldMap .sc-season-when { font-size: 13px; color: #8b6f47; font-style: italic; }
   /* dim the locked pin's label so it reads as not-yet-available */
   #worldMap .pin.locked .label {

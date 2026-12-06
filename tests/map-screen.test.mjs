@@ -145,6 +145,30 @@ check('locked cards are the ones the ladder locks, say which card opens them, an
 check('a card shows matchup, lives and pay', cards.texts[cards.group[0]].includes(cards.match0) && /♥ \d+ (life|lives)/.test(cards.texts[cards.group[0]]) && /WIN \+\$\d+ · LOSE \+\$\d+/.test(cards.texts[cards.group[0]]), cards.texts[cards.group[0]]);
 check('night and defend matches carry their badges', (!cards.night || /🌙 NIGHT/.test(cards.texts[cards.night])) && (!cards.defend || /🛡 DEFEND/.test(cards.texts[cards.defend])), { n: cards.night, d: cards.defend });
 
+// v1.541 (D.119): each pin's badge counts what is left there this season, a tick once it is all won, none on a faded pin
+const badges = await page.evaluate(() => {
+  const saved = { ...Game.persist.completed };
+  const badge = k => { const b = document.querySelector(`#worldMap .pin[data-scenario="${k}"] .pin-count`); return b ? (b.classList.contains('done') ? 'done:' : '') + b.textContent : null; };
+  for (const k in PIN_SCENARIO_GROUPS) for (const id of PIN_SCENARIO_GROUPS[k]) delete Game.persist.completed[id];
+  const w = pinMatchIds('winnmark_court', 'summer'), b = pinMatchIds('bunratty_court', 'summer');
+  Game.persist.completed[w[0]] = true; Game.persist.completed[w[1]] = true;
+  for (const id of b) Game.persist.completed[id] = true;
+  Game._mapZone = 'winnmark_court'; openMap();
+  const out = { w: badge('winnmark_court'), wWant: String(w.length - 2), b: badge('bunratty_court'),
+    lot: badge('market_lot'), lotWant: String(pinMatchIds('market_lot', 'summer').length),
+    lotLocked: document.querySelector('#worldMap .pin[data-scenario="market_lot"]').classList.contains('locked') };
+  // a pin with no match this season (summer-only places in the fall tab) has no badge
+  const fallNone = MAP_PINS.map(p => p.key).find(k => pinMatchIds(k, 'fall').length === 0);
+  Game._mapSeason = 'fall'; mapSeasonPinStates();
+  out.fallNone = fallNone; out.fallNoneBadge = fallNone ? badge(fallNone) : null;
+  Game._mapSeason = 'summer'; mapSeasonPinStates();
+  closeMap(); Game.persist.completed = saved;
+  return out;
+});
+console.log('   pin badges:', JSON.stringify(badges));
+check('a pin\'s badge counts the matches left there, ticks one all won, and a locked pin still counts', badges.w === badges.wWant && badges.b === 'done:✓' && badges.lot === badges.lotWant && badges.lotLocked, badges);
+check('a pin with nothing on it this season has no badge', !badges.fallNone || badges.fallNoneBadge === null, badges);
+
 // A click anywhere on an open card opens its briefing; a locked card does nothing.
 const cardClick = await page.evaluate(() => {
   Game._mapZone = 'winnmark_court'; openMap();
