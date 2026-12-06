@@ -432,10 +432,11 @@ function mapPinCount(pin, ids) {
 // was opened), and it is asked again next time.
 const MAP_SHOT = { cache: new Map(), chain: Promise.resolve(), target: null, made: 0, builds: 0, built: null, buildKey: '', idle: 0 };
 function mapShot(id, opts = {}) {
-  const w = opts.w || 240, h = opts.h || 180, key = id + '|' + w + 'x' + h;
+  const w = opts.w || 240, h = opts.h || 180, tod = opts.tod === 'night' || opts.tod === 'day' ? opts.tod : null;   // v1.545 (D.121, play): `tod`, the online room's time of day
+  const key = id + '|' + w + 'x' + h + (tod ? '|' + tod : '');
   if (MAP_SHOT.cache.has(key)) return MAP_SHOT.cache.get(key);
   const p = MAP_SHOT.chain.then(() => new Promise(res => setTimeout(res, 0)))
-    .then(() => (opts.always || ((Game.mode === 'map' || Game.mode === 'modal') && (!opts.still || opts.still()))) ? mapShotNow(id, w, h) : null);
+    .then(() => (opts.always || ((Game.mode === 'map' || Game.mode === 'modal') && (!opts.still || opts.still()))) ? mapShotNow(id, w, h, tod) : null);
   MAP_SHOT.chain = p.catch(() => null);
   MAP_SHOT.cache.set(key, p);
   p.then(url => { if (!url) MAP_SHOT.cache.delete(key); }, () => MAP_SHOT.cache.delete(key));
@@ -445,10 +446,10 @@ function mapShotRelease() {
   if (MAP_SHOT.built && MAP_SHOT.built.scene && MAP_SHOT.built.scene !== Game.scene) retireScene(MAP_SHOT.built.scene, Game.scene);
   MAP_SHOT.built = null; MAP_SHOT.buildKey = '';
 }
-function mapShotNow(id, w, h) {
+function mapShotNow(id, w, h, todIn) {
   const sc = SCENARIOS[id], builder = sc && typeof window[sc.builderFn] === 'function' ? window[sc.builderFn] : null;
   if (!builder) return null;
-  const tod = sc.timeOfDay === 'night' ? 'night' : 'day', season = seasonOf(sc);
+  const tod = todIn || (sc.timeOfDay === 'night' ? 'night' : 'day'), season = seasonOf(sc);
   const keepSeason = Object.assign({}, Season), keepHoliday = Object.assign({}, Holiday);
   const r = Game.renderer, cam = new THREE.PerspectiveCamera(55, w / h, 0.1, 400);
   clearTimeout(MAP_SHOT.idle);
