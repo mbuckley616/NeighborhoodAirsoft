@@ -13,7 +13,9 @@ export async function jumpSuite(half) {
   await page.evaluate(s => localStorage.setItem('neighborhood_airsoft_save_v1', s), SAVE);
   const go = async (q) => {
     const t0 = Date.now();
-    await page.goto(base + q);
+    // v1.548: CI saw one goto in ~50 aborted (net::ERR_ABORTED, the page still tearing down the last match's frame);
+    // an aborted navigation is tried once more, a second abort still throws.
+    await page.goto(base + q).catch(async (e) => { if (!/ERR_ABORTED|detached/.test(String(e))) throw e; await page.waitForTimeout(500); await page.goto(base + q); });
     await page.waitForFunction(() => typeof Game !== 'undefined' && (Game.mode === 'scenario' || document.getElementById('jumpList').classList.contains('active')
       || (Game.jump && !['title', 'scenario_intro', 'bedroom'].includes(Game.mode))), null, { timeout: 60000 }).catch(() => {});
     return Object.assign(await page.evaluate(() => ({ mode: Game.mode, jump: Game.jump && Game.jump.id, gun: Game.persist.equipped.gun, crew: Game.persist.crew,
