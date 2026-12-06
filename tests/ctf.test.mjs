@@ -46,8 +46,9 @@ const built = await page.evaluate(() => {
 });
 console.log('   built:', JSON.stringify(built));
 check('enters as a capture-the-flag match, first to 2', built.mode === 'scenario' && built.has && built.toWin === 2, built);
-check('two flags on clear ground in the match\'s scene: ours within 6 m of your start, theirs over 45 m off',
-  built.flags.length === 2 && built.flags.every(f => f.clear && f.inScene) && built.flags[0].fromPlayer < 6 && built.flags[1].fromPlayer > 45, built.flags);
+// v1.546 (D.123): ours stands 12.5 m up the street from your start, no longer at it (test caught up in v1.548)
+check('two flags on clear ground in the match\'s scene: ours 10-14 m up from your start, theirs over 45 m off',
+  built.flags.length === 2 && built.flags.every(f => f.clear && f.inScene) && built.flags[0].fromPlayer > 10 && built.flags[0].fromPlayer < 14 && built.flags[1].fromPlayer > 45, built.flags);
 check('the backyard lanes are on clear ground', built.lanes.length === 2 && built.lanes.every(l => l[2]), built.lanes);
 // v1.400 (D.57 step 2): your runner is the match's (Andrew as written; with no crew of yours, Seth's Andrew gives his
 // place to Ryan, the side rule)

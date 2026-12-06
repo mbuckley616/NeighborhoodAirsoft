@@ -10,6 +10,9 @@ import { boot, check } from './lib/game.mjs';
 const g = await boot(); const { page } = g;
 await g.bedroom();
 const ID = 'bellfield_ctf';
+// v1.548 (backlog 125, Michael: A, 6 Dec): the hold is 5 s, read from the game.
+const H = await page.evaluate(() => CTF_HOLD_SEC);
+check('the hold at base is 5 s (Michael, 6 Dec)', H === 5, H);
 
 // --- you
 await g.scenario(ID);
@@ -26,7 +29,7 @@ const t0 = await page.evaluate(() => {
   return { walking, hold: P._holdT, at: [+P.pos.x.toFixed(2), +P.pos.z.toFixed(2)], start: [+(Game.scenario.playerHome || Game.scenario.playerStart.pos).x.toFixed(2), +(Game.scenario.playerHome || Game.scenario.playerStart.pos).z.toFixed(2)],
     respawns: Game.scenario.playerRespawns, mode: Game.mode };
 });
-check('tagged, you walk home and are held 10 s at your base', t0.walking && t0.mode === 'scenario' && t0.respawns === 1 && t0.hold === 10
+check(`tagged, you walk home and are held ${H} s at your base`, t0.walking && t0.mode === 'scenario' && t0.respawns === 1 && t0.hold === H
   && t0.at[0] === t0.start[0] && t0.at[1] === t0.start[1], t0);
 await page.evaluate(() => { Game.keys.KeyW = true; Game.keys.KeyD = true; });
 await g.spin(120);
@@ -49,11 +52,14 @@ check('held: W and D walk you nowhere in 2 s', t1.moved < 0.02, t1.moved);
 check('held: Space does not jump', t1.velY <= 0, t1.velY);
 check('held: the trigger fires nothing', t1.ammo === 0 && t1.shots === 0, t1);
 check('held: a BB does not tag you', t1.hit === 0 && t1.respawns === 1, t1);
-check('the flag box counts it down', /BACK AT YOUR BASE · PLAY IN 8/.test(t1.hud), t1.hud);
+// v1.548: the HUD is drawn by the page's own frames on the real clock, so after 2 s of steps it reads 3 or 4 (CI read 4
+// where this container read 3): any count below the hold's start, still running, is the countdown.
+const cd = +((t1.hud.match(/BACK AT YOUR BASE · PLAY IN (\d+)/) || [])[1] || 0);
+check('the flag box counts it down', cd >= 1 && cd < H, t1.hud);
 // CI fix-up (20 Oct): stepped in the page to the moment of release. Between evaluates the page's own frame loop also
 // steps the game on the real clock, so on CI (9/10, ea49739) the hold had already run out 0.65 s before the old fixed
 // count of frames ended, and the grace read 1.35 against "just begun".
-const t3 = await page.evaluate(() => {
+const t3 = await page.evaluate((H) => {
   const P = Game.player, st = (Game.scenario.playerHome || Game.scenario.playerStart.pos), from = () => Math.hypot(P.pos.x - st.x, P.pos.z - st.z);
   let at9 = null, rel = null, steps = 0;
   const left0 = P._holdT;
@@ -61,12 +67,12 @@ const t3 = await page.evaluate(() => {
     if (at9 == null && P._holdT <= 1.0) at9 = { hold: +P._holdT.toFixed(2), moved: from() };
     stepGame(1 / 60);
   }
-  rel = { hold: P._holdT, heldFor: +(10 - left0 + steps / 60).toFixed(2), grace: +P._graceT.toFixed(2), moved0: from() };
+  rel = { hold: P._holdT, heldFor: +(H - left0 + steps / 60).toFixed(2), grace: +P._graceT.toFixed(2), moved0: from() };
   for (let i = 0; i < 60; i++) stepGame(1 / 60);
   return { at9, ...rel, moved: from(), hud: document.getElementById('timerHud').textContent.replace(/\s+/g, ' ').trim() };
-});
-check('still held at 9 s', t3.at9 && t3.at9.hold > 0.5 && t3.at9.moved < 0.02, t3.at9);
-check('at 10 s you are let go, with the 3 s grace just begun (v1.291), and walk off', t3.hold === 0 && Math.abs(t3.heldFor - 10) < 0.05
+}, H);
+check(`still held at ${H - 1} s`, t3.at9 && t3.at9.hold > 0.5 && t3.at9.moved < 0.02, t3.at9);
+check(`at ${H} s you are let go, with the 3 s grace just begun (v1.291), and walk off`, t3.hold === 0 && Math.abs(t3.heldFor - H) < 0.05
   && t3.grace > 2.9 && t3.grace <= 3 && t3.moved0 < 0.02 && t3.moved > 0.3, t3);
 check('and the flag box drops the countdown', !/BACK AT YOUR BASE/.test(t3.hud), t3.hud);
 const t4 = await page.evaluate(() => {
@@ -108,7 +114,7 @@ for (const name of ['Mason', null]) {
       shotsHeld, outAtHome, flagHeld, team: k.team || 'enemy' };
   }, name);
   console.log('  ', name, JSON.stringify(r));
-  check(`${name || "Your side's kid"} (${r.team}), tagged, walks back and waits 10 s at his base before he plays again`, r.arrived != null && r.wait != null && r.wait >= 10 && r.wait < 11.2, r);
+  check(`${name || "Your side's kid"} (${r.team}), tagged, walks back and waits ${H} s at his base before he plays again`, r.arrived != null && r.wait != null && r.wait >= H && r.wait < H + 1.2, r);
   check(`${name || "He"} waits out: no shot, no flag, nothing to tag`, r.shotsHeld === 0 && !r.flagHeld && r.outAtHome, r);
 }
 
