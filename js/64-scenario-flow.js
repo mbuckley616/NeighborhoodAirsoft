@@ -1591,7 +1591,8 @@ const JUMPS = {
   // v1.531 (D.114, the backfill's "Waiting at your flag"): Flags on Bellfield with you just tagged 6 m out from your flag
   // stand, so you walk the last of the way and wait out capture the flag's 10 s hold beside your own flag (v1.518).
   // (The backfill called it the Pickup Game's; the Pickup Game has no flags: the hold is capture the flag's.)
-  'ctf-hold': { name: 'Flags on Bellfield: tagged, the walk to your flag and its 10 s hold', scenario: 'bellfield_ctf',
+  // v1.546 (D.123): the base is no longer the flag stand but your start, 9.5 m behind your flag: the walk is to the base
+  'ctf-hold': { name: 'Flags on Bellfield: tagged, the walk to your base and its 10 s hold', scenario: 'bellfield_ctf',
     after: () => {
       const P = Game.player, home = Game.scenario.playerHome || Game.scenario.playerStart.pos;
       const mid = new THREE.Vector3(-home.x, 0, -home.z).normalize();

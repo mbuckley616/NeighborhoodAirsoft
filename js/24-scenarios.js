@@ -1734,12 +1734,15 @@ const SCENARIOS = {
   bellfield_ctf: {
     region: 'northcliff', street: 'bellfield_ct',
     name: 'Bellfield Court', scenarioName: 'Flags on Bellfield',
-    desc: "Capture the flag on the Bellfield kids' street. Our blue flag is in the road by the entry; theirs is red, on the head house's lawn by the kid fort at the top of the bulb. Walk onto theirs to grab it and bring it back to ours to score; get tagged with it and you drop it where you stand. Your crew goes for their flag or holds the street with you; Mason runs for ours. Fernando keeps their flag from the fort; Christian comes down the street at you. Everybody comes back when tagged, so trading tags gets you nowhere. First to two flags, or whoever has more when the five minutes are up; a tie counts for nothing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
+    desc: "Capture the flag on the Bellfield kids' street. Our blue flag is in the road below the entry; theirs is red, in the bulb short of the island, with the kid fort up behind it. Walk onto theirs to grab it and bring it back to ours to score; get tagged with it and you drop it where you stand. Your crew goes for their flag or holds the street with you; Mason runs for ours. Fernando keeps their flag from the fort; Christian comes down the street at you. Everybody comes back when tagged, so trading tags gets you nowhere. First to two flags, or whoever has more when the five minutes are up; a tie counts for nothing.",   // v1.408 (D.57 step 4): your crew and the sides as built, not the old allies
     builderFn: 'buildBellfieldCourtScene',
     builderArg: 'default',
     scenarioType: 'skirmish',
     playerSpawn: 'entry',
-    ctf: { ours: [30.5, 0], theirs: [-23, -3.2], toWin: 2, lanes: [[2, -22], [2, 22]], clock: 300 },   // lanes: the backyards, the way round; v1.191: a 5:00 clock
+    // v1.546 (backlog D.123, Michael, playtest "Waiting at your flag", 5 Dec: "the flag is right on the enemy spawn ...
+    // maybe we need to make the spawn points and the flag locations not on top of each other"): each flag stands about
+    // 10 m up the street from its side's start and base, ours from (30.5, 0), theirs from (-23, -3.2) on their huddle
+    ctf: { ours: [22, 0], theirs: [-14, -3], toWin: 2, lanes: [[2, -22], [2, 22]], clock: 300 },   // lanes: the backyards, the way round; v1.191: a 5:00 clock
     enemySetup: [
       { charId: 'andrew',    weapon: 'mp5',     anchor: 'entry_n',    team: 'player', ctf: 'run' },
       { charId: 'evan',      weapon: 'ump',     anchor: 'entry_s',    team: 'player' },
@@ -2292,7 +2295,10 @@ const SCENARIO_BASES = {
   winter_bf_fort:           {                               enemy: { x: 31.5, z: 1 } },
   // capture the flag's bases are its flag stands, where `ctfSetup` puts them (its `ctf` points cleared of cover), and
   // their rings mark them: no disc is drawn over a stand. `clear` is the room a stand has (theirs is 0.9 m off the car)
-  bellfield_ctf:            { player: { x: 30.5, z: 0, clear: 1.5 }, enemy: { x: -23, z: -4.645, clear: 0.5 }, stands: true },
+  // v1.546 (D.123): no longer: the flags stand 9-11 m up the street, and the bases (where a tagged kid walks back and
+  // waits out his hold) are where each side starts, yours the team matches' and theirs on their huddle by the fort,
+  // so a kid waiting out his hold is not standing on his flag
+  bellfield_ctf:            { player: { x: 31.5, z: 1 }, enemy: { x: -24.5, z: -0.6, clear: 1.5 } },
   // v1.516 (D.105): the Northcliff pool, at night: yours 2.6 m from your start, theirs 4.3 m in from their huddle in the
   // far corner, the nearest ground with 3 m clear inside the box
   pool_night_3v3:           { player: { x: -28.5, z: -12.5 },enemy: { x: 34.5, z: 14.5 } },
