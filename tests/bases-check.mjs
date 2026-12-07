@@ -67,6 +67,15 @@ for (const label of ids) {
       } else if (m.length !== 1 || Math.hypot(m[0].x - b.x, m[0].z - b.z) > 0.01) out.push(`${side}: marker ${JSON.stringify(m.map(k => [k.x, k.z]))}, base ${b.x},${b.z}`);
       if (b.x < B.minX + 4.2 || b.x > B.maxX - 4.2 || b.z < B.minZ + 4.2 || b.z > B.maxZ - 4.2) out.push(`${side}: base ${b.x},${b.z} too near the box's edge`);
       if (collidesObstacles(b.x, b.z, b.clear || 3)) out.push(`${side}: cover within ${b.clear || 3} m of base ${b.x},${b.z}`);   // v1.512: a fort floor's own room
+      // v1.553 (critic, 7 Dec): the 4.2 m ring runs into no building (an obstacle 4 m tall or more over 20 m² of ground):
+      // Flags on Bellfield's red wall stood 2.7 m into a house's front wall. A fort's walls, a car or a tree may meet it
+      if (!bases.stands) {
+        const bldg = (Game.player.obstacles || []).filter(o => (o.h ?? 5) >= 4 && o.maxX != null && (o.maxX - o.minX) * (o.maxZ - o.minZ) > 20);
+        let inB = 0;
+        for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, wx = b.x + Math.cos(a) * 4.2, wz = b.z + Math.sin(a) * 4.2;
+          if (bldg.some(o => obsOverlapsXZ(o, wx, wz, 0.05))) inB++; }
+        if (inB) out.push(`${side}: ${inB} of the ring's 48 steps inside a building, base ${b.x},${b.z}`);
+      }
       const k0 = near(b.x, b.z);
       if (k0 < 0) { out.push(`${side}: base on no free ground`); continue; }
       // breadth first from the base, until every start's cell is reached or the ground runs out
