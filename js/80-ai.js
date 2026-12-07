@@ -297,6 +297,13 @@ function teammateHoldsCover(e, c) {
   }
   return false;
 }
+// v1.551: any other living kid, either side (not out, not walking back), holds c as his cover: a VIP keeps off it
+function kidHoldsCover(e, c) {
+  for (const o of (Game.scenario && Game.scenario.enemies) || []) {
+    if (o !== e && o.homeCover === c && o.health > 0 && o.state !== 'retreating') return true;
+  }
+  return false;
+}
 function nearestShieldingCover(e, dir, maxDist = 14) {
   const cover = Game.scenario && Game.scenario.cover;
   if (!cover) return null;
@@ -307,6 +314,9 @@ function nearestShieldingCover(e, dir, maxDist = 14) {
   const threat = { x: e.pos.x + dir.x * 20, z: e.pos.z + dir.z * 20 };   // v1.387: the shooter's side (was e.pos - dir)
   for (const c of cover) {
     if ((c.h || 0) < 0.5 || c === e.homeCover || vipHoldsCover(e, c)) continue;   // v1.282: not a VIP's
+    // v1.551: and a VIP takes no cover another kid holds: in Cover Nick, Mitchell under fire moved onto the east car
+    // Owen was holding, the two in one spot (vip-cover's rare red, Owen 1.5 s on the VIP's cover)
+    if (e.vip && kidHoldsCover(e, c)) continue;
     const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
     const d = Math.hypot(cx - e.pos.x, cz - e.pos.z);
     if (d > maxDist) continue;
@@ -2562,6 +2572,9 @@ function updateEnemies(dt) {
             // inside him (both work out the same spot from the same cover), centres 0.01-0.17 m apart for 27-56 s of a 90 s
             // round in 4 of 8 rounds. Cover a living teammate already holds is left out while any other is in reach.
             { const free = candidates.filter(c => !teammateHoldsCover(e, c)); if (free.length) candidates = free; }
+            // v1.551: a VIP never shares a cover, with his side or theirs (Mitchell walked onto the car Eric was peeking
+            // from, the two on its two sides); with none free he holds where he is
+            if (e.vip) candidates = candidates.filter(c => !kidHoldsCover(e, c));
             // v1.67: DEFEND anti-crowding. Prefer candidates that aren't already
             // occupied by a teammate, so the squad fans out across different cover
             // instead of stacking. Only narrow to the un-crowded subset if it's

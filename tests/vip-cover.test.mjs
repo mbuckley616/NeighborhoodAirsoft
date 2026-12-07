@@ -38,6 +38,30 @@ check('Mitchell (their VIP) holds his plank as his cover', rounds.every(x => x.p
 check('no kid takes the VIP\'s cover in six rounds', rounds.every(x => Object.keys(x.took).length === 0), rounds.map(x => x.took));
 check('no kid stands within 0.5 m of the VIP for over 1 s', rounds.every(x => Object.values(x.close).every(v => v <= 1)), rounds.map(x => x.close));
 
+// v1.551 (play builder, 6 Dec, Found in play): the rare red above, Owen 1.5 s "on the VIP's cover" in 1 round of 6 under
+// load, was Mitchell moving onto Owen's: the VIP's own under-fire pick (nearestShieldingCover) skipped only another VIP's
+// cover, so from (30.8, 2) he took the east car Owen holds, from six covers in reach. Put Owen on each cover within 14 m of
+// Mitchell and ask Mitchell's pick from eight directions: he never takes Owen's.
+await g.scenario('bunratty_vip');
+const vipPick = await page.evaluate(() => {
+  const ks = Game.scenario.enemies, m = ks.find(e => e.name === 'Mitchell'), o = ks.find(e => e.name === 'Owen');
+  const keep = o.homeCover, took = []; let tried = 0;
+  for (const c of Game.scenario.cover) {
+    if ((c.h || 0) < 0.5 || c === m.homeCover) continue;
+    const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
+    if (Math.hypot(cx - m.pos.x, cz - m.pos.z) > 14) continue;
+    o.homeCover = c; tried++;
+    for (let a = 0; a < 8; a++) {
+      if (nearestShieldingCover(m, { x: Math.cos(a * Math.PI / 4), z: Math.sin(a * Math.PI / 4) }, 14) === c) { took.push([+cx.toFixed(1), +cz.toFixed(1)]); break; }
+    }
+  }
+  o.homeCover = keep;
+  return { tried, took };
+});
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+console.log('   Mitchell\'s pick with Owen on each cover in reach:', JSON.stringify(vipPick));
+check('the VIP\'s under-fire pick never takes a cover another kid holds', vipPick.tried > 3 && vipPick.took.length === 0, vipPick);
+
 // v1.293 (critic, 21 Oct): one kid over, Owen repositioned to the cover Mitchell held and stood inside him (centres
 // 0.01-0.17 m apart for 27-56 s of 90 s, 4 of 8 rounds). Four rounds of 90 s: Owen and Mitchell are within 0.35 m for
 // 6 s at most. (They can still hold one long cover by another pick, a dash or a bound, standing apart: logged.)
