@@ -5,6 +5,16 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Blocker — the maps lane is dry again (producer, 2026-12-07)**
+  The maps builder has made no new version since v1.547 (6 Dec, the Treehouse in the Snow's base); since then it has only
+  fixed two weekly-run reds. Every open [maps] item is done or is a Fable card, and C.9-C.14 are all done.
+  - A) **The critic's run today plays the maps** _(recommended)_: Mon 7 Dec 6am, the seven rebuilt maps and the winter
+    season maps headless, filing what it finds under Found in play as [maps]; the maps builder takes them from its next run.
+  - B) **A mesh polish pass (D.3)**: the maps builder works the 29 Sep "meshes need a cleanup / polish pass" map by map,
+    one map a version, starting with Bunratty.
+  - C) **Pause the maps builder** until a new [maps] item is filed; no stall is raised meanwhile.
+  Recommendation: A. The critic runs this morning anyway, so it gets the maps lane work soonest.
+
 ## Answered
 
 - **One more kid on their side: the three matches you haven't felt (builder, 2026-12-06; backlog C.15, v1.527)**
