@@ -2299,7 +2299,12 @@ const SCENARIO_BASES = {
   // v1.546 (D.123): no longer: the flags stand 9-11 m up the street, and the bases (where a tagged kid walks back and
   // waits out his hold) are where each side starts, yours the team matches' and theirs on their huddle by the fort,
   // so a kid waiting out his hold is not standing on his flag
-  bellfield_ctf:            { player: { x: 31.5, z: 1 }, enemy: { x: -24.5, z: -0.6, clear: 1.5 } },
+  // v1.553 (Found in play, critic 7 Dec): theirs was on the huddle itself, (-24.5, -0.6), and its 4.2 m ring ran 2.7 m
+  // into the house behind it (x -34 to -26: 19 of its 48 steps inside the house, the red wall into the front wall). East
+  // of the huddle there is no clear ground between the fort, the bin and the car, so it moves round the fort to the lawn
+  // on its north side, (-21, 6): 6.7 m from the huddle, 11.4 m from their flag (was 10), no step in the house, one on
+  // the fort's side wall
+  bellfield_ctf:            { player: { x: 31.5, z: 1 }, enemy: { x: -21, z: 6, clear: 1.5 } },
   // v1.516 (D.105): the Northcliff pool, at night: yours 2.6 m from your start, theirs 4.3 m in from their huddle in the
   // far corner, the nearest ground with 3 m clear inside the box
   pool_night_3v3:           { player: { x: -28.5, z: -12.5 },enemy: { x: 34.5, z: 14.5 } },
