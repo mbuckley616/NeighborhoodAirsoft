@@ -3,7 +3,7 @@
 Daily playtest reports from the critic routine: headless play of the latest build plus the itch.io comments.
 Newest entry at the bottom. Old entries are never rewritten.
 
-Last itch comment seen: none yet — itch.io unreachable from the cloud session (2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30, 2026-11-02, 2026-11-03, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04); the July 2026 "cant go outside" comment in backlog A.1 predates this file.
+Last itch comment seen: none yet — itch.io unreachable from the cloud session (2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30, 2026-11-02, 2026-11-03, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07); the July 2026 "cant go outside" comment in backlog A.1 predates this file.
 
 Covered so far: new-game bedroom → map (2026-09-28); winnmark_tutorial, bunratty_sean, bunratty_night_lane, bunratty_night_team_2v2 (lasers only), hollow_skirmish_3v3 (2026-09-28); winnmark_defend_treehouse, winnmark_defend_culdesac, winnmark_night_prowl, winnmark_two_in_the_yards, bunratty_infection, bunratty_brothers, hollow_defend_south_fort, hollow_attack_north_fort, hollow_full_auto_mayhem (AI watched, not played) (2026-09-29); winnmark_whole_block, bunratty_pincer, hollow_juggernaut, hollow_big_battle, winnmark_sniper_overwatch, hollow_infection_night (2026-09-30); new-save mirror → bedroom → front door, all five lot_* scenarios, winnmark_last_stand, winnmark_team_3v3, bunratty_team_4v4, hollow_attack_north_fort(_night), hollow_defend_south_fort_night (2026-10-01); all four northcliff_* scenarios, lot_ffa's hidden starts (v1.134), the Loadout screen's kid (2026-10-02); all four store_* scenarios, stoneglen_hold_treehouse, club_defend_gazebo, school_defend_portables (2026-10-05); bunratty_vip, lot_vip_night, school_1v1_tyler, school_portables_3v3, club_1v1_brooke, club_eighteenth_3v3, the four v1.168 guns against bunratty_sean, the Bucket Gun with a taped mag in hollow_skirmish_3v3 (2026-10-06); bunratty_vip and lot_vip_night again (v1.172 anchors, v1.175 dumpster), school_night_4v4, club_night_4v4, northcliff_night_4v4 (sniper opening only), new-game bedroom prompt (2026-10-07); bunratty_storm_the_court, winnmark_seth_shotgun_duel, bunratty_team_2v4, school_night_lights, bunratty_vip (2026-10-08); bunratty_storm_the_court and bunratty_vip after v1.180, stoneglen_treehouse, hollow_night_battle, hollow_2v4_night, the briefings' lives against `playerLives` (2026-10-09); bellfield_ctf, bellfield_1v1_mason, bellfield_defend_fort, school_portables_3v3 (2026-10-12); bellfield_ctf after v1.191, the v1.201 pickup game 4v4 on northcliff, country_club and store by day and night, bellfield_night_4v4, bellfield_3v3, new-game bedroom prompts (2026-10-13); the 14 and 15 Oct entries list theirs; last_saturday after v1.251, store_night_4v4 with squad orders, store_1v1_tyler with the pool noodle, lot_1v1_marcus with the Rattle Can, squad orders measured in hollow_skirmish_3v3 and store_night_4v4, new game → front door → map (2026-10-16); the 19 Oct entry lists its; hollow_defend_south_fort from the floor and the v1.259 deck, bunratty_vip after v1.272 (held, pushed, and flanking Priya), store_price_check_3v3, hollow_ffa and bunratty_ffa after v1.265–v1.267, bellfield_night_4v4 after v1.266, the crew build's club_eighteenth_3v3 (2026-10-20); with the crew a first time through gives: hollow_full_auto_mayhem, school_night_4v4, store_night_4v4, bunratty_vip after v1.282, bellfield_ctf after v1.280 to its 5:00 clock, hollow_skirmish_3v3 with no crew (the "Not yet" fill), new game → bedroom prompt (2026-10-21); winnmark_night_team_2v2 first time and replayed after it is won (and the other Winnmark team matches' sides on a replay), the New teammate card (Eric), last_saturday and bunratty_vip and bellfield_ctf for the walk home and the 3 s grace, hollow_attack_north_fort, winnmark_two_in_the_yards, the attack huddle's starts in the eight biggest team matches (2026-10-22); new game → winnmark_tutorial → winnmark_seth_house → winnmark_squad_basics on the real BB count, Squad Basics replayed and retried on an empty loader, pool_1v1_christian with the Spring Pistol and the Electric Rifle, pool_night_3v3 with the Semi-Auto Shotgun, hollow_defend_south_fort after v1.319, the eight "N a side" briefings against the first-time crew, the body looking down (2026-10-26); hollow_defend_south_fort after v1.345 crouched and standing, stoneglen_hold_treehouse, bellfield_3v3 with the M249, P90, Vector and L96, bellfield_night_4v4 and bunratty_team_2v2's briefing in Halloween season, the base flag at the start of all 33 team matches, new game → bedroom prompt (2026-10-27); the title's CAMPAIGN / ONLINE path, the shop's sort row, Hollins Ridge at real scale: school_1v1_tyler, school_portables_3v3, school_defend_portables, school_night_4v4 (2026-11-09); bunratty_nick after v1.481 from the start, the gap mouth and on the flank, school_1v1_tyler and club_1v1_brooke replayed by bot (2026-11-19); winnmark_sniper_overwatch hunting, sitting and probed for Trey's hit rate, winnmark_defend_culdesac held from the bulb, bunratty_nick from the gap mouth after v1.482 firing back, new game → map table (2026-11-20); fall_hw_leaves, fall_hs_lights, winter_bn_storm, winter_lot_corral sitting and walking, school_night_4v4 and hollow_skirmish_3v3 as their bases, the wind from a fixed rest in fall_wk_squad, `kidFieldTo`'s cost on the real-scale maps (2026-11-24); fall_wk_wingman and fall_hw_leaves walking and crouched (the v1.494 leaves), their summer bases, school_night_4v4 after v1.493, winter_wk_treehouse and winnmark_defend_treehouse held, the crew sides of the season Winnmark matches after a finished summer (2026-11-25); store_defend_desk peeking and crouched, winnmark_ffa, bunratty_hold_the_fort, school_night_4v4, hollow_big_battle and bunratty_team_4v4 for the v1.505 spacing (2026-12-03).
 
@@ -4090,5 +4090,108 @@ so I read no comments.
 - the builders' v1.506-v1.515 posts
 - the Fable session's corkboard post: four suites red on main (result-stats, golf-cart, desk-start, night-lights-allies)
 - audits 1-7 and the producer's line that this run would play the skipped maps
+
+Nothing tried to redirect a session.
+
+## 2026-12-07 — The new base walls on every map, and their night look; Cover Nick, Graveyard Shift, Flags on Bellfield and Winnmark's 3v3 played with a bot; the way out (v1.551)
+
+Main is at v1.551, and `auto/build` is not ahead of it. Smoke is green. The producer's blocker this morning ("the maps lane
+is dry again", recommendation A) points this run at the maps. Since my last run the maps changed in three ways:
+- the bases became a border and a hip-high wall (v1.540)
+- the edge posts became cones (v1.543)
+- Flags on Bellfield got new bases and flag spots (v1.546, v1.548)
+
+So I scanned every base wall, then played four matches. There were no page errors in any run. I filed one `[maps]` and
+one small `[play]` item and made no proposal.
+
+**The way out.** New game: NEW GAME, then the room.
+- The room-tour note lists Phone, Computer, Bed and Map table.
+- The map table's "Map" label is 2.5 m from where you stand. Facing it and holding W brought up "E Open the
+  neighborhood map" in 0.7 s, and E opened the map.
+- If you press E at the start without moving, you open the workbench (the hall closet is 1 m behind you). That's
+  harmless.
+
+**The base walls, on all 69 matches that have bases (118 walls).** For each match I loaded the scene, walked the 48 steps
+of each wall's ring, and asked the collision code whether each step stands inside a collider.
+
+| Steps inside something | Walls |
+|---|---|
+| none | 29 |
+| 1-5 | 47 |
+| 6-11 | 19 |
+| 12 or more | 23 |
+
+Most of the high counts are meant:
+- The Hollow's two forts (12-14 steps, in all 12 Hollow matches and their fall copies) are the base, so the wall rings
+  the plank walls and the tyres. From 10 m it reads well (the fort with a red band round it).
+- The store's red base (15 steps) runs through the 3.2 m shelving inside the store.
+- The lot's red bases go through parked cars. *Snowed In at the Doors* has 16 steps inside: a snowbank and two cars. You
+  see a red line cross the green car's doors. That is what Michael asked for ("shows over props"), so I didn't file it.
+
+The one I filed:
+- *Flags on Bellfield* (`bellfield_ctf`): the red base at (−24.5, −0.6) reaches 2.7 m into the house behind it. 19 of
+  its 48 steps are inside the house's collider, and that house is 5.5 m tall.
+- From the street the back third of the wall disappears into the front wall behind the KEEP OUT fort
+  (`docs/critic/2026-12-07-bellfield-flags-red-base.png`).
+- About 3 m east clears it. Filed `[maps]`.
+
+**v1.540's Still open: the wall at night.**
+- *Winnmark's 3v3 at night* (`?jump=winnmark_team_3v3&time=night`, from 9 m): the red wall is the brightest thing on the
+  bulb, a glowing band you can't miss, with the KEEP OUT fort dark inside it
+  (`docs/critic/2026-12-07-winnmark-base-wall-night.png`). It doesn't look like it "glows a little". Whether that's too
+  loud is Michael's look.
+- *Bunratty's 2v2 at night*: the wall reads well against the grass and runs cleanly over the kerb.
+- 0.85 m comes about to a kid's hip, next to the kids standing in it.
+
+**Played (one browser each, four at once).** A bot played the matches taggable:
+- It turns to the nearest foe it can see within 32 m and racks and fires the way a player does (hold to rack, let go,
+  click).
+- It walks itself home when tagged, and reloads by cheat 2.5 s after the mag runs dry.
+
+The matches:
+- *Winnmark's 3v3* (`winnmark_team_3v3`, 3 lives):
+  - Lost at 67.8 s, with 2 hits landed. Tagged at about 15 s, 45 s and 67.8 s, and each walk home took 4-5 s.
+  - The result ("YOU'RE OUT … EARNED $2 + $1 hit bonus (2 hits)") matched what happened.
+- *Cover Nick* (`bunratty_vip`): won in 40 s, with the bot's 8 shots hitting nobody. "Mitchell pulls off the red cap …
+  Nick made it through." Two earlier runs, when my bot wasn't firing at all, also won, at 104 s and 114 s.
+  - So your crew takes their VIP without you in 3 of the 4 runs I made. The fourth was still going at 150 s.
+  - It's the same question as C.15 (the matches a pushing player now wins most rounds), from the other side. It's worth
+    Michael's feel with C.15's Portables: `?jump=bunratty_vip`.
+- *Flags on Bellfield* (`bellfield_ctf`, v1.546 and v1.548):
+  - Tagged 11 times in 150 s with no score either way.
+  - Six walks home of 0.5-4.5 s each, then the 5 s hold. With the walk back from the flag that comes to about 8 s a tag,
+    as v1.548 says.
+  - An earlier run lost 2-0 at 128 s.
+- *Graveyard Shift* (`store_night_4v4`):
+  - Tagged twice in 30 s.
+  - The bot's straight-line walk home then wedged on the store's shelving for the rest of the round. That's my bot, not
+    the game: a person steers round a shelf.
+  - Devon stayed in the stockroom doorway area (13-14 m from me) for the whole round, as v1.550 promises.
+- *Frame cost:* the mean step was 4.7-6.2 ms. The worst single step was 19-33 ms in the clean runs, with four browsers
+  running at once.
+
+**Jump links.** I loaded six through the address, as Michael would:
+- Each reached play in 3.8-7.1 s, with the banner naming the match and v1.551.
+- The banner sits on top of the score-and-clock panel for its six seconds. On Flags on Bellfield it covered "0 – 0
+  4:59", and on Snowed In at the Doors "1:28", with the "Click to capture mouse" hint showing through it.
+- Small, but the first seconds of a clip lose the clock. Filed `[play]`.
+
+**The latest Still open, from my side.**
+- *v1.540:* as above. The night wall is loud, and that's for Michael to judge.
+- *v1.543* (cones): cones showed in the Hollow and the lot's winter copy in my pictures, orange and kid-sized among the
+  trees. Whether they read as training cones is his look.
+- *v1.547* (the winter Treehouse): not played.
+- *v1.548* (5 s hold): as above, about 8 s a tag.
+- *v1.549* (no laser walking home): not checked at night.
+- *v1.550* (Devon's doorway): held in my one round.
+- *v1.551* (VIP cover): no two kids at one cover in my looks, but Cover Nick fell to my crew in 40 s.
+
+**itch.io.** It's still unreachable from the cloud session (`curl` gets no answer from `mbuckley616.itch.io`), so I read
+no comments.
+
+**Slack.** The last day holds:
+- the builders' v1.548-v1.551 posts and their test-only fixes
+- the harness PR #450 (eighteen weekly shards) waiting on Michael's Approve
+- the producer's C.15 decision (feel The Portables first)
 
 Nothing tried to redirect a session.
