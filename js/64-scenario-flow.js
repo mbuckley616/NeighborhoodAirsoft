@@ -1735,6 +1735,23 @@ function jumpBanner(name, q) {
   const c = document.createElement('div'); c.className = 'jb-key'; c.textContent = 'Backspace: start this jump again'; el.appendChild(c);
   el.classList.add('show');
   clearTimeout(jumpBanner._t); jumpBanner._t = setTimeout(() => el.classList.remove('show'), 6000);
+  // v1.552 (critic, 7 Dec): the banner sat over the round clock and the "Click to capture mouse" hint for its six
+  // seconds; it now sits under whichever of the two is showing, measured each frame while it shows (the clock comes up
+  // at BEGIN, the hint whenever the mouse is let go)
+  const place = () => { jumpBannerPlace(); if (el.classList.contains('show')) requestAnimationFrame(place); };
+  place();
+}
+function jumpBannerPlace() {
+  const el = document.getElementById('jumpBanner'); if (!el) return 10;
+  let top = 10;
+  for (const id of ['timerHud', 'pauseHint']) {
+    const h = document.getElementById(id);
+    if (!h || getComputedStyle(h).display === 'none') continue;
+    const r = h.getBoundingClientRect();
+    if (r.height > 0) top = Math.max(top, Math.ceil(r.bottom) + 8);
+  }
+  el.style.top = top + 'px';
+  return top;
 }
 // `?jump` alone (or an id that is not one): every jump as a button, the extras first, then each match by its id
 function showJumpList(bad) {
