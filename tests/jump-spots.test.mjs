@@ -51,5 +51,24 @@ check('base, their-base and lane: three spots on clear ground over 10 m apart, e
   && Math.hypot(gen[0].x - gen[2].x, gen[0].z - gen[2].z) > 10 && Math.hypot(gen[1].x - gen[2].x, gen[1].z - gen[2].z) > 10 && walked > 2, { gen, walked });
 check('an unknown spot leaves you at your start and the banner lists the spots there are',
   start < 0.5 && /no spot “no_such_spot” here \(base, their-base, lane, edge-lawn\)/.test(none.banner), { start, banner: none.banner });
+// v1.552 (critic, 7 Dec): the banner sits under the round clock and the "Click to capture mouse" hint, not over them
+const over = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const layout = [];
+for (const id of ['bellfield_ctf', 'winter_lot_doors']) {
+  await page.goto(base + `?jump=${id}`);   // not go(): it waits for a spot's name, and a plain jump's banner would be gone
+  await page.waitForFunction(() => typeof Game !== 'undefined' && Game.mode === 'scenario' && Game.jump
+    && document.getElementById('jumpBanner').classList.contains('show'), null, { timeout: 60000 }).catch(() => {});
+  layout.push(await page.evaluate((id) => {
+    const R = (n) => { const e = document.getElementById(n); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+    const shown = document.getElementById('jumpBanner').classList.contains('show');
+    const before = { banner: R('jumpBanner'), timer: R('timerHud') };          // as the page's own frames placed it
+    document.getElementById('pauseHint').style.display = 'block';             // the mouse let go, the hint up
+    jumpBannerPlace();
+    return { id, shown, before, after: { banner: R('jumpBanner'), timer: R('timerHud'), hint: R('pauseHint') } };
+  }, id));
+}
+console.log('   banner layout', JSON.stringify(layout.map(l => [l.id, l.shown, l.before.timer && Math.round(l.before.timer.bottom), Math.round(l.before.banner.top), l.after.hint && Math.round(l.after.hint.bottom), Math.round(l.after.banner.top)])));
+check('the jump banner covers neither the round clock nor the mouse hint',
+  layout.every(l => l.shown && l.before.timer && !over(l.before.banner, l.before.timer) && l.after.hint && !over(l.after.banner, l.after.timer) && !over(l.after.banner, l.after.hint)), layout);
 check('no page errors', g.errs.length === 0, g.errs.slice(0, 5));
 await g.close();
