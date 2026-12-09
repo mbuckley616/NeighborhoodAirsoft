@@ -320,6 +320,7 @@ function nearestShieldingCover(e, dir, maxDist = 14) {
     const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
     const d = Math.hypot(cx - e.pos.x, cz - e.pos.z);
     if (d > maxDist) continue;
+    if (e.leash && e._leashAt && Math.hypot(cx - e._leashAt.x, cz - e._leashAt.z) > e.leash) continue;   // v1.554: inside his hold radius
     const shields = coverShieldsFrom(c, e.pos, dir);
     if (d < bestAnyWD || (shields && d < bestWD)) {
       const sp = coverStandPos(c, threat, 0.35);
@@ -641,6 +642,11 @@ function _combatantChestY(c) {
 }
 
 // All alive combatants on a different team than e.
+// v1.554 (backlog C.18): a kid with a hold radius (`leash` metres, a crew post's `crewHold`) is past it: from his post as
+// the match set it, not his anchor (a patience walk moves that)
+function kidPastLeash(e, slack) {
+  return !!(e.leash && e._leashAt) && Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z) > e.leash + (slack || 0);
+}
 function opposingCombatants(e) {
   const myTeam = e.team || 'enemy';
   const out = [];
@@ -1992,6 +1998,16 @@ function updateEnemies(dt) {
       }
 
       case 'advancing':
+        // v1.554 (backlog C.18): past his hold radius he walks back to his post, taking no shot on the way (as v1.550's
+        // defender does): in the Treehouse in the Snow Alex and Diego followed the attackers' prints 20-30 m west to
+        // the wood's edge and tagged them as they came back out of their base, 13-35 m off
+        if (kidPastLeash(e)) {
+          e.deployTarget = new THREE.Vector3(e._leashAt.x, 0, e._leashAt.z);
+          e._toPost = true; e._postF = e._leashF || (e._leashF = kidFieldTo(e._leashAt.x, e._leashAt.z));
+          e.deployDelay = 0; e._deployStuck = 0;
+          e.state = 'deploying'; e.stateTime = 0;
+          break;
+        }
         // v1.12: March toward the player at boosted speed, ignoring cover.
         // v1.25: FLANKERS now BOUND cover-to-cover with suppressing fire instead
         // of running the flank in the open. A flanking kid (flankSide≠0) that's
@@ -2562,6 +2578,7 @@ function updateEnemies(dt) {
               // For defenders, distance is measured from anchor, not current pos
               const distRef = e.role === 'defender' ? e.anchorPos : e.pos;
               const distFromRef = Math.sqrt((cx - distRef.x)**2 + (cz - distRef.z)**2);
+              if (e.leash && e._leashAt && Math.hypot(cx - e._leashAt.x, cz - e._leashAt.z) > e.leash) return false;   // v1.554: inside his hold radius
               return distFromRef <= maxRepositionDist;
             });
             // v1.122: only cover he can walk straight to. A kid inside a Hollow fort picked cover beyond its back
@@ -2757,6 +2774,9 @@ function updateEnemies(dt) {
           // v1.550: a defender whose post is within 15 m walks back to it before he takes a shot (see 'deploying')
           e._toPost = e.role === 'defender' && Math.hypot(e.deployTarget.x - e.pos.x, e.deployTarget.z - e.pos.z) < 15;
           e._postF = e._toPost ? kidFieldTo(e.deployTarget.x, e.deployTarget.z) : null;
+          // v1.554: a kid with a hold radius walks all the way back to his post too (Sean, back from your base, stopped at
+          // the first foe he saw, 19 m out, and fought from there)
+          if (e.leash && e._leashAt && !e._toPost) { e._toPost = true; e._postF = e._leashF || (e._leashF = kidFieldTo(e._leashAt.x, e._leashAt.z)); }
           e.deployDelay = (e._baseDeployDelay ?? 0.4) * 0.5 + gameRandom() * 0.3; // quicker than first deploy
           e.state = 'deploying';
           e.stateTime = 0;
