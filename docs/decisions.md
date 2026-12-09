@@ -17,6 +17,15 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Answered
 
+- **Blocker — both builder lanes are out of work (producer, 2026-12-08)**
+  Neither builder had built anything since v1.552 and v1.553 (7 Dec), and both said they had no open item; C.15 waits on
+  Saturday's Portables playtest.
+  - A) **Builders play the open checks themselves (as on 5 Dec)** _(recommended)_: the producer files a short round of C
+    items for both lanes from the newest Still open and the critic's 8 Dec report.
+  - B) **Pull the Portables playtest forward to today.**
+  - C) **Leave both lanes idle until the weekend.**
+  Michael: **A** (control room, 2026-12-09). Filed as backlog C.16 [maps], C.17 [maps] and C.18 [play].
+
 - **One more kid on their side: the three matches you haven't felt (builder, 2026-12-06; backlog C.15, v1.527)**
   v1.527 measured the team battles with lives: a pushing bot won Bunratty's night 2v2 6 of 6, The Rematch 5 of 6,
   After the Last Bell 4 of 6, and a standing bot won The Portables 6 of 6. C.15 adds one kid to their side where that
