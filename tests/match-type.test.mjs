@@ -217,5 +217,29 @@ const hold = await page.evaluate(() => {
 check('the Treehouse in the Snow: your five each hold within 8 m of their posts (or of where they started beside you, if farther; 3 m more for a cover\'s far side), the summer match unleashed',
   hold.leash.length === 5 && hold.leash.every(l => l === 8) && Object.keys(hold.far).length === 5 && Object.entries(hold.far).every(([k, d]) => d < Math.max(8, hold.d0[k]) + 3) && hold.summer.every(l => l === 0), hold);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
+// v1.557 (Found in play, critic 9 Dec): the crew defends hold too. Their crew carry the match's hold (8 m, Bunratty's Hold the
+// Fort 12 m), the fall's and winter's copies with them, and in Hold the Bulb Fort, 30 s with you untaggable, none in the fight
+// is farther from his post than his hold (or his start, if farther) and 3 m
+const defs = await page.evaluate(() => {
+  const want = { bellfield_defend_fort: 8, northcliff_defend_creek: 8, school_defend_portables: 8, store_defend_desk: 8, lot_defend_store: 8,
+    club_defend_gazebo: 8, hollow_defend_south_fort: 8, hollow_defend_south_fort_night: 8, bunratty_hold_the_fort: 12,
+    winter_bf_fort: 8, winter_lot_doors: 8, fall_hs_homecoming: 8, fall_bn_hold: 12 };
+  Game.persist.crew = CREW_ROSTER.slice();
+  const bad = Object.entries(want).filter(([id, m]) => !SCENARIOS[id] || !crewSetup(id).filter(e => e.team === 'player').every(e => e.leash === m));
+  return { bad, stoneglen: ['stoneglen_hold_treehouse', 'bunratty_pincer'].flatMap(id => crewSetup(id)).filter(e => e.team === 'player').map(e => e.leash || 0) };
+});
+check('the crew defends carry their hold (8 m, Bunratty\'s Hold the Fort 12 m, the season copies too); Stoneglen\'s treehouse and the Pincer unleashed', defs.bad.length === 0 && defs.stoneglen.every(l => l === 0), defs);
+await g.scenario('bellfield_defend_fort');
+const bf = await page.evaluate(() => {
+  const crew = Game.scenario.enemies.filter(e => e.team === 'player'), far = {}, d0 = {};
+  for (const e of crew) d0[e.charId] = e._leashAt ? +Math.hypot(e.startAt.x - e._leashAt.x, e.startAt.z - e._leashAt.z).toFixed(1) : null;
+  for (let i = 0; i < 30 * 60 && Game.mode === 'scenario'; i++) {
+    Game.player._graceT = 99; Game.player.hitsTaken = 0; stepGame(1 / 60);
+    for (const e of crew) if (e.health > 0 && e.state !== 'retreating' && !(e.state === 'deploying' && e._toPost) && e._leashAt) far[e.charId] = Math.max(far[e.charId] || 0, +Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z).toFixed(1));
+  }
+  return { n: crew.length, far, d0 };
+});
+check('Hold the Bulb Fort: your crew stay within 8 m of their posts (or their start) and 3 m', bf.n >= 3 && Object.entries(bf.far).every(([k, d]) => d < Math.max(8, bf.d0[k]) + 3), bf);
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

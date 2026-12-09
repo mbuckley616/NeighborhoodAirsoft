@@ -773,6 +773,7 @@ const SCENARIOS = {
     playerSpawn: 'bulb_center',
     enemySpawnCluster: 'cluster_lane_west',
     crewPosts: ['bulb_plank', 'bulb_car1', 'bulb_car2', 'race_n3', 'ffa_5'],   // v1.393 (D.57 step 1): your crew plays it, from these posts
+    crewHold: 12,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 12 m of its posts; at 8 m a player standing at the fort lived out the 90 s in 2-3 of 3 (0 of 3 with none, 1 of 4 at 12). The Pincer has none: 3 of 4 even at 12
     enemySetup: [
       { charId: 'ryan',     weapon: 'shotgun', anchor: 'lane_mid_north', role: 'attacker' },
       { charId: 'mitchell', weapon: 'ar',      anchor: 'lane_mid_south', role: 'attacker' },
@@ -1315,6 +1316,7 @@ const SCENARIOS = {
     enemySpawnCluster: 'redoubt_e',
     enemyRespawnCluster: 'cluster_north',   // v1.319 (B.13): tagged, they go back to the north fort, 65 m off
     crewPosts: ['b_fort', 'ffa_6', 'ffa_7', 'cluster_south', 'b_center'],   // v1.393 (D.57 step 1): your crew plays it, from these posts
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'seth',     weapon: 'ar',      anchor: 'b_center', role: 'attacker' },
       { charId: 'ryan',     weapon: 'shotgun', anchor: 'b_left',   role: 'attacker' },
@@ -1340,6 +1342,7 @@ const SCENARIOS = {
     playerSpawn: 'team_b',
     enemySpawnCluster: 'redoubt_e',
     crewPosts: ['b_fort', 'ffa_6', 'ffa_7', 'cluster_south', 'b_center'],   // v1.524 (D.106): no CLUTCH; your crew holds it with you, from the day defend's posts
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'seth',     weapon: 'ump',     anchor: 'b_center', role: 'attacker' },
       { charId: 'mitchell', weapon: 'ak47',    anchor: 'b_left',   role: 'attacker' },
@@ -1413,6 +1416,7 @@ const SCENARIOS = {
     playerSpawn: 'team_a',
     enemySpawnCluster: 'cluster_south',
     crewPosts: ['ffa_6', 'a_dumpster', 'a_store', 'ffa_2', 'a_store_w'],   // v1.393 (D.57 step 1): your crew plays it, from these posts
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'jamie', weapon: 'ump',     anchor: 'b_road_w', role: 'attacker', flank: 'L' },
       { charId: 'tyler', weapon: 'shotgun', anchor: 'b_road',   role: 'attacker', flank: 'C' },
@@ -1533,6 +1537,7 @@ const SCENARIOS = {
     playerSpawn: 'creek_fort',
     enemySpawnCluster: 'cluster_road',
     crewPosts: ['creek_fort', 'yard_s2', 'yard_s3', 'yard_s1', 'creek_w'],   // v1.393 (D.57 step 1): your crew plays it, from these posts (v1.421: creek_w for the bulb, now their base up the hill)
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'haden',  weapon: 'ump',     anchor: 'road_w',     role: 'attacker', flank: 'L' },
       { charId: 'connor', weapon: 'shotgun', anchor: 'road_mid_n', role: 'attacker', flank: 'C' },
@@ -1679,6 +1684,7 @@ const SCENARIOS = {
     playerSpawn: 'fort',
     enemySpawnCluster: 'cluster_east',
     crewPosts: ['bulb_fort', 'bulb_island', 'bulb_car_s', 'yard_s3', 'yard_n3'],   // v1.393 (D.57 step 1): your crew plays it, from these posts
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'mason',     weapon: 'mp5',     anchor: 'front_n',    role: 'attacker', flank: 'L' },
       { charId: 'christian', weapon: 'shotgun', anchor: 'front_s',    role: 'attacker', flank: 'C' },
@@ -1858,6 +1864,7 @@ const SCENARIOS = {
     playerSpawn: 'portables',
     enemySpawnCluster: 'cluster_field',
     crewPosts: ['hp_gap_w', 'hp_gap_e', 'hp_end_w', 'hp_end_e', 'hp_back'],   // v1.393 (D.57 step 1): your crew plays it, from these posts; v1.453: round the row
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'caleb',  weapon: 'ump',     anchor: 'hp_att_w', role: 'attacker', flank: 'L' },   // v1.190: were Marcus, Jamie, Trey
       { charId: 'malik',  weapon: 'shotgun', anchor: 'hp_att_c', role: 'attacker', flank: 'C' },
@@ -1983,6 +1990,7 @@ const SCENARIOS = {
     playerSpawn: 'gazebo',
     enemySpawnCluster: 'cluster_course',
     crewPosts: ['sh_post_n', 'sh_post_s', 'sh_post_w', 'sh_post_e', 'sh_post_gw'],   // v1.393 (D.57 step 1): your crew plays it, from these posts; v1.445: round the shelter
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'marcus', weapon: 'ump',     anchor: 'sh_yard',  role: 'attacker', flank: 'L' },
       { charId: 'jamie',  weapon: 'shotgun', anchor: 'sh_fair',  role: 'attacker', flank: 'C' },
@@ -2076,6 +2084,7 @@ const SCENARIOS = {
     playerSpawn: 'desk',
     enemySpawnCluster: 'cluster_north',
     crewPosts: ['b_endcap', 'cluster_south'],   // v1.524 (D.106): no CLUTCH; your crew holds the desk with you (they spread round it)
+    crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
     enemySetup: [
       { charId: 'marcus', weapon: 'ump',     anchor: 'b_deli_s',  role: 'attacker', flank: 'L' },
       { charId: 'jamie',  weapon: 'shotgun', anchor: 'b_frozen_s', role: 'attacker', flank: 'C' },
