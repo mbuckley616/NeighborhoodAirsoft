@@ -191,6 +191,8 @@ function basePoleClearOfStart(base, start, yaw, radius = 4.2) {
   return { x: px, z: pz };
 }
 
+// v1.554 (C.17): each strip's own glow by night, a fraction of the team colour at full brightness (unlit by day)
+const BASE_NIGHT_GLOW = { border: 0.25, wall: 0.2, rim: 0.28 };
 function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
   const radius = opts.radius ?? 4.2;
   const gy = (typeof groundYFn === 'function') ? groundYFn(x, z) : 0;
@@ -213,7 +215,8 @@ function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
     ringY.push(y);
   }
   // a strip round the ring: inner and outer radius, each side's height above the ground under it
-  const strip = (rIn, rOut, yIn, yOut, opacity) => {
+  const night = !!(scene.userData && scene.userData.night);   // v1.554: lit by night (below)
+  const strip = (rIn, rOut, yIn, yOut, opacity, glow) => {
     const pos = [], idx = [];
     for (let i = 0; i <= SEG; i++) {
       const a = i / SEG * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
@@ -223,14 +226,24 @@ function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+    // v1.554 (backlog C.17; the critic, 7 Dec: on Winnmark's 3v3 at night the unlit wall was "the brightest thing on the
+    // bulb, a glowing band you can't miss"): by day the strips stay unlit, as v1.540 made them. By night they take the
+    // light like everything round them (the moon, the lamps, your flashlight) with a faint glow of the team colour of
+    // their own (`glow`, a fraction of full brightness), so the ring still reads as a marked base in the dark, not a light.
+    let mat;
+    if (night) {
+      geo.computeVertexNormals();
+      mat = new THREE.MeshLambertMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+        emissive: color, emissiveIntensity: glow });
+    } else mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(geo, mat);
     m.renderOrder = 1;
     group.add(m);
     return m;
   };
-  const border = strip(radius - 0.3, radius, 0.04, 0.04, 0.6);          // the border on the ground
-  const wall = strip(radius, radius, 0.04, WALL_H, 0.2);                 // the hip-high wall
-  const rim = strip(radius, radius, WALL_H - RIM, WALL_H, 0.55);         // its top edge
+  const border = strip(radius - 0.3, radius, 0.04, 0.04, 0.6, BASE_NIGHT_GLOW.border);          // the border on the ground
+  const wall = strip(radius, radius, 0.04, WALL_H, 0.2, BASE_NIGHT_GLOW.wall);                   // the hip-high wall
+  const rim = strip(radius, radius, WALL_H - RIM, WALL_H, 0.55, BASE_NIGHT_GLOW.rim);            // its top edge
   border.userData.baseBorder = true; wall.userData.baseWall = true; rim.userData.baseRim = true;
 
   // Center flag — thin pole + triangular pennant in the team color.
