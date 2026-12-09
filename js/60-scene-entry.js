@@ -191,7 +191,7 @@ function basePoleClearOfStart(base, start, yaw, radius = 4.2) {
   return { x: px, z: pz };
 }
 
-// v1.554 (C.17): each strip's own glow by night, a fraction of the team colour at full brightness (unlit by day)
+// v1.556 (C.17): each strip's own glow by night, a fraction of the team colour at full brightness (unlit by day)
 const BASE_NIGHT_GLOW = { border: 0.25, wall: 0.2, rim: 0.28 };
 function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
   const radius = opts.radius ?? 4.2;
@@ -215,7 +215,7 @@ function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
     ringY.push(y);
   }
   // a strip round the ring: inner and outer radius, each side's height above the ground under it
-  const night = !!(scene.userData && scene.userData.night);   // v1.554: lit by night (below)
+  const night = !!(scene.userData && scene.userData.night);   // v1.556: lit by night (below)
   const strip = (rIn, rOut, yIn, yOut, opacity, glow) => {
     const pos = [], idx = [];
     for (let i = 0; i <= SEG; i++) {
@@ -226,7 +226,7 @@ function addBaseMarker(scene, x, z, color, groundYFn, opts = {}) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
-    // v1.554 (backlog C.17; the critic, 7 Dec: on Winnmark's 3v3 at night the unlit wall was "the brightest thing on the
+    // v1.556 (backlog C.17; the critic, 7 Dec: on Winnmark's 3v3 at night the unlit wall was "the brightest thing on the
     // bulb, a glowing band you can't miss"): by day the strips stay unlit, as v1.540 made them. By night they take the
     // light like everything round them (the moon, the lamps, your flashlight) with a faint glow of the team colour of
     // their own (`glow`, a fraction of full brightness), so the ring still reads as a marked base in the dark, not a light.

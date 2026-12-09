@@ -50,7 +50,7 @@ for (const label of ids) {
       if (o.children.some(c => c.geometry && c.geometry.type === 'CircleGeometry')) out.push('a filled disc under a marker');
       const wall = o.children.find(c => c.userData.baseWall), border = o.children.find(c => c.userData.baseBorder);
       if (!wall || !border) { out.push('a marker with no wall or border'); return; }
-      // v1.554 (C.17): by night the wall takes the light, with only a faint glow of its own; by day it is unlit as v1.540 made it
+      // v1.556 (C.17): by night the wall takes the light, with only a faint glow of its own; by day it is unlit as v1.540 made it
       const nt = !!Game.scene.userData.night, wm = wall.material;
       if (nt && !(wm.type === 'MeshLambertMaterial' && wm.emissiveIntensity <= 0.3)) out.push(`a night marker's wall glows as a light (${wm.type}, ${wm.emissiveIntensity})`);
       if (!nt && wm.type !== 'MeshBasicMaterial') out.push(`a day marker's wall is ${wm.type}`);

@@ -174,7 +174,7 @@ await g.scenario('store_defend_desk');
 // v1.524 (D.106): Customer Service is a crew match now: your five take the field round the desk, alive, and fight
 const cl = await page.evaluate(() => {
   const p = Game.player.pos, ours = Game.scenario.enemies.filter(e => e.team === 'player');
-  return { n: ours.length, live: ours.filter(e => e.health > 0 && !e.clutchOut).length, near: Math.max(...ours.map(e => Math.hypot(e.pos.x - p.x, e.pos.z - p.z))),
+  return { n: ours.length, live: ours.filter(e => e.health > 0 && !e.clutchOut).length, near: Math.max(...ours.map(e => { const s = e.startAt || e.pos; return Math.hypot(s.x - p.x, s.z - p.z); })),   // 9 Dec (play builder): where each started, as the North Fort's; the page's own frames run ~2 s past BEGIN and Diego had run from 5.2 m to 12.5 m by the read
     theirs: Game.scenario.enemies.filter(e => e.team !== 'player').length, hasAlly: hasLivingAlly('player') };
 });
 await page.evaluate(() => {   // you untaggable (as bellfield's), so the round runs; count your side's shots
@@ -198,6 +198,24 @@ const th = await page.evaluate(() => {
 await g.spin(600);
 const th2 = await page.evaluate(() => ({ mode: Game.mode, live: Game.scenario.enemies.filter(e => e.team === 'player' && e.health > 0).length }));
 check('Defend the Treehouse with all five: your five start round the fort, 6 v 6, and the hold runs', th.n === 5 && th.near < 15 && th.theirs === 6 && th2.live >= 1, { th, th2 });
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
+// v1.554 (backlog C.18): in the Treehouse in the Snow your crew holds within 8 m of its posts (`crewHold`); before, Alex
+// and Diego followed the attackers' prints 20-30 m west and tagged them as they came back out of their base. 45 s with
+// you untaggable: no crew kid in the fight (not walking home, nor back to his post) is farther from his post than 8 m (or his start beside you), and a cover's far side
+await page.evaluate(() => { Game.persist.crew = CREW_ROSTER.slice(); });
+await g.scenario('winter_wk_treehouse');
+const hold = await page.evaluate(() => {
+  const crew = Game.scenario.enemies.filter(e => e.team === 'player'), far = {}, d0 = {};
+  for (const e of crew) d0[e.charId] = e._leashAt ? +Math.hypot(e.startAt.x - e._leashAt.x, e.startAt.z - e._leashAt.z).toFixed(1) : null;
+  for (let i = 0; i < 45 * 60 && Game.mode === 'scenario'; i++) {
+    Game.player._graceT = 99; Game.player.hitsTaken = 0; stepGame(1 / 60);
+    for (const e of crew) if (e.health > 0 && e.state !== 'retreating' && !(e.state === 'deploying' && e._toPost) && e._leashAt) far[e.charId] = Math.max(far[e.charId] || 0, +Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z).toFixed(1));
+  }
+  const summer = crewSetup('winnmark_defend_treehouse').filter(e => e.team === 'player').map(e => e.leash || 0);
+  return { leash: crew.map(e => e.leash), far, d0, summer, mode: Game.mode };
+});
+check('the Treehouse in the Snow: your five each hold within 8 m of their posts (or of where they started beside you, if farther; 3 m more for a cover\'s far side), the summer match unleashed',
+  hold.leash.length === 5 && hold.leash.every(l => l === 8) && Object.keys(hold.far).length === 5 && Object.entries(hold.far).every(([k, d]) => d < Math.max(8, hold.d0[k]) + 3) && hold.summer.every(l => l === 0), hold);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
