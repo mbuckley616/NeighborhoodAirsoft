@@ -341,6 +341,10 @@ const SEASON_CHAPTERS = [
         desc: "Seth's with you against Trey, Brooke and Jamie's side. Gloves make the trigger hard to find." },
       { id: 'winter_wk_treehouse', base: 'winnmark_defend_treehouse', scenarioName: 'The Treehouse in the Snow',   // v1.507: as the Leaf-Pile Fort
         crewPosts: ['fort_post_n', 'fort_post_s', 'fort_post_tree', 'house4_backyard', 'fort_post_box'],
+        // v1.554 (backlog C.18): your crew holds within 8 m of its posts (kidPastLeash): Alex and Diego followed the
+        // attackers' prints 20-30 m west to the wood's edge and Nick took the cover 10 m west of the oak, and they tagged
+        // the attackers coming back out of their base
+        crewHold: 8,
         desc: "Marcus and Jamie want the treehouse. Hold it till the timer's done, and mind your tracks: they'll follow your prints in the snow." },
       { id: 'winter_wk_snow_day', base: 'winnmark_team_3v3', scenarioName: 'Snow Day',
         desc: "School's cancelled. The whole court's white and everybody's out. Seth and Trey are with you against Brooke, Jamie and Marcus's side, one last game before it melts." },
@@ -354,7 +358,7 @@ for (const ch of SEASON_CHAPTERS) for (const z of ch.zones) for (const m of z.ma
   SCENARIOS[m.id] = Object.assign({}, base, {
     scenarioName: m.scenarioName, desc: m.desc, season: ch.season, seasonBase: m.base,
     seedFrom: base.seedFrom || m.base,   // the summer match's cover, laid out the same
-  }, m.holiday ? { holiday: m.holiday } : {}, m.crewPosts ? { crewPosts: m.crewPosts } : {});
+  }, m.holiday ? { holiday: m.holiday } : {}, m.crewPosts ? { crewPosts: m.crewPosts } : {}, m.crewHold ? { crewHold: m.crewHold } : {});
 }
 // The season's zones, in ladder order (90-progression puts them after the summer's)
 const SEASON_ZONES = SEASON_CHAPTERS.flatMap(ch => ch.zones.map(z => ({ key: z.key, pin: z.pin, name: z.name, region: z.region, season: ch.season, when: z.when })));

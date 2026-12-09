@@ -425,6 +425,12 @@ function crewKidOwnGun(e) {
 const CREW_NAMED_ALLY = { bunratty_team_2v1: 'nick', bunratty_team_2v2: 'sean', bunratty_night_team_2v2: 'sean',
   winnmark_night_team_2v2: 'eric' };   // v1.407 (D.57 step 4): Seth Picks Teams, Eric beside you until he is in your crew
 const crewBench = new Set();
+// v1.554 (backlog C.18): a crew post's place, with its hold radius when the match gives one (`crewHold`: metres, for
+// every post, or { post: metres }): a kid on it goes no farther from it than that (kidPastLeash, 80-ai)
+function crewPostSpot(sc, post) {
+  const h = sc.crewHold, r = typeof h === 'number' ? h : h && h[post];
+  return r ? { anchor: post, leash: r } : { anchor: post };
+}
 function crewFielded() { return crewMembers().filter(id => !crewBench.has(id)); }
 function crewTeamMatch(id) {
   const sc = SCENARIOS[id];
@@ -827,7 +833,7 @@ function crewSides(id, crew, fielded, alliesN, foeN, turned) {
   // places, in turn
   let postN = 0;
   const spare = () => sc.crewPosts && !slots.length && !kept.length && !left0
-    ? { anchor: sc.crewPosts[postN++ % sc.crewPosts.length] }   // v1.524 (D.106): no CLUTCH sideline any more
+    ? crewPostSpot(sc, sc.crewPosts[postN++ % sc.crewPosts.length])   // v1.524 (D.106): no CLUTCH sideline any more
     : (slots[0] || kept[0] || !left0) ? strip(slots[0] || kept[0], ['vip', 'role', 'spawnAt', 'perch', 'ctf', 'lives'])   // a place past the match's own (v1.275: not its flag run or lives)
     : strip(left0, ['vip', 'role', 'spawnAt', 'perch', 'ctf', 'lives', 'behavior', 'statsOverride', 'team']);
   // v1.275: a kid of the match's own who is not playing (your crew took his place) is free for the street to use
