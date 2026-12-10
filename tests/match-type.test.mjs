@@ -240,6 +240,23 @@ const bf = await page.evaluate(() => {
   return { n: crew.length, far, d0 };
 });
 check('Hold the Bulb Fort: your crew stay within 8 m of their posts (or their start) and 3 m', bf.n >= 3 && Object.entries(bf.far).every(([k, d]) => d < Math.max(8, bf.d0[k]) + 3), bf);
+await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+// v1.558 (Found in play, critic 10 Dec): in Hold the Shelter your five start on their posts round the shelter
+// (`crewStartOnPosts`), not beside you: from there the kids who saw the fairway at once hid where they stood, 10-18 m
+// from posts they never walked to (Christian 15.7 m from his, 4 of 4 rounds). 30 s with you untaggable: each starts on
+// his post and none in the fight is past his 8 m hold and 3 m
+await g.scenario('club_defend_gazebo');
+const sh = await page.evaluate(() => {
+  const crew = Game.scenario.enemies.filter(e => e.team === 'player'), far = {};
+  const d0 = crew.map(e => e._leashAt ? +Math.hypot(e.startAt.x - e._leashAt.x, e.startAt.z - e._leashAt.z).toFixed(1) : 99);
+  for (let i = 0; i < 30 * 60 && Game.mode === 'scenario'; i++) {
+    Game.player._graceT = 99; Game.player.hitsTaken = 0; stepGame(1 / 60);
+    for (const e of crew) if (e.health > 0 && e.state !== 'retreating' && !(e.state === 'deploying' && e._toPost) && e._leashAt) far[e.charId] = Math.max(far[e.charId] || 0, +Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z).toFixed(1));
+  }
+  return { n: crew.length, d0, far };
+});
+check('Hold the Shelter: your five start on their posts round the shelter and hold within 8 m of them and 3 m',
+  sh.n === 5 && sh.d0.every(d => d < 2) && Object.values(sh.far).every(d => d < 11), sh);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
