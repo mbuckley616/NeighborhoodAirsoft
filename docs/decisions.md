@@ -17,6 +17,15 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Answered
 
+- **Blocker — the play lane is out of work (producer, 2026-12-09)**
+  The play builder finished its items overnight (v1.554, on itch) and had nothing left; the one play item open, C.15,
+  waits on Michael's look at The Portables, planned for Saturday.
+  - A) **Play The Portables now, not Saturday** _(recommended)_
+  - B) **Build C.15 now, judge it Saturday**
+  - C) **Leave the play lane idle until the weekend**
+  Michael: **C** (control room, 2026-12-09). No play-lane stall is raised until Saturday's playtest batch and Sunday's
+  weekly run give it work; The Portables stays in Saturday's batch.
+
 - **Blocker — both builder lanes are out of work (producer, 2026-12-08)**
   Neither builder had built anything since v1.552 and v1.553 (7 Dec), and both said they had no open item; C.15 waits on
   Saturday's Portables playtest.
