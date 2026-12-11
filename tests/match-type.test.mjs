@@ -241,22 +241,42 @@ const bf = await page.evaluate(() => {
 });
 check('Hold the Bulb Fort: your crew stay within 8 m of their posts (or their start) and 3 m', bf.n >= 3 && Object.entries(bf.far).every(([k, d]) => d < Math.max(8, bf.d0[k]) + 3), bf);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
-// v1.558 (Found in play, critic 10 Dec): in Hold the Shelter your five start on their posts round the shelter
+// v1.558 (Found in play, critic 10 Dec): in Hold the Shelter your crew start on their posts round the shelter
 // (`crewStartOnPosts`), not beside you: from there the kids who saw the fairway at once hid where they stood, 10-18 m
-// from posts they never walked to (Christian 15.7 m from his, 4 of 4 rounds). 30 s with you untaggable: each starts on
-// his post and none in the fight is past his 8 m hold and 3 m
-await g.scenario('club_defend_gazebo');
-const sh = await page.evaluate(() => {
-  const crew = Game.scenario.enemies.filter(e => e.team === 'player'), far = {};
-  const d0 = crew.map(e => e._leashAt ? +Math.hypot(e.startAt.x - e._leashAt.x, e.startAt.z - e._leashAt.z).toFixed(1) : 99);
-  for (let i = 0; i < 30 * 60 && Game.mode === 'scenario'; i++) {
-    Game.player._graceT = 99; Game.player.hitsTaken = 0; stepGame(1 / 60);
-    for (const e of crew) if (e.health > 0 && e.state !== 'retreating' && !(e.state === 'deploying' && e._toPost) && e._leashAt) far[e.charId] = Math.max(far[e.charId] || 0, +Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z).toFixed(1));
-  }
-  return { n: crew.length, d0, far };
-});
-check('Hold the Shelter: your five start on their posts round the shelter and hold within 8 m of them and 3 m',
-  sh.n === 5 && sh.d0.every(d => d < 2) && Object.values(sh.far).every(d => d < 11), sh);
+// from posts they never walked to (Christian 15.7 m from his, 4 of 4 rounds).
+// v1.559 (Found in play, critic 11 Dec): only the north, south and east posts. The two fairway posts stand 12-13 m out in
+// the open, and a kid starting there was tagged in the opening volley (by 4.8 s in 12 of 12 rounds); those two start
+// beside you and walk out. 3 rounds of 30 s with you untaggable: the three start on their posts, the two within 4 m of
+// you; none in the fight is past his 8 m hold and 3 m (or his start, for the two); at most 2 crew out by 7 s in all 3
+// rounds (2-5 before)
+const shR = [];
+for (let r = 0; r < 3; r++) {
+  await g.scenario('club_defend_gazebo');
+  shR.push(await page.evaluate(() => {
+    const crew = Game.scenario.enemies.filter(e => e.team === 'player'), far = {}, d0 = {}, near = [], on = [];
+    const ps = Game.player.pos;
+    for (const e of crew) {
+      d0[e.charId] = e._leashAt ? +Math.hypot(e.startAt.x - e._leashAt.x, e.startAt.z - e._leashAt.z).toFixed(1) : 99;
+      if (d0[e.charId] < 2) on.push(d0[e.charId]); else near.push(+Math.hypot(e.startAt.x - ps.x, e.startAt.z - ps.z).toFixed(1));
+    }
+    let out7 = 0;
+    for (let i = 0; i < 30 * 60 && Game.mode === 'scenario'; i++) {
+      Game.player._graceT = 99; Game.player.hitsTaken = 0; stepGame(1 / 60);
+      if (i === 7 * 60) out7 = crew.filter(e => e.health <= 0 || e.state === 'retreating').length;
+      for (const e of crew) if (e.health > 0 && e.state !== 'retreating' && !(e.state === 'deploying' && e._toPost) && e._leashAt) far[e.charId] = Math.max(far[e.charId] || 0, +Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z).toFixed(1));
+    }
+    return { n: crew.length, on, near, d0, far, out7 };
+  }));
+  await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+  await g.spin(2);
+}
+const sh = shR[0];
+check('Hold the Shelter: three of your five start on the north, south and east posts, the two fairway kids beside you',
+  shR.every(x => x.n === 5 && x.on.length === 3 && x.on.every(d => d < 2) && x.near.length === 2 && x.near.every(d => d < 4)), sh);
+check('Hold the Shelter: none in the fight is past his 8 m hold and 3 m (or his start and 3 m)',
+  shR.every(x => Object.entries(x.far).every(([k, d]) => d < Math.max(8, x.d0[k]) + 3)), shR.map(x => x.far));
+check('Hold the Shelter: at most 2 of your crew out by 7 s in 3 rounds (the fairway posts\' opening volley)',
+  shR.reduce((a, x) => a + x.out7, 0) <= 2, shR.map(x => x.out7));
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
