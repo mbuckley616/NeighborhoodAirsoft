@@ -221,7 +221,8 @@ function enterScenario(scenarioId) {
         deployTarget = post.clone();
         startState = 'deploying';
         clusterIdx++;
-      } else if (isAlly && playerSpawnPos && es.role !== 'defender') {   // v1.172: an ally defender (a VIP) starts on the anchor he holds
+      } else if (isAlly && playerSpawnPos && es.role !== 'defender' &&   // v1.172: an ally defender (a VIP) starts on the anchor he holds
+        !(sc.crewStartOnPosts && sc.crewPosts && sc.crewPosts.includes(es.anchor))) {   // v1.558: and a crew kid on a match's post, when it says so
         // v1.33: allies start NEXT TO the player so the team begins as a unit and
         // pushes together (instead of jogging in from a far backyard anchor).
         // Fan them out in a small arc ~2–3.5m to the player's side, biased along

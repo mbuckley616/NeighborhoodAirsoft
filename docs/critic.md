@@ -3,7 +3,7 @@
 Daily playtest reports from the critic routine: headless play of the latest build plus the itch.io comments.
 Newest entry at the bottom. Old entries are never rewritten.
 
-Last itch comment seen: none yet — itch.io unreachable from the cloud session (2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30, 2026-11-02, 2026-11-03, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07, 2026-12-08, 2026-12-09); the July 2026 "cant go outside" comment in backlog A.1 predates this file.
+Last itch comment seen: none yet — itch.io unreachable from the cloud session (2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30, 2026-11-02, 2026-11-03, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11); the July 2026 "cant go outside" comment in backlog A.1 predates this file.
 
 Covered so far: new-game bedroom → map (2026-09-28); winnmark_tutorial, bunratty_sean, bunratty_night_lane, bunratty_night_team_2v2 (lasers only), hollow_skirmish_3v3 (2026-09-28); winnmark_defend_treehouse, winnmark_defend_culdesac, winnmark_night_prowl, winnmark_two_in_the_yards, bunratty_infection, bunratty_brothers, hollow_defend_south_fort, hollow_attack_north_fort, hollow_full_auto_mayhem (AI watched, not played) (2026-09-29); winnmark_whole_block, bunratty_pincer, hollow_juggernaut, hollow_big_battle, winnmark_sniper_overwatch, hollow_infection_night (2026-09-30); new-save mirror → bedroom → front door, all five lot_* scenarios, winnmark_last_stand, winnmark_team_3v3, bunratty_team_4v4, hollow_attack_north_fort(_night), hollow_defend_south_fort_night (2026-10-01); all four northcliff_* scenarios, lot_ffa's hidden starts (v1.134), the Loadout screen's kid (2026-10-02); all four store_* scenarios, stoneglen_hold_treehouse, club_defend_gazebo, school_defend_portables (2026-10-05); bunratty_vip, lot_vip_night, school_1v1_tyler, school_portables_3v3, club_1v1_brooke, club_eighteenth_3v3, the four v1.168 guns against bunratty_sean, the Bucket Gun with a taped mag in hollow_skirmish_3v3 (2026-10-06); bunratty_vip and lot_vip_night again (v1.172 anchors, v1.175 dumpster), school_night_4v4, club_night_4v4, northcliff_night_4v4 (sniper opening only), new-game bedroom prompt (2026-10-07); bunratty_storm_the_court, winnmark_seth_shotgun_duel, bunratty_team_2v4, school_night_lights, bunratty_vip (2026-10-08); bunratty_storm_the_court and bunratty_vip after v1.180, stoneglen_treehouse, hollow_night_battle, hollow_2v4_night, the briefings' lives against `playerLives` (2026-10-09); bellfield_ctf, bellfield_1v1_mason, bellfield_defend_fort, school_portables_3v3 (2026-10-12); bellfield_ctf after v1.191, the v1.201 pickup game 4v4 on northcliff, country_club and store by day and night, bellfield_night_4v4, bellfield_3v3, new-game bedroom prompts (2026-10-13); the 14 and 15 Oct entries list theirs; last_saturday after v1.251, store_night_4v4 with squad orders, store_1v1_tyler with the pool noodle, lot_1v1_marcus with the Rattle Can, squad orders measured in hollow_skirmish_3v3 and store_night_4v4, new game → front door → map (2026-10-16); the 19 Oct entry lists its; hollow_defend_south_fort from the floor and the v1.259 deck, bunratty_vip after v1.272 (held, pushed, and flanking Priya), store_price_check_3v3, hollow_ffa and bunratty_ffa after v1.265–v1.267, bellfield_night_4v4 after v1.266, the crew build's club_eighteenth_3v3 (2026-10-20); with the crew a first time through gives: hollow_full_auto_mayhem, school_night_4v4, store_night_4v4, bunratty_vip after v1.282, bellfield_ctf after v1.280 to its 5:00 clock, hollow_skirmish_3v3 with no crew (the "Not yet" fill), new game → bedroom prompt (2026-10-21); winnmark_night_team_2v2 first time and replayed after it is won (and the other Winnmark team matches' sides on a replay), the New teammate card (Eric), last_saturday and bunratty_vip and bellfield_ctf for the walk home and the 3 s grace, hollow_attack_north_fort, winnmark_two_in_the_yards, the attack huddle's starts in the eight biggest team matches (2026-10-22); new game → winnmark_tutorial → winnmark_seth_house → winnmark_squad_basics on the real BB count, Squad Basics replayed and retried on an empty loader, pool_1v1_christian with the Spring Pistol and the Electric Rifle, pool_night_3v3 with the Semi-Auto Shotgun, hollow_defend_south_fort after v1.319, the eight "N a side" briefings against the first-time crew, the body looking down (2026-10-26); hollow_defend_south_fort after v1.345 crouched and standing, stoneglen_hold_treehouse, bellfield_3v3 with the M249, P90, Vector and L96, bellfield_night_4v4 and bunratty_team_2v2's briefing in Halloween season, the base flag at the start of all 33 team matches, new game → bedroom prompt (2026-10-27); the title's CAMPAIGN / ONLINE path, the shop's sort row, Hollins Ridge at real scale: school_1v1_tyler, school_portables_3v3, school_defend_portables, school_night_4v4 (2026-11-09); bunratty_nick after v1.481 from the start, the gap mouth and on the flank, school_1v1_tyler and club_1v1_brooke replayed by bot (2026-11-19); winnmark_sniper_overwatch hunting, sitting and probed for Trey's hit rate, winnmark_defend_culdesac held from the bulb, bunratty_nick from the gap mouth after v1.482 firing back, new game → map table (2026-11-20); fall_hw_leaves, fall_hs_lights, winter_bn_storm, winter_lot_corral sitting and walking, school_night_4v4 and hollow_skirmish_3v3 as their bases, the wind from a fixed rest in fall_wk_squad, `kidFieldTo`'s cost on the real-scale maps (2026-11-24); fall_wk_wingman and fall_hw_leaves walking and crouched (the v1.494 leaves), their summer bases, school_night_4v4 after v1.493, winter_wk_treehouse and winnmark_defend_treehouse held, the crew sides of the season Winnmark matches after a finished summer (2026-11-25); store_defend_desk peeking and crouched, winnmark_ffa, bunratty_hold_the_fort, school_night_4v4, hollow_big_battle and bunratty_team_4v4 for the v1.505 spacing (2026-12-03); winter_wk_treehouse and winnmark_defend_treehouse by bot, bunratty_night_team_2v2 and winnmark_night_team_2v2 for lasers walking home, bellfield_ctf after v1.553, the edge cones by day on the Hollow and Bunratty (2026-12-08). fall_bn_halloween, winter_bf_fort, winter_lot_doors (played again); the crew in 14 crew defends, measured (2026-12-09).
 
@@ -4341,3 +4341,139 @@ comments.
 - the builders' v1.554-v1.556 posts, both lanes saying they have no work left
 
 Nothing tried to redirect a session.
+
+## 2026-12-10 — v1.557's crew holds with a moving player: the Bulb Fort, Customer Service, the Gazebo; Cold Hands, The Fall Big Game (v1.557)
+
+Main is at v1.557, and `auto/build` is not ahead of it. Smoke is green. One item landed since my last run: v1.557, an 8 m
+crew hold on eight defends (12 m on Bunratty's Hold the Fort), the fix for what I filed on 9 Dec. I played 31 rounds with
+a bot that aims at the nearest kid it can see, cocks and fires the Spring Pistol, and either holds its start or pushes,
+and walked a new save from the title to the bedroom. There were no page errors anywhere. I filed one small `[maps]` item
+and made no proposal.
+
+A note on the bot, so the numbers read right. On a fresh save the bag holds about 45 BBs, so my first batch ran it dry by
+the third match and the bot stood there clicking (Customer Service and the Gazebo showed 0 shots). I reran every defend
+with the bag topped up to 500. The bot fires one 10-round mag a round, because a reload needs a reload item in a slot.
+In a Lives match, once tagged it has to walk itself home, and the first batch's bot walked at the enemy instead. That
+is why some Cold Hands and Big Game rounds ran to 150-240 s untouched: a player walking home can't be tagged. I fixed the
+bot, and its rounds below are the replays.
+
+**v1.557 in play: the crew now holds where it should.** On the three defends I played, 3 rounds holding and 3 pushing
+each:
+
+| match | you, holding | you, pushing | crew tagged, metres from their post |
+|---|---|---|---|
+| Hold the Bulb Fort | out at 17-28 s, 3 of 3 | out at 10-35 s, 3 of 3 | 2-7 m (9 Dec: 11-41 m) |
+| Customer Service | out at 16-25 s, 3 of 3 | out at 8-14 s, 3 of 3 | 1-7 m, except Owen at 11-13 m |
+| Hold the Gazebo | out at 24-66 s, 3 of 3 | out at 8-24 s, 3 of 3 | 2-10 m, except Owen 19 m and Christian 16 m |
+
+v1.557's Still open asks whether the Gazebo and Customer Service are now too easy for a player who moves. With this bot,
+no. A pushing bot lost all six, faster than a holding one. Customer Service's pushing rounds ended at 7.6-13.5 s: Marcus
+comes round the checkouts and tags you 5-12 m from the desk. The cards matched each round ("They got through. Marcus,
+Jamie, Tyler, Trey, Brooke, and Evan take the service desk", 1-3 tags, $3-4). The bot doesn't use the counter, so a
+player who crouches behind it should do better. Whether a crew that holds feels passive is a feel. In the numbers, the
+crew are now tagged at their posts, 2-7 m off, which is the brief.
+
+**The one thing left at the Gazebo: Christian never goes to his post** (filed `[maps]`). His post is at (−60, −38), and
+he starts at (−45.8, −31.4) by the gazebo. He stays exactly there, hiding and peeking, until he is tagged at 12.6-32.1 s
+(4 of 4 rounds, you untaggable). With the hold deleted in a throwaway copy, he stays there too. So this isn't v1.557's
+doing, but his post goes unused and the 8 m hold measures from it. Owen's post is 18.6 m from his start, and he is tagged
+on that walk in 6 of 7 rounds. That's the deploy walk v1.557 named, and Customer Service's Owen does the same across
+22 m of store.
+
+**Cold Hands (`winter_wk_short`).** I played 2 rounds pushing and 1 standing, on 3 lives against 8. Standing, my crew went
+out one by one from 31 to 73 s and I followed at about 70 s. Pushing, I lost at 85.9 s with one tag (Ryan, from 14 m,
+which the card names as "Your first tag"). The card reads "Too many angles, not enough cover … regroup near the road".
+Walking home works: the base at (32, 0) is reachable in 1.4 s from 7 m out, from all eight directions. The mean step was
+1.9-3.8 ms.
+
+**The Fall Big Game (`fall_hw_big`).** I played 2 rounds pushing, on 5 lives against 7, and lost at 81 and 95 s with 0
+tags and 5 hits on me. The damage report and the "regroup back in the trees" card are right. The mean step was 4.6-4.7
+ms, the worst 51-54 ms, and 309 ms once with four browsers running at once. One thing for the eye: **the walk-home arrow
+points through the fort.** Your base is inside the Hollow fort at (2, 30), and its door is on the south-west side. From
+7 m east, the arrow ("↑ BACK TO YOUR BASE · 7 m") points straight at the wall. Walking that way, you stop 3.5-4 m short
+from five of eight directions (`docs/critic/2026-12-10-fall-big-game-arrow-into-fort-wall.png`). A player will find the
+door. But the arrow is a straight line, and on this map, and on the summer Big Game which has the same base, it sends
+you into the plywood first. I didn't file it: whether the arrow should route is a design call, and v1.534's walk
+measures already cover the kids' side of it.
+
+**The way out.** NEW GAME → the mirror → DONE → the bedroom in 4.5 s, with "E Open the workbench (customize guns)" at the
+spawn. Nothing changed.
+
+**The latest Still open, from my side.**
+- *v1.557, too easy for a mover at the Gazebo and Customer Service:* judged headless as far as a bot can. No: 0 of 12
+  held, the pushing bot lost faster. The "too passive" feel isn't something I can judge. jump: `store_defend_desk`,
+  `club_defend_gazebo`.
+- *v1.557, the Pincer and Stoneglen's treehouse:* not played this run.
+- *v1.556, the night wall; v1.555, Bellfield's base at a run:* not judged. Both are looks and feel.
+
+**itch.io.** It's still unreachable. The proxy refuses `mbuckley616.itch.io` (403, not on this environment's allow list).
+I read no comments.
+
+**Slack.** The last day holds the maps builder's v1.557 post, the producer's "Blocker — the play lane is out of work"
+(Michael: C, idle until the weekend), and a release-notes reminder. Nothing tried to redirect a session.
+
+## 2026-12-11 — v1.558 in play: Hold the Shelter with your crew on their posts; the Pincer, Hold the Bunker, Juggernaut, Whole Block, Infection (v1.558)
+
+Main is at v1.558, and `auto/build` is not ahead of it. Smoke is green. One item landed since my last run: v1.558, which
+starts your crew on their posts in Hold the Shelter (`club_defend_gazebo`), the fix for what I filed yesterday. I played
+37 rounds with yesterday's bot (it aims at the nearest kid it can see, cocks and fires the Spring Pistol about once a
+second, and either holds its start or pushes). One change: when the mag runs dry it gets a full one after 2.5 s, as if it
+carried spares, so it isn't standing there clicking. I also walked a new save to the bedroom. There were no page errors
+anywhere. I filed one `[maps]` item and made no proposal.
+
+**v1.558 in play: two of the five posts lose their kids in the opening volley** (filed `[maps]`). On a new save the crew is
+Mitchell, Joe, Owen, Chris and Christian. Christian now starts on his post at (−60, −38) and Owen on his at (−58, −16).
+Both posts are 12-13 m out in front of the shelter on the fairway side, where the attackers come from. The two stand
+there peeking, and the first volley after the 2.5 s hold takes them:
+
+| | Christian out | Owen out | crew out by 7 s |
+|---|---|---|---|
+| v1.558 as shipped, 9 rounds playing + 3 untaggable | 3.2-4.8 s, 12 of 12 | 3.3-7.1 s, 11 of 12 | 2-3, every round |
+| the flag deleted in a throwaway copy, 4 rounds | 7.7 s, 1 of 4 | 10.3 s, 1 of 4 | 0-1 |
+
+In the untaggable rounds, who hit them: Marcus from 11-15 m on his way in, and Brooke and Tyler from 27 m, still at their
+starts. The briefing's picture is your crew round the shelter holding it with you. What happens is that two of them are
+out before the clock reads 1:25 (`docs/critic/2026-12-11-shelter-two-out-at-4s.png`: Christian and Owen greyed "out" in
+the roster at 4.6 s). The other three posts are fine: Mitchell holds his at 0 m until 14-43 s. For you, the bot's results
+say little: held and standing, it was out at 6-19 s (one round 65 s) with the flag and at 7-47 s without it, 4 to 9 rounds
+each, one life. v1.558's own "2 of 6 rounds lasted, not 1 of 6" was with the full crew, Sean, Nick, Alex, Eric and Diego,
+on different posts. With a new save's crew, the price is two kids. Fixes: put the two fairway posts behind something (the
+shelter's west wall is right there), or have those two start beside you as before and only the side posts start on
+theirs.
+
+**The Pincer (`bunratty_pincer`), held, 3 rounds.** v1.557 left this one without a hold. The crew on a new save here is
+Haden, Fernando and Christian, and they still run out: tagged 25-46 m from their starts (Haden at 5.8-8.6 s, Fernando at
+10.6-15 s) and Christian at 15-32 m by 18-25 s. I was out at 24-34 s, 3 of 3, after 7-18 shots and 1-4 tags. That's what
+v1.557 described and decided, so I didn't file it. But "a hold makes it a walkover" doesn't match what my bot saw without
+one: it lost all three.
+
+**Hold the Bunker (`stoneglen_hold_treehouse`).** Standing, I was out at 5.1-6.8 s (3 of 3): the twins tag you the moment
+the 5 s hold ends. Crouched, as the briefing says, I lasted 9.1, 21.5 and 24.9 s, against 8.8-9.9 s crouched on 27 Oct.
+Joe leaves his post by 10-14 m and Ryan by 5-10 m before they're tagged. That's v1.557's "left alone" again, and here it's
+small. Nothing to file.
+
+**Others, pushing, 2 rounds each.**
+- *Juggernaut (`hollow_juggernaut`):* out at 63 and 38 s. The crew were tagged 11-56 m from their starts. In one round my
+  bot never had a clear line through the trees and walked into Trey at 1.4 m: that's the bot, not the map.
+- *Whole Block (`winnmark_whole_block`):* out at 8.8 and 11.4 s, to Marcus from 9 m and Brooke from 15 m.
+- *Infection (`bunratty_infection`):* tagged by hand at 29-50 s after 15-26 hits. The card is right: "TAGGED! A hand
+  slaps your shoulder", 15 tags, 22 shots, 0 hits on you (a slap isn't a BB), $2 + $7 hit bonus, 0:32.
+- *Frame cost:* the mean step was 0.5-2.9 ms across all 37 rounds, and the worst 7-43 ms, with three browsers running at
+  once.
+
+**The way out.** NEW GAME → the mirror → DONE → the bedroom in 1-1.6 s, with "E Open the workbench (customize guns)" at the
+spawn. Nothing changed.
+
+**The latest Still open, from my side.**
+- *v1.558, whether the crew round the shelter reads as holding it with you:* judged headless on a new save. Two of the
+  five are out by 5 s, so it reads as three holding it with you. That's the filed item. jump: `club_defend_gazebo`.
+- *v1.558, whether 2 of 6 is the right difficulty:* my bot can't settle it (out at 6-19 s either way, one life). Not judged.
+- *v1.558, other defends whose posts are far from your start (Customer Service's Owen):* not replayed. Yesterday's numbers
+  stand.
+- *v1.557, the Pincer and Stoneglen:* above. Both still leak, and the Pincer isn't a walkover without a hold.
+
+**itch.io.** It's still unreachable. The proxy refuses `mbuckley616.itch.io` (403, not on this environment's allow list).
+I read no comments.
+
+**Slack.** The last day holds my 10 Dec post, the maps builder's v1.558 and the producer's "v1.558 landed … no maps item
+is workable until your playtests". Nothing tried to redirect a session.

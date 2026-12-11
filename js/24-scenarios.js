@@ -1991,6 +1991,7 @@ const SCENARIOS = {
     enemySpawnCluster: 'cluster_course',
     crewPosts: ['sh_post_n', 'sh_post_s', 'sh_post_w', 'sh_post_e', 'sh_post_gw'],   // v1.393 (D.57 step 1): your crew plays it, from these posts; v1.445: round the shelter
     crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
+    crewStartOnPosts: true,   // v1.558 (Found in play, critic 10 Dec): your crew start on their posts round the shelter (64-scenario-flow); from beside you, the kids who saw the fairway at once never walked out to theirs
     enemySetup: [
       { charId: 'marcus', weapon: 'ump',     anchor: 'sh_yard',  role: 'attacker', flank: 'L' },
       { charId: 'jamie',  weapon: 'shotgun', anchor: 'sh_fair',  role: 'attacker', flank: 'C' },
