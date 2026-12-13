@@ -654,6 +654,7 @@ function kidPastLeash(e, slack) {
 // step he held his fire all round under v1.550's hold-only rule; 5-6 m along the step he has a line. Graveyard Shift's
 // Devon, whom v1.550 stopped walking 14 m into the stockroom, stays beside his doorway.
 const DEF_STEP = 6;
+const TO_POST_FIGHT = 8;   // v1.562: a kid walking back to his post fights a foe nearer than this (m) with a line ('deploying')
 const DEF_STEP_OFFS = [3, -3, 6, -6, 0];
 function kidDefenderStepSpot(e, tgt) {
   const post = e._deployAnchor || e.anchorPos;
@@ -1843,7 +1844,11 @@ function updateEnemies(dt) {
           // first. Graveyard Shift's Devon redeployed at their base (6, -25), 8.6 m from his doorway; with the rifle's
           // reach anything he saw from there was "in range", so he crouched at the base and sniped from it for the rest
           // of the round (2 rounds in 6 here), not from the doorway the card puts him in
-          if (losNow && (patFight || (!e._patGoal && !e._toPost && inFullRange))) {
+          // v1.562 (Found in play, weekly run of 13 Dec): walking back to his post he still fights a foe within
+          // TO_POST_FIGHT m with a line. Since v1.554 a crew kid pulled back to his hold walked past attackers 2-3 m off
+          // and was tagged without a shot (Customer Service: Diego, Eric, Nick out in 'deploying', 0-4 shots)
+          const nearOnWay = e._toPost && distToPlayer < TO_POST_FIGHT;
+          if (losNow && (patFight || (!e._patGoal && (!e._toPost || nearOnWay) && inFullRange))) {
             e.state = 'hiding';
             e.stateTime = 0;
             e.nextStateChange = 0.3 + gameRandom() * 0.3;
