@@ -1,7 +1,8 @@
 // v1.528 (backlog D.112, docs/jump-ins.md): jump-in links. `?jump=<id>` on the address stands you in that match (or on that
 // screen) within seconds, on a profile kept in memory: the real save reads the same before and after. This suite opens
-// the named extras, a match with every option, the list, and the first half of the scenario ids by their links;
-// jumps-2 opens the second half. Each match is stepped 2 s with g.spin and must stay in play with no page error.
+// the named extras, a match with every option, the list, and the first third of the scenario ids by their links;
+// jumps-2 and jumps-3 open the other two thirds. (Tests only, 13 Dec: the weekly run of 13 Dec killed this suite at
+// run.mjs's 10 minutes, 7 min into its half of 102 ids at 8-9 s each on CI; thirds keep each suite near 5 min.) Each match is stepped 2 s with g.spin and must stay in play with no page error.
 import { boot, check } from './lib/game.mjs';
 // The spec's ten seconds is on a player's machine; CI's runners build a map two or three times slower (11-20 s seen on
 // the first run, 5 Dec), so there the limit is 30 s: it still catches a jump that never arrives or stalls.
@@ -23,7 +24,7 @@ export async function jumpSuite(half) {
       save: localStorage.getItem('neighborhood_airsoft_save_v1') })), { s: +((Date.now() - t0) / 1000).toFixed(1) });
   };
   const ids = await page.evaluate(() => Object.keys(SCENARIOS));
-  const mine = ids.filter((_, i) => (i % 2) === (half - 1));
+  const mine = ids.filter((_, i) => (i % 3) === (half - 1));   // half is the third, 1-3
   if (half === 1) {
     const extras = await page.evaluate(() => Object.keys(JUMPS));
     // the lobby hosts a room: a stub link, as tests/online-lobby does, so no network is asked for
@@ -95,7 +96,7 @@ export async function jumpSuite(half) {
     if (r.s > LIMIT) slow.push([id, r.s]);
   }
   console.log(`   ${mine.length} matches by link; slow: ${JSON.stringify(slow)}`);
-  check(`each of ${mine.length} scenario ids by its link is in play and runs 2 s, the save untouched`, mine.length > 40 && bad.length === 0, bad.slice(0, 5));
+  check(`each of ${mine.length} scenario ids by its link is in play and runs 2 s, the save untouched`, mine.length > 25 && bad.length === 0, bad.slice(0, 5));
   check(`each stands the player in its match within ${LIMIT} s`, slow.length === 0, slow);
   check('no page errors', g.errs.length === 0, g.errs.slice(0, 5));
   await g.close();
