@@ -1001,7 +1001,9 @@ function kidFieldNext(F, x, z) {
     const L = Math.hypot(w.x - x, w.z - z);
     if (L < 0.05) continue;
     let clear = true;
-    for (let t = 0.1; clear && t <= L; t += 0.1) if (collidesObstacles(x + (w.x - x) * t / L, z + (w.z - z) * t / L, 0.33)) clear = false;
+    // v1.560 (CI, stuck-sweep 11): at 0.36 m, past the walkers' 0.35 m body; at 0.33 m a line that clipped a board's corner by
+    // 2 cm passed, and Hold the Creek Fort's Chris, sent straight at it, stood on that corner all round
+    for (let t = 0.1; clear && t <= L; t += 0.1) if (collidesObstacles(x + (w.x - x) * t / L, z + (w.z - z) * t / L, 0.36)) clear = false;
     if (clear) return w;
   }
   return null;

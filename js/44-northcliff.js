@@ -265,7 +265,10 @@ function buildNorthcliffScene(variant, timeOfDay) {
     // from the corner house's back corner along the lot line and up past both rows of the tree line: the uphill back
     // yards are split, theirs behind the corner house and ours behind the next, so nobody meets round a back corner
     run(-6, -27.4, 1, -31.5); run(1, -31.5, 1, -44.5);
-    run(-1, 25.6, -1, 32.6);      // below the street, between the tan house and the creek fort's yard
+    // v1.560 (CI, stuck-sweep 11): it stops 2 m short of the creek bank, not 0.94 m. The old slot let a 0.7 m kid
+    // through by 2 cm, so the route grid sent Hold the Creek Fort's Chris along it to his post and he stuck on the last
+    // board's corner; with v1.557's 8 m hold he went back to it all round
+    run(-1, 25.6, -1, 31.6);      // below the street, between the tan house and the creek fort's yard
     run(42.6, -40.5, 42.6, -8);   // the area's east edge, uphill of the road: a neighbour's board fence
     run(42.6, 4.5, 42.6, 33);     // and downhill of it
     const m = new THREE.Mesh(_houseMergeParts(parts), fMat); m.castShadow = m.receiveShadow = true; scene.add(m);
