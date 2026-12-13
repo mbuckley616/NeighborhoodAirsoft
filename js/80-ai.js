@@ -647,6 +647,29 @@ function _combatantChestY(c) {
 function kidPastLeash(e, slack) {
   return !!(e.leash && e._leashAt) && Math.hypot(e.pos.x - e._leashAt.x, e.pos.z - e._leashAt.z) > e.leash + (slack || 0);
 }
+// v1.560: a defender whose line keeps hitting something steps sideways off his post to look for one, across his line to
+// the target, each time it is held again a step further: 3 m, then 6 m, one side then the other, then back to his
+// post and round again. He stays wherever a shot goes. Never toward the target, never past DEF_STEP m from his post, and
+// only to a spot he can walk to straight. Trey on Overwatch (weekly run of 13 Dec): behind the sedan 15 m in front of his
+// step he held his fire all round under v1.550's hold-only rule; 5-6 m along the step he has a line. Graveyard Shift's
+// Devon, whom v1.550 stopped walking 14 m into the stockroom, stays beside his doorway.
+const DEF_STEP = 6;
+const DEF_STEP_OFFS = [3, -3, 6, -6, 0];
+function kidDefenderStepSpot(e, tgt) {
+  const post = e._deployAnchor || e.anchorPos;
+  if (!post || !tgt) return null;
+  const tx = tgt.pos.x - post.x, tz = tgt.pos.z - post.z, td = Math.hypot(tx, tz) || 1;
+  const px = -tz / td, pz = tx / td;
+  for (let k = 0; k < DEF_STEP_OFFS.length; k++) {
+    const i = ((e._defTry || 0) + k) % DEF_STEP_OFFS.length, off = DEF_STEP_OFFS[i];
+    const cx = post.x + px * off, cz = post.z + pz * off;
+    if (Math.hypot(cx - e.pos.x, cz - e.pos.z) < 0.6) continue;
+    if (!kidWalkClear(e, cx, cz)) continue;
+    e._defTry = i + 1;
+    return new THREE.Vector3(cx, 0, cz);
+  }
+  return null;
+}
 function opposingCombatants(e) {
   const myTeam = e.team || 'enemy';
   const out = [];
@@ -2669,6 +2692,14 @@ function updateEnemies(dt) {
               e.homeCover = newCover;
               e.coverMemory.push(newCover);
               if (e.coverMemory.length > 2) e.coverMemory.shift();
+            } else if (movedByHolds && e.role === 'defender' && (e._stepTo = kidDefenderStepSpot(e, tgt))) {
+              // v1.560: a defender looks for a line beside his post (kidDefenderStepSpot), never marching off it.
+              // v1.550's hold-only left Trey on Overwatch silent all round behind the sedan 15 m in front of his step
+              // (0 shots in 40 s, weekly run of 13 Dec)
+              e._lineHolds = 0;
+              e.state = 'repositioning';
+              e.stateTime = 0;
+              e.targetPos = e._stepTo; e._stepTo = null;
             } else if (movedByHolds && e.role === 'defender') {
               // v1.550: a defender keeps his post: he crouches and peeks again later rather than marching off it.
               // Graveyard Shift's Devon, his line held at the doorway's jamb, walked out 14 m into the stockroom
