@@ -134,7 +134,9 @@ for (const id of ladder.ids.filter(id => id !== 'last_saturday')) {   // v1.205:
   // on PR #95), our side reaches the stockroom more often, and Devon, holding its centre doorway, was tagged there with
   // Diego beside him before his first peek (1 round in 16 here, under four shards at once; he was out by 60 s in all 8
   // rounds sampled, twice with no shot).
-  check(`${id}: every kid moves or fires (or was tagged at his post, or no opponent came within 30 m)`, r.kids.every(k => k.walked > 5 || k.fired > 0 || k.lost > 0 || k.opp > 30 || k.clutch), r.kids);
+  // v1.562 (weekly run of 13 Dec): with no lives in the match (`maxLives` unset, `lost` NaN) a kid out of the fight was
+  // tagged: Customer Service's Nick, tagged 5 m into his walk to his post at about 7 s, was failed as never moving.
+  check(`${id}: every kid moves or fires (or was tagged at his post, or no opponent came within 30 m)`, r.kids.every(k => k.walked > 5 || k.fired > 0 || k.lost > 0 || (k.lost == null && k.out) || k.opp > 30 || k.clutch), r.kids);
   check(`${id}: no kid ever stands on a shelf`, r.kids.every(k => k.onTop === 0), r.kids);
   if (r.team) {
     // v1.270 (producer, 16 Oct, CI on PR #83): or our side took the fight into the stockroom and they were tagged there.
