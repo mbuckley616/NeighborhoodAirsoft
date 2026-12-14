@@ -1538,6 +1538,11 @@ const SCENARIOS = {
     enemySpawnCluster: 'cluster_road',
     crewPosts: ['creek_fort', 'yard_s2', 'yard_s3', 'yard_s1', 'creek_w'],   // v1.393 (D.57 step 1): your crew plays it, from these posts (v1.421: creek_w for the bulb, now their base up the hill)
     crewHold: 8,   // v1.557 (Found in play, critic 9 Dec): your crew holds within 8 m of its posts (crewPostSpot); before, they ran up at the attackers and were tagged 10-50 m out
+    // v1.564 (Found in play, critic 14 Dec): the four yard posts' kids start on them (64-scenario-flow, v1.558's flag). From
+    // beside you, the west two walked 12-27 m along the open bank in the opening volley (Joe out by 4.1 s in 3 of 12 rounds,
+    // Caleb by 3.4 s in 2), and the kid for the east yard hid behind the fort and never left (Owen out there 12 of 12).
+    // Each yard post has its box between it and the road; the fort's own post stays beside you
+    crewStartOnPosts: ['yard_s1', 'yard_s2', 'yard_s3', 'creek_w'],
     enemySetup: [
       { charId: 'haden',  weapon: 'ump',     anchor: 'road_w',     role: 'attacker', flank: 'L' },
       { charId: 'connor', weapon: 'shotgun', anchor: 'road_mid_n', role: 'attacker', flank: 'C' },
