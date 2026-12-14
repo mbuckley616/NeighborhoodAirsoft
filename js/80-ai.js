@@ -656,6 +656,22 @@ function kidPastLeash(e, slack) {
 const DEF_STEP = 6;
 const TO_POST_FIGHT = 8;   // v1.562: a kid walking back to his post fights a foe nearer than this (m) with a line ('deploying')
 const DEF_STEP_OFFS = [3, -3, 6, -6, 0];
+// v1.563 (Found in play, maps builder 14 Dec): a kid who stopped on the way to his post to fight a foe within
+// TO_POST_FIGHT m (v1.562) walks on to it once no foe has been that near for `wait` s ('hiding'; at once from 'peeking'
+// and 'shooting', so he takes no farther shot from where he stopped). Graveyard Shift's Devon, back from a tag, took a
+// fight at their base with your crew in the stockroom, then hid, peeked and fired from the base for 25 s, 8.6 m short
+// of his doorway. Returns true when it sent him back to 'deploying'.
+function kidToPostResume(e, dt, wait) {
+  if (!e._toPost || !e.deployTarget || Math.hypot(e.deployTarget.x - e.pos.x, e.deployTarget.z - e.pos.z) < 1.6) { e._toPostClearT = 0; return false; }
+  const nearFoe = opposingCombatants(e).some(c => Math.hypot(c.pos.x - e.pos.x, c.pos.z - e.pos.z) < TO_POST_FIGHT);
+  e._toPostClearT = nearFoe ? 0 : (e._toPostClearT || 0) + dt;
+  if (nearFoe || e._toPostClearT < wait) return false;
+  e._toPostClearT = 0;
+  if (e.pendingBurst) e.pendingBurst.length = 0;
+  e.deployDelay = 0; e._deployStuck = 0;
+  e.state = 'deploying'; e.stateTime = 0;
+  return true;
+}
 function kidDefenderStepSpot(e, tgt) {
   const post = e._deployAnchor || e.anchorPos;
   if (!post || !tgt) return null;
@@ -1949,6 +1965,8 @@ function updateEnemies(dt) {
         // which buried the legs and looked legless in the open.)
         e.mesh.group.position.y = 0;
         setKidCrouch(e.mesh, 1);
+        // v1.563: stopped on the way to his post for a near fight (v1.562), he walks on once it is over (kidToPostResume)
+        if (kidToPostResume(e, dt, 1.0)) break;
 
         // v1.21: AGGRESSION TUNING — make enemies actually engage instead of
         // staring. Three knobs lowered together:
@@ -2444,6 +2462,7 @@ function updateEnemies(dt) {
         break;
 
       case 'peeking':
+        if (kidToPostResume(e, dt, 0)) break;   // v1.563
         // v1.14b: Pop up from the crouch to fire. We STAND the kid (crouch 0) so
         // their muzzle (~1.05m) clears waist/chest-high cover naturally — no more
         // levitating the whole body to clear tall cover (that caused the
@@ -2485,6 +2504,7 @@ function updateEnemies(dt) {
         break;
 
       case 'shooting':
+        if (kidToPostResume(e, dt, 0)) break;   // v1.563
         {
           // v1.14b: stand to shoot (same as peeking) — no float lift.
           setKidCrouch(e.mesh, 0);
