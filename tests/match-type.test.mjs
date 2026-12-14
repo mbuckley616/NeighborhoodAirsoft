@@ -278,5 +278,33 @@ check('Hold the Shelter: none in the fight is past his 8 m hold and 3 m (or his 
 check('Hold the Shelter: at most 2 of your crew out by 7 s in 3 rounds (the fairway posts\' opening volley)',
   shR.reduce((a, x) => a + x.out7, 0) <= 2, shR.map(x => x.out7));
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
+// v1.564 (Found in play, critic 14 Dec): in Hold the Creek Fort the four yard posts' kids start on them (a new save's crew);
+// from beside you the west two were tagged walking the open bank in the opening volley (Joe by 4.1 s in 3 of 12 rounds,
+// Caleb by 3.4 s in 2). 3 rounds of 12 s with you untaggable: four start on their posts, the fort's kid beside you, and
+// none of the four is out by 7 s
+const ckR = [];
+for (let r = 0; r < 3; r++) {
+  await g.scenario('northcliff_defend_creek');
+  ckR.push(await page.evaluate(() => {
+    const crew = Game.scenario.enemies.filter(e => e.team === 'player'), ps = Game.player.pos, on = [], near = [];
+    const yard = crew.filter(e => e._leashAt && Math.hypot(e._leashAt.x - ps.x, e._leashAt.z - ps.z) > 4);
+    for (const e of crew) {
+      const d = e._leashAt ? Math.hypot(e.startAt.x - e._leashAt.x, e.startAt.z - e._leashAt.z) : 99;
+      if (yard.includes(e)) on.push(+d.toFixed(1)); else near.push(+Math.hypot(e.startAt.x - ps.x, e.startAt.z - ps.z).toFixed(1));
+    }
+    const out7 = [];
+    for (let i = 0; i < 12 * 60 && Game.mode === 'scenario'; i++) {
+      Game.player._graceT = 99; Game.player.hitsTaken = 0; stepGame(1 / 60);
+      if (Game.scenario.roundTime <= 7) for (const e of yard) if ((e.health <= 0 || e.state === 'retreating') && !out7.includes(e.charId)) out7.push(e.charId);
+    }
+    return { n: crew.length, on, near, out7 };
+  }));
+  await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+  await g.spin(2);
+}
+check('Hold the Creek Fort: your four yard kids start on their posts, the fort\'s beside you',
+  ckR.every(x => x.n === 5 && x.on.length === 4 && x.on.every(d => d < 2) && x.near.length === 1 && x.near.every(d => d < 4)), ckR[0]);
+check('Hold the Creek Fort: none of the four yard kids is out by 7 s in 3 rounds (the walk along the bank\'s opening volley)',
+  ckR.every(x => x.out7.length === 0), ckR.map(x => x.out7));
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
