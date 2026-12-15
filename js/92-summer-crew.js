@@ -694,7 +694,9 @@ function crewSideRule(id, setup) {
   const homeBound = bad.filter(es => es.team === 'player' && captainOf(es.charId) === zoneCap);
   const swapIn = new Map();
   for (const es of homeBound) {
-    const there = setup.filter(f => f.team !== 'player' && !f.vip && f.charId !== 'seth' && captainOf(f.charId) !== zoneCap && !swapIn.has(f))
+    // v1.565 (critic, 15 Dec): never in place of a kid of your crew-to-be (Sean in You and Nick, whose text asks to join
+    // right after it): his side is the match's story, and the kid going home takes the ally path below instead
+    const there = setup.filter(f => f.team !== 'player' && !f.vip && f.charId !== 'seth' && !CREW_ROSTER.includes(f.charId) && captainOf(f.charId) !== zoneCap && !swapIn.has(f))
       .sort((a, b) => (b.crewFill ? 1 : 0) - (a.crewFill ? 1 : 0))[0];
     if (there) { swapIn.set(there, es.charId); used.delete(there.charId); }
   }

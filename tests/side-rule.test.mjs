@@ -40,6 +40,25 @@ const want = {
 const got = Object.fromEntries(Object.keys(want).map(id => [id, sw(id)]));
 check("the plan's cases: the Hollow's Mitchell and Mason, Owen at the lot, Ryan at the club, Rebecca in the store",
   Object.keys(want).every(id => got[id] === want[id]), got);
+// v1.565 (critic, 15 Dec): a kid of your crew-to-be the match puts against you stays there (You and Nick with no crew
+// yet sent Mitchell home in Sean's place, and Sean then texted to join a crew he never played)
+const rosterOff = await page.evaluate(() => {
+  const out = [];
+  for (const z of ZONE_LADDER) for (const id of PIN_SCENARIO_GROUPS[z.key] || []) {
+    if (SCENARIOS[id].tutorial) continue;
+    for (const crew of [crewFirstTime(id), CREW_ROSTER.slice(0, 2), []]) {
+      Game.persist.crew = crew;
+      const raw = crewSetupSides(id) || [], s = crewSideRule(id, raw) || [];   // (a captain's finale is his crew whole: captains)
+      for (const es of raw) if (es.team !== 'player' && CREW_ROSTER.includes(es.charId) && !crew.includes(es.charId) &&
+        !s.some(o => o.charId === es.charId && o.team !== 'player')) out.push(`${id} [${crew}] ${es.charId}`);
+    }
+  }
+  Game.persist.crew = [];
+  const crew0 = (Game.persist.crew = [], crewSetup('bunratty_team_2v1')).filter(es => es.team !== 'player').map(es => es.charId);
+  return { out, theirs: crew0 };
+});
+check('a kid of your crew-to-be on their side stays there; You and Nick with no crew yet is against Sean and Ryan',
+  rosterOff.out.length === 0 && rosterOff.theirs.includes('sean') && rosterOff.theirs.includes('ryan'), rosterOff);
 // v1.408 (D.57 step 4): with Sean and Nick asking after You and Nick, Bunratty's finale is first played with three; the street
 // fills Seth's plus-one side with his crew, and the captain's finale (v1.401) gives their places to Mitchell's own kids, as
 // tests/captains.test.mjs checks. A captain's finale is left out here.
