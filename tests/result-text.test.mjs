@@ -12,7 +12,10 @@ const IDS = ['bunratty_sean', 'winnmark_seth_house', 'bunratty_night_lane', 'bun
              // v1.162: the store is indoors (Found in play, critic v1.160)
              'store_price_check_3v3', 'store_defend_desk', 'store_night_4v4',
              // v1.246: nobody regroups in a free-for-all (Found in play, critic 15 Oct)
-             'winnmark_ffa', 'lot_ffa'];
+             'winnmark_ffa', 'lot_ffa',
+             // v1.566: the school, the club, the twins' course and the pool (Found in play, critic v1.565)
+             'school_portables_3v3', 'fall_hs_portables', 'school_defend_portables', 'school_night_4v4',
+             'club_eighteenth_3v3', 'club_defend_gazebo', 'stoneglen_hold_treehouse', 'pool_night_3v3'];
 const lines = [];
 for (const id of IDS) {
   await g.scenario(id);
@@ -51,6 +54,17 @@ check('no road, curb or screen door inside the store', store.length === 0, store
 check('the store\'s team losses regroup in the stockroom', ['store_price_check_3v3', 'store_night_4v4'].every(id => of(id, 'lose').every(t => /regroup back in the stockroom/.test(t))), ['store_price_check_3v3', 'store_night_4v4'].map(id => of(id, 'lose')));
 check('the desk defend\'s timer win: their phones buzz', of('store_defend_desk', 'win/timer').every(t => /phones buzz/.test(t)), of('store_defend_desk', 'win/timer'));
 check('the desk defend loses the service desk', of('store_defend_desk', 'lose').every(t => /take the service desk/.test(t)), of('store_defend_desk', 'lose'));
+// v1.566 (Found in play, critic v1.565): away from the street, no "near the road" and no curb; the school, the club and
+// the pool's kids are called home by their phones, the twins' back yard keeps its screen doors
+const awayIds = ['school_portables_3v3', 'fall_hs_portables', 'school_defend_portables', 'school_night_4v4',
+                 'club_eighteenth_3v3', 'club_defend_gazebo', 'stoneglen_hold_treehouse', 'pool_night_3v3'];
+const away = lines.filter(l => awayIds.includes(l.id) && /near the road|\bcurb\b/.test(l.text)).map(l => `${l.id} ${l.o}: ${l.text}`);
+check('no "near the road" or curb at the school, the club, the twins\' course or the pool', away.length === 0, away);
+const wants = { school_portables_3v3: 'at the bottom of the lot', fall_hs_portables: 'at the bottom of the lot',
+  school_night_4v4: 'under the home stands', club_eighteenth_3v3: 'up by the clubhouse', pool_night_3v3: 'out by the parking lot' };
+check('each team loss regroups somewhere on its own map', Object.entries(wants).every(([id, w]) => of(id, 'lose').every(t => t.includes('regroup ' + w))), Object.keys(wants).map(id => of(id, 'lose')));
+check('the defends sit down on their own ground', of('school_defend_portables', 'win').every(t => /sit down on the portables’ steps|sit down on the portables' steps/.test(t)) && of('club_defend_gazebo', 'win').every(t => /sit down on the cart path/.test(t)) && of('stoneglen_hold_treehouse', 'win').every(t => /sit down on the tyre stacks/.test(t)), [of('club_defend_gazebo', 'win'), of('stoneglen_hold_treehouse', 'win')]);
+check('the club\'s and the school\'s timer wins: their phones buzz', ['club_defend_gazebo', 'school_defend_portables'].every(id => of(id, 'win/timer').every(t => /phones? buzz/.test(t))), ['club_defend_gazebo', 'school_defend_portables'].map(id => of(id, 'win/timer')));
 // v1.246 (Found in play, critic 15 Oct): a free-for-all loss said all four "regroup near the road" together
 check('a free-for-all loss: nobody regroups, the rest keep going', ['winnmark_ffa', 'lot_ffa'].every(id => of(id, 'lose').every(t => !/regroup/.test(t) && /the rest keep going at each other/.test(t))), ['winnmark_ffa', 'lot_ffa'].map(id => of(id, 'lose')));
 await g.scenario('winnmark_ffa');

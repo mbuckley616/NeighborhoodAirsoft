@@ -1357,6 +1357,12 @@ function endScenario(outcome) {
   const _place = {
     buildHollowScene: { regroup: 'back in the trees', sit: 'sit down in the leaves' },
     buildGroceryStoreScene: { regroup: 'back in the stockroom', sit: 'slide down against the shelves', called: 'phones' },
+    // v1.566 (Found in play, critic v1.565): the school, the club, the twins' course and the pool had the street's words.
+    // Away from home, kids are called in by their phones; the twins' course is a back yard, so its screen doors stay.
+    buildHighSchoolScene: { regroup: 'at the bottom of the lot', sit: 'sit down on the portables’ steps', called: 'phones' },
+    buildCountryClubScene: { regroup: 'up by the clubhouse', sit: 'sit down on the cart path', called: 'phones' },
+    buildTwinsCourseScene: { regroup: 'back on the patio', sit: 'sit down on the tyre stacks' },
+    buildNorthcliffPoolScene: { regroup: 'out by the parking lot', sit: 'sit down on the pool deck', called: 'phones' },
   }[scDef?.builderFn] || {};
   const holdPlace = scDef?.resultHold || 'the fort';
   const regroupAt = scDef?.resultRegroup || _place.regroup || 'near the road';
