@@ -1888,6 +1888,7 @@ const SCENARIOS = {
     // v1.362 (D.28 step 5): Seth in Nathan's place (SETH_ZONE_MATCHES)
     desc: "No game tonight, but somebody left the stadium lights on. Caleb and Sophie are on the field with Seth, who's carrying a P90 now, and they've brought Grant, who's set up with the rifle out on the turf where he can see both ends of the home stands. Your crew's with you in the concourse behind the stands. The way onto the track is round either end of the stands, out of the dark and into the floodlights. Four a side, four lives for every kid, you too.",   // v1.408 (D.57 step 4); v1.453: the stadium
     builderFn: 'buildHighSchoolScene',
+    resultRegroup: 'under the home stands',   // v1.566: the stadium match's lose line
     builderArg: 'stadium',
     timeOfDay: 'night',
     scenarioType: 'skirmish',
