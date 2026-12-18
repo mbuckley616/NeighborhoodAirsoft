@@ -34,5 +34,22 @@ check(`${pass}: still in the round (untaggable player)`, (await g.mode()) === 's
 await page.evaluate(() => { endScenario('forfeit'); });
 await page.waitForFunction(() => Game.mode !== 'scenario');
 }
+// v1.567 (Found in play, the critic, 18 Dec): Infection in the Dark's sprinters and Brooke started 13-27 m from the midfield
+// start, Chris behind you, and a player standing still was tagged at 3.8 s. Now no tagger starts within 25 m, and standing
+// still lasts past 5 s (6.0-6.4 s in 4 rounds; Bunratty Infection's 7.8 s).
+{
+  await g.scenario('hollow_infection_night');
+  const near = await page.evaluate(() => {
+    return Game.scenario.enemies.map(e => ({ n: e.character?.name, d: +Math.hypot(e.anchorPos.x - Game.player.pos.x, e.anchorPos.z - Game.player.pos.z).toFixed(1) }));
+  });
+  check('Infection in the Dark: every tagger starts 25 m or more from your start', near.every(r => r.d >= 25), near);
+  let t = 0;
+  while (t < 20 && (await g.mode()) === 'scenario') { await g.spin(15); t += 0.25; }
+  const at = await page.evaluate(() => +(Game.scenario?.roundTime || 0).toFixed(2));
+  console.log(`  Infection in the Dark, standing still: tagged at ${at} s`);
+  check('Infection in the Dark: a player standing still is not tagged inside 5 s', at > 5, at);
+  if ((await g.mode()) === 'scenario') await page.evaluate(() => endScenario('forfeit'));
+  await page.waitForFunction(() => Game.mode !== 'scenario');
+}
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
