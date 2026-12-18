@@ -1203,15 +1203,18 @@ const SCENARIOS = {
     timeOfDay: 'night',
     playerSpawn: 'midfield',
     enemySetup: [
-      { charId: 'eric',     behavior: 'tagger', anchor: 'a_fort',    zombieSprinter: true },
-      { charId: 'chris',    behavior: 'tagger', anchor: 'b_fort',    zombieSprinter: true },   // v1.368: was Priya
+      // v1.567 (Found in play, the critic, 18 Dec): the sprinters start in the far corners, the joggers in the forts and
+      // on the wings, nobody nearer your midfield start than 27 m. Chris sprinted 27 m from the south fort, behind you,
+      // and Brooke jogged 15 m from b_center: you were tagged standing at 3.8 s (Bunratty Infection: 7.8 s).
+      { charId: 'eric',     behavior: 'tagger', anchor: 'scatter_nw', zombieSprinter: true },
+      { charId: 'chris',    behavior: 'tagger', anchor: 'scatter_se', zombieSprinter: true },   // v1.368: was Priya
       { charId: 'seth',     behavior: 'tagger', anchor: 'a_left'    },
       { charId: 'rebecca',  behavior: 'tagger', anchor: 'a_right'   },
-      { charId: 'sean',     behavior: 'tagger', anchor: 'scatter_nw' },
+      { charId: 'sean',     behavior: 'tagger', anchor: 'a_fort'    },
       { charId: 'ryan',     behavior: 'tagger', anchor: 'scatter_ne' },
       { charId: 'mason',    behavior: 'tagger', anchor: 'scatter_sw' },
-      { charId: 'devon',    behavior: 'tagger', anchor: 'scatter_se' },
-      { charId: 'brooke',   behavior: 'tagger', anchor: 'b_center'  },
+      { charId: 'devon',    behavior: 'tagger', anchor: 'b_fort'    },
+      { charId: 'brooke',   behavior: 'tagger', anchor: 'scatter_w' },
     ],
     winCondition: 'survive_untagged',
     timerSec: 90,
