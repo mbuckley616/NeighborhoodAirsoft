@@ -45,7 +45,9 @@ check('four numbers: 1 tag, 2 shots, 0 hits on you, the time', res.cells === 4 &
 // and vip, so the time is read against the tag's own time on that clock: the win shows 0.6 s after it, plus a frame or two)
 const tagT = mid.stats.tags[0] ? mid.stats.tags[0].t : -1;
 const wantTxt = await page.evaluate(t => fmtMatchTime(t), res.r.time);
-check('the time is the match time (the tag + about 0.6 s, on the card as m:ss)', tagT > 3 && res.r.time - tagT > 0.5 && res.r.time - tagT < 1.5
+// (20 Dec, CI red on main's weekly run: 0.50 s. The 0.6 s is a wall-clock timer (endScenarioLater) and a rendered frame
+// adds at most 0.05 s to the round's clock, so a slow runner banks less of it: the floor is 0.2 s past the tag)
+check('the time is the match time (the tag + up to about 0.6 s, on the card as m:ss)', tagT > 3 && res.r.time - tagT > 0.2 && res.r.time - tagT < 1.5
   && res.text.includes(wantTxt), { tagT, t: res.r.time, wantTxt, text: res.text });
 check(`best moment: the 20 m tag on ${mid.name}`, res.r.best === `A 20 m tag on ${mid.name}.`, res.r.best);
 check('OPENED names the next match', res.r.opened.length === 1 && res.r.opened[0] === setup.nextName, res.r.opened);
