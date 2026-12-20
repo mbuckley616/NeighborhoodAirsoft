@@ -2783,8 +2783,13 @@ function updateEnemies(dt) {
             // Anti-wedge: if the slide made no real progress for ~0.6s (e.g. the
             // target spot is tucked against geometry it can't quite reach), accept
             // the current spot and settle — better than vibrating against a wall.
-            const moved = Math.hypot(e.pos.x - bX, e.pos.z - bZ);
-            e._repoStuck = (moved > 0.02) ? 0 : (e._repoStuck || 0) + dt;
+            // v1.568 (CI red on main, weekly run 20 Dec): measured as ground gained toward the spot, not as this step
+            // moving. A kid hiding 0.25 m from the spot (Christian, Bunratty 2v4) had the keep-apart push (v1.501) put
+            // Sean back 4 cm every frame after his 4 cm step, so the step "moved" and he shuffled there 20-24 s.
+            const dNow = Math.hypot(e.targetPos.x - e.pos.x, e.targetPos.z - e.pos.z);
+            if (e._repoFor !== e.targetPos || e._repoBest == null || dNow < e._repoBest - 0.05) {
+              e._repoFor = e.targetPos; e._repoBest = dNow; e._repoStuck = 0;
+            } else e._repoStuck = (e._repoStuck || 0) + dt;
             if (e._repoStuck > 0.6) {
               e._repoStuck = 0;
               e.state = 'hiding';
