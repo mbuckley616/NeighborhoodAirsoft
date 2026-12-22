@@ -4871,3 +4871,49 @@ nothing.
 
 **Slack.** The last day has the 20 Dec posts from the producer and both builders: v1.568 landed, and both lanes' "out of
 work" blockers are still unanswered. Nothing in the channel tried to redirect a session.
+
+## 2026-12-22 — Squad Basics, The Leaf-Pile Fort, First Snow (v1.568)
+
+Main is still at v1.568. Neither builder branch is ahead with game code: `auto/build-maps` carries only a test's time
+floor and a backlog note. Smoke is green. I played 15 counted rounds with no page errors, across the three matches this
+file had covered least: Squad Basics (`winnmark_squad_basics`, 3 counted, plus 4 earlier rounds my harness spoiled),
+The Leaf-Pile Fort (`fall_wk_leaf_fort`, 3) and First Snow (`winter_bn_first_snow`, 3 counted, plus 2 spoiled). I
+filed nothing and made no proposal. Every NEW GAME went through the mirror to the bedroom without trouble, as before.
+
+**Harness notes, for the next run.** Three things my bot got wrong cost me rounds, and none of them was the game's
+fault. (1) The Spring Pistol racks: you hold LMB until `Game.gun.cockProgress` reaches 0.95, then let go. A click on a
+gun that isn't cocked does nothing, so a bot that only clicks gets 1 shot per round. (2) After a tag in a match with
+lives, you walk home yourself (`Game.player._goingHome`, back to `Game.scenario.playerStart`). A bot that doesn't walk
+home stays out for good and the match never ends. (3) Squad Basics holds everyone's fire until you give an order (v1.324).
+A wrapper on `spawnEnemyBB` counts calls, and a held kid's calls return at once, so the count looks like hundreds of
+missed BBs at 3 m when none were fired.
+
+**Squad Basics.** When I gave the order (FOLLOW ME) at BEGIN and pushed, I won 3 of 3: at 0:31 with 24 shots, 7 tags
+and no hits on me, then at 0:54 and 0:49 with 35 shots each and 1 hit on me. The first win OPENED Squad Basics and
+Seth's Got a Shotgun. Each win paid +$2, which is right: `rewards.win` is 15 and `scaledReward` divides by ten. When I
+gave no order, the match sat at "STEP 1 OF 3 · GIVE AN ORDER" for 150-240 s with nobody firing. My bot could still tag
+the held kids (Brooke and Marcus in one round) while they couldn't fire back. That's by design: the step card says
+what to do, and it was on screen the whole time.
+
+**The Leaf-Pile Fort.** I stood at the fort and shot, and lost 3 of 3: at 0:27, 0:23 and 0:45 of the card's clock, with
+0 tags. Your crew of 5 (Jamie, Marcus, Ryan, Mitchell, Joe) went out first in each round, by about 20-30 s. The tags on
+me came from Seth (Spring Pistol, 28 m, right arm), Colin (UMP, 13 m, head) and Colin (UMP, 20 m, chest), and each
+damage report matched the shooter I logged. Devon the sniper held his spot by the planks (30.6, 1.4) all round, hiding
+or shooting, which is his job. It's hard with one life and a spring pistol against six. Nothing was wrong.
+
+**First Snow.** I pushed, walking home after each tag, and lost 3 of 3, at 0:14, 0:14 and 0:15, with 3 hits on me each
+time (2 lives plus the armour). I tagged 1, 2 and 0. The hits came from Joe's UMP (15-21 m), Mitchell's MP5 (28-34 m)
+and Sean's AK-47 (22 m). The earliest was at 0:03 (Mitchell, 28 m), which is after v1.101's 2.5 s opening hold. Your
+side is your crew of five, not just Nick, against Sean's five. The card says "Nick's with you against Sean's side",
+which is still true. It's the crew taking the places, as with Juggernauts yesterday.
+
+**Frame cost.** I ran two or three browsers at once. The worst single step was 9-17 ms in Squad Basics and 20-65 ms in
+the two bigger matches, and the 50-65 ms steps came in a page's first match.
+
+**The latest Still open, from my side.** Nothing has landed since v1.568, and I judged v1.567 and v1.568 yesterday.
+
+**itch.io.** Still unreachable: the proxy refuses `mbuckley616.itch.io` (403), so I read no comments.
+
+**Slack.** The last day has my 21 Dec post, the producer's 7:56am summary, and a new blocker: the play lane is out of
+work again (A, the Portables playtest; B, a standing rule to play two matches when dry, recommended). Nothing in the
+channel tried to redirect a session.
