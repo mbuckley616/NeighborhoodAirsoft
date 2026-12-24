@@ -654,6 +654,8 @@ function kidPastLeash(e, slack) {
 // step he held his fire all round under v1.550's hold-only rule; 5-6 m along the step he has a line. Graveyard Shift's
 // Devon, whom v1.550 stopped walking 14 m into the stockroom, stays beside his doorway.
 const DEF_STEP = 6;
+const DEPLOY_CUT_M = 6;      // v1.569: a deploy stopped farther than this (m) from his spot is picked up again ('hiding')
+const DEPLOY_RESUME_S = 4;   // v1.569: ...once he has had nobody in sight this long (s)
 const TO_POST_FIGHT = 8;   // v1.562: a kid walking back to his post fights a foe nearer than this (m) with a line ('deploying')
 const DEF_STEP_OFFS = [3, -3, 6, -6, 0];
 // v1.563 (Found in play, maps builder 14 Dec): a kid who stopped on the way to his post to fight a foe within
@@ -1865,6 +1867,8 @@ function updateEnemies(dt) {
           // and was tagged without a shot (Customer Service: Diego, Eric, Nick out in 'deploying', 0-4 shots)
           const nearOnWay = e._toPost && distToPlayer < TO_POST_FIGHT;
           if (losNow && (patFight || (!e._patGoal && (!e._toPost || nearOnWay) && inFullRange))) {
+            // v1.569: a cautious skirmisher stopped well short of his spot walks on to it once it goes quiet (see 'hiding')
+            e._deployCut = !patFight && !e._toPost && dd > DEPLOY_CUT_M && e.role === 'skirmisher' && e.weapon !== 'sniper' && !Game.scenario.ffa;   // a free-for-all has its own roam (v1.134)
             e.state = 'hiding';
             e.stateTime = 0;
             e.nextStateChange = 0.3 + gameRandom() * 0.3;
@@ -1880,6 +1884,7 @@ function updateEnemies(dt) {
         if (dd < 1.6) {
           // Arrived at fighting position → settle into normal behavior.
           e._toPost = false;   // v1.550
+          e._deployCut = false;   // v1.569
           if (e._patGoal) kidPatienceArrive(e);   // v1.481: the cover he walked out to is his spot now
           e.state = 'hiding';
           e.stateTime = 0;
@@ -1896,7 +1901,7 @@ function updateEnemies(dt) {
         const deploySpeed = 2.6 * (ch.moveSpeed ?? 1.0) * Season.moveMult;   // v1.487 (D.96): deep snow
         // v1.481: walking out of patience, by the kids' route grid (round the houses), not straight at the spot
         // v1.550: a defender back to his post near his base goes by it too (round the stockroom's racking)
-        const fld = e._patF || (e._toPost ? e._postF : null);
+        const fld = e._patF || (e._toPost ? e._postF : null) || (e._deployCut && e._deployF && e._deployFx === dest.x && e._deployFz === dest.z ? e._deployF : null);   // v1.569: a resumed walk too
         const pw = fld ? kidFieldNext(fld, e.pos.x, e.pos.z) : null;
         const sx = pw ? pw.x - e.pos.x : dxd, sz = pw ? pw.z - e.pos.z : dzd, sl = Math.hypot(sx, sz) || 1;
         const stepX = (sx / sl) * deploySpeed * dt;
@@ -1943,6 +1948,7 @@ function updateEnemies(dt) {
         if (e._deployStuck > 1.0) {
           e._deployStuck = 0;
           e._deployBest = null;
+          e._deployCut = false;   // v1.569: wedged, he does not walk back into the wedge
           // v1.550: wedged on the way back to his post, a defender holds where he is (a defender never chases; CI on
           // PR #443: handed to 'advancing', Devon walked out of the stockroom toward you)
           if (e._toPost) { e._toPost = false; e.state = 'hiding'; e.stateTime = 0; e.nextStateChange = 0.4 + gameRandom() * 0.6; break; }
@@ -2025,6 +2031,23 @@ function updateEnemies(dt) {
             break;
           }
           // canEngageNow is true → fall through to the normal peek cycle below.
+        }
+        // v1.569 (Found in play, critic 24 Dec): a cautious skirmisher (not march-eligible) whose walk out to his spot was
+        // cut short by a line ('deploying', `_deployCut`) walks on to it once he has had nobody in sight for
+        // DEPLOY_RESUME_S and nothing is coming at him. After Close's Jamie (aggression 0.4, MP5) saw your crew's Eric
+        // 24 m off at 1.3 s, still in the opening hold, hid by the truck 2 m from his start, 43 m short of the dumpster,
+        // and hid and peeked there for 80-147 s with 4-9 BBs fired (2 rounds in 5); the bored clock waits for his side's
+        // last two, which four lives a kid never reach. A new line on the way stops him again, as the first one did.
+        if (!marchEligible && e._deployCut && !e._hasLOSNow && !e._recentlySpotted && !e._underFire &&
+            (e._unseenTime || 0) > DEPLOY_RESUME_S && !inOpeningHold()) {
+          if (e.pendingBurst) e.pendingBurst.length = 0;
+          // by the kids' route grid, round the car rows (straight at it, Jamie wedged on the lot's middle row and was
+          // handed to 'advancing' 17-33 m short); one field a spot, kept on the kid
+          const dst = e.deployTarget || e.anchorPos;
+          if (!e._deployF || e._deployFx !== dst.x || e._deployFz !== dst.z) { e._deployF = kidFieldTo(dst.x, dst.z); e._deployFx = dst.x; e._deployFz = dst.z; }
+          e.deployDelay = 0; e._deployStuck = 0;
+          e.state = 'deploying'; e.stateTime = 0;
+          break;
         }
 
         // v1.387 (D.81): camping (or fallen back) under heavy fire, he stays down twice as long between peeks

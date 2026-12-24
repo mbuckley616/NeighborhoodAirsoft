@@ -54,5 +54,38 @@ for (const id of ['hollow_big_battle', 'hollow_full_auto_mayhem', 'hollow_night_
   check(`bunratty_team_2v4: ${r.kid}, repositioning to a spot ${r.other} stands 0.25 m from, settles within 1.5 s (was never, while he stood there)`,
     r.left !== null && r.left <= 1.5, r);
 }
+// v1.569 (Found in play, critic 24 Dec): After Close's kid on the dumpster anchor (Jamie, aggression 0.4) saw your crew's
+// Eric 24 m off at 1.3 s, stopped his walk out by the truck, 43 m short, and hid and peeked there for 80-147 s, since a
+// cautious skirmisher never marches. Now a deploy cut short is picked up again once he has had nobody in sight for 4 s.
+// Checked over three rounds of 90 s, the player untaggable at his start: each round he either gets within 8 m of the
+// dumpster (holding his spot there is his card) or, stopped by a fight, never holds one spot alive without a shot for
+// 20 s, as the critic counted it. The old code: 39-86 s idle 44 m from it, 3 rounds of 3.
+{
+  const rounds = [];
+  for (let n = 0; n < 3; n++) {
+    await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
+    await g.scenario('lot_night_4v4');
+    rounds.push(await page.evaluate(() => {
+      const P = Game.player; P.maxHits = 999; P._infected = true;
+      const k = Game.scenario.enemies.find(e => e.team !== 'player' && e.anchorPos && Math.hypot(e.anchorPos.x + 8.5, e.anchorPos.z + 40.5) < 2);
+      const a = k.anchorPos;
+      let shots = 0; const sp = spawnEnemyBB; window.spawnEnemyBB = (e, t) => { if (e === k) shots++; return sp(e, t); };
+      let best = Infinity, idle = 0, worst = 0, mark = [k.pos.x, k.pos.z], seen = 0;
+      try {
+        for (let i = 1; i <= 90 * 60 && Game.mode === 'scenario'; i++) {
+          stepGame(1 / 60);
+          if (k.health > 0) best = Math.min(best, Math.hypot(k.pos.x - a.x, k.pos.z - a.z));
+          if (i % 30) continue;
+          if (k.health > 0 && shots === seen && Math.hypot(k.pos.x - mark[0], k.pos.z - mark[1]) < 1) worst = Math.max(worst, idle += 0.5);
+          else { idle = 0; mark = [k.pos.x, k.pos.z]; seen = shots; }
+        }
+      } finally { window.spawnEnemyBB = sp; }
+      return { kid: k.charId, idle: worst, shots, nearest: +best.toFixed(1) };
+    }));
+  }
+  console.log('  ', JSON.stringify(rounds));
+  check(`lot_night_4v4: the dumpster's kid, his walk out cut short, reaches it (8 m) or fights where he stopped (no 20 s idle), 3 rounds of 3 (was stuck by the truck)`,
+    rounds.every(r => r.nearest <= 8 || r.idle < 20), rounds);
+}
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();
