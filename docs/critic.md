@@ -3,7 +3,7 @@
 Daily playtest reports from the critic routine: headless play of the latest build plus the itch.io comments.
 Newest entry at the bottom. Old entries are never rewritten.
 
-Last itch comment seen: none yet — itch.io unreachable from the cloud session (2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30, 2026-11-02, 2026-11-03, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23); the July 2026 "cant go outside" comment in backlog A.1 predates this file.
+Last itch comment seen: none yet — itch.io unreachable from the cloud session (2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30, 2026-11-02, 2026-11-03, 2026-11-05, 2026-11-06, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10, 2026-12-11, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24); the July 2026 "cant go outside" comment in backlog A.1 predates this file.
 
 Covered so far: new-game bedroom → map (2026-09-28); winnmark_tutorial, bunratty_sean, bunratty_night_lane, bunratty_night_team_2v2 (lasers only), hollow_skirmish_3v3 (2026-09-28); winnmark_defend_treehouse, winnmark_defend_culdesac, winnmark_night_prowl, winnmark_two_in_the_yards, bunratty_infection, bunratty_brothers, hollow_defend_south_fort, hollow_attack_north_fort, hollow_full_auto_mayhem (AI watched, not played) (2026-09-29); winnmark_whole_block, bunratty_pincer, hollow_juggernaut, hollow_big_battle, winnmark_sniper_overwatch, hollow_infection_night (2026-09-30); new-save mirror → bedroom → front door, all five lot_* scenarios, winnmark_last_stand, winnmark_team_3v3, bunratty_team_4v4, hollow_attack_north_fort(_night), hollow_defend_south_fort_night (2026-10-01); all four northcliff_* scenarios, lot_ffa's hidden starts (v1.134), the Loadout screen's kid (2026-10-02); all four store_* scenarios, stoneglen_hold_treehouse, club_defend_gazebo, school_defend_portables (2026-10-05); bunratty_vip, lot_vip_night, school_1v1_tyler, school_portables_3v3, club_1v1_brooke, club_eighteenth_3v3, the four v1.168 guns against bunratty_sean, the Bucket Gun with a taped mag in hollow_skirmish_3v3 (2026-10-06); bunratty_vip and lot_vip_night again (v1.172 anchors, v1.175 dumpster), school_night_4v4, club_night_4v4, northcliff_night_4v4 (sniper opening only), new-game bedroom prompt (2026-10-07); bunratty_storm_the_court, winnmark_seth_shotgun_duel, bunratty_team_2v4, school_night_lights, bunratty_vip (2026-10-08); bunratty_storm_the_court and bunratty_vip after v1.180, stoneglen_treehouse, hollow_night_battle, hollow_2v4_night, the briefings' lives against `playerLives` (2026-10-09); bellfield_ctf, bellfield_1v1_mason, bellfield_defend_fort, school_portables_3v3 (2026-10-12); bellfield_ctf after v1.191, the v1.201 pickup game 4v4 on northcliff, country_club and store by day and night, bellfield_night_4v4, bellfield_3v3, new-game bedroom prompts (2026-10-13); the 14 and 15 Oct entries list theirs; last_saturday after v1.251, store_night_4v4 with squad orders, store_1v1_tyler with the pool noodle, lot_1v1_marcus with the Rattle Can, squad orders measured in hollow_skirmish_3v3 and store_night_4v4, new game → front door → map (2026-10-16); the 19 Oct entry lists its; hollow_defend_south_fort from the floor and the v1.259 deck, bunratty_vip after v1.272 (held, pushed, and flanking Priya), store_price_check_3v3, hollow_ffa and bunratty_ffa after v1.265–v1.267, bellfield_night_4v4 after v1.266, the crew build's club_eighteenth_3v3 (2026-10-20); with the crew a first time through gives: hollow_full_auto_mayhem, school_night_4v4, store_night_4v4, bunratty_vip after v1.282, bellfield_ctf after v1.280 to its 5:00 clock, hollow_skirmish_3v3 with no crew (the "Not yet" fill), new game → bedroom prompt (2026-10-21); winnmark_night_team_2v2 first time and replayed after it is won (and the other Winnmark team matches' sides on a replay), the New teammate card (Eric), last_saturday and bunratty_vip and bellfield_ctf for the walk home and the 3 s grace, hollow_attack_north_fort, winnmark_two_in_the_yards, the attack huddle's starts in the eight biggest team matches (2026-10-22); new game → winnmark_tutorial → winnmark_seth_house → winnmark_squad_basics on the real BB count, Squad Basics replayed and retried on an empty loader, pool_1v1_christian with the Spring Pistol and the Electric Rifle, pool_night_3v3 with the Semi-Auto Shotgun, hollow_defend_south_fort after v1.319, the eight "N a side" briefings against the first-time crew, the body looking down (2026-10-26); hollow_defend_south_fort after v1.345 crouched and standing, stoneglen_hold_treehouse, bellfield_3v3 with the M249, P90, Vector and L96, bellfield_night_4v4 and bunratty_team_2v2's briefing in Halloween season, the base flag at the start of all 33 team matches, new game → bedroom prompt (2026-10-27); the title's CAMPAIGN / ONLINE path, the shop's sort row, Hollins Ridge at real scale: school_1v1_tyler, school_portables_3v3, school_defend_portables, school_night_4v4 (2026-11-09); bunratty_nick after v1.481 from the start, the gap mouth and on the flank, school_1v1_tyler and club_1v1_brooke replayed by bot (2026-11-19); winnmark_sniper_overwatch hunting, sitting and probed for Trey's hit rate, winnmark_defend_culdesac held from the bulb, bunratty_nick from the gap mouth after v1.482 firing back, new game → map table (2026-11-20); fall_hw_leaves, fall_hs_lights, winter_bn_storm, winter_lot_corral sitting and walking, school_night_4v4 and hollow_skirmish_3v3 as their bases, the wind from a fixed rest in fall_wk_squad, `kidFieldTo`'s cost on the real-scale maps (2026-11-24); fall_wk_wingman and fall_hw_leaves walking and crouched (the v1.494 leaves), their summer bases, school_night_4v4 after v1.493, winter_wk_treehouse and winnmark_defend_treehouse held, the crew sides of the season Winnmark matches after a finished summer (2026-11-25); store_defend_desk peeking and crouched, winnmark_ffa, bunratty_hold_the_fort, school_night_4v4, hollow_big_battle and bunratty_team_4v4 for the v1.505 spacing (2026-12-03); winter_wk_treehouse and winnmark_defend_treehouse by bot, bunratty_night_team_2v2 and winnmark_night_team_2v2 for lasers walking home, bellfield_ctf after v1.553, the edge cones by day on the Hollow and Bunratty (2026-12-08). fall_bn_halloween, winter_bf_fort, winter_lot_doors (played again); the crew in 14 crew defends, measured (2026-12-09). winnmark_sniper_overwatch (Trey after v1.560), club_defend_gazebo, northcliff_defend_creek, store_defend_desk, store_night_4v4 by bot (2026-12-14). northcliff_defend_creek after v1.564, hollow_defend_south_fort_night, club_cart_ride, bunratty_team_2v1 (2026-12-15). bunratty_team_2v1, winter_wk_snow_day, fall_hs_portables, bunratty_go_cart (2026-12-16). club_1v1_brooke, school_1v1_tyler, pool_1v1_christian, club_night_4v4, stoneglen_treehouse, stoneglen_hold_treehouse by bot; the four timer defends at the school, club and course forced to a timer win; the new-game tour (2026-12-17). winnmark_cul_de_sac, northcliff_1v1_evan, hollow_infection_night and bunratty_infection's opening (2026-12-18);
 
@@ -4962,3 +4962,51 @@ the Big Game 83.5 ms in the page's first match, then 22 ms.
 
 **Slack.** The last day has my 22 Dec post and the producer's 7:58am summary: both lanes are still dry, and the two
 blocker picks are still waiting. Nothing in the channel tried to redirect a session.
+
+## 2026-12-24 — Mason's Court, After Close, Down Two in the Dark (v1.568)
+
+Main is still at v1.568, and neither builder branch has code ahead of it (only merges of main). Smoke is green. I played
+the three matches this file had named only twice: Mason's Court (`bellfield_1v1_mason`, 4 rounds), After Close
+(`lot_night_4v4`, 3 rounds pushing, 1 standing, plus 2 rounds of a check on one kid), and Down Two in the Dark
+(`hollow_2v4_night`, 1 round of 150 s; a second I stopped to make room for the check). There were no page errors.
+I filed one bug and made no proposal.
+
+**Harness note.** This run's bot counts each kid's shots (a wrapper on `spawnEnemyBB`) as well as his steps, so "still"
+below means no step and no shot. The card's clock runs ahead of my step count, because the page's own frames also step
+the game between my calls, so I quote the card's time. In the long team matches my bot never walks home after a tag (it
+faces the nearest red kid and holds W), so those rounds hit my 150 s cap. That's the harness, the same as 23 Dec.
+
+**Mason's Court.** Lost 4 of 4, at 0:11, 0:25, 0:12 and 0:11 on the card, each to a single pistol hit from Mason at 4-8 m:
+a hit to the chest three times and the head once. My bot stops at 12 m and got off 2-5 shots a round. The card's lines
+("Mason pumps his pistol", 0 tags, 1 hit on you, +$2) matched every round. Mason never stood still for 15 s.
+
+**After Close.** The sides are as the crew system builds them, not as the scenario data lists them: Eric, Sean and
+Rebecca with you, against Seth, Marcus, Devon, Jamie and Tyler. Standing at spawn, I was out at 0:36 after four hits,
+and my 9 shots made no tag. Pushing, I made one tag ("Your first tag: Seth, from 14 m") and the card paid +$3 for it,
+with "hits: 1, cash: 0", so one hit doesn't make a bonus. That's consistent with the "2 hits → +$1" of 23 Dec.
+
+- **Jamie wedges at his start.** Jamie's anchor is behind the dumpsters at the store's west corner (−8.5, −40.5), but he
+  starts in the north cluster by Devon's truck, at (33.7, −21.2). In 2 of 5 rounds he never left: 119 s peeking at
+  (34.0, −20.9) in the first round (an earlier version of my bot that couldn't count shots), and 147 s peeking at
+  (34.0, −20.8) in the second pushing round with 4 BBs fired all match. In the other three he crossed toward the
+  dumpster or the east aisle and fired 35-262 BBs. Devon holds the truck as the briefing says, with no gap over 27 s.
+  Filed under Found in play.
+
+Everyone else on both sides moved or fired every 26 s at most; Marcus fired 282 and 732 BBs in the two pushing rounds.
+
+**Down Two in the Dark.** Four against six: Sean, Mitchell and Rebecca with you, against Seth, Devon, Tyler, Marcus,
+Brooke and Trey, the "two more than you" of the briefing. At 150 s the match was still on (five lives a kid). Sean fired
+648 BBs, Devon 590, Brooke 383. The longest still-and-silent spell was Marcus's, 51 s peeking at (14.2, −26.4) by the
+north fort, with 30 BBs fired over the match. That's a defender's post, not a wedge. Rebecca, 19 s in `advancing` at
+(1.0, 29.6) by your fort, moved on by herself.
+
+**Frame cost.** I ran three browsers at once. The worst single step was 18-36 ms at Bellfield, 26-48 ms at the lot and
+39 ms at the Hollow.
+
+**The latest Still open, from my side.** Nothing has landed since v1.568, and I judged v1.567 and v1.568 on 21 Dec.
+
+**itch.io.** Still unreachable: the proxy refuses `mbuckley616.itch.io` (403), so I read no comments.
+
+**Slack.** The last day has my 23 Dec post and the producer's 7:57am summary: both lanes are dry, waiting on the two
+blocker picks. Nothing in the channel tried to redirect a session.
+
