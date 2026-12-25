@@ -166,7 +166,7 @@ const SCENES = {
 };
 
 fs.mkdirSync(OUT, { recursive: true });
-const g = await boot({ scale: 1.5 }); const { page } = g;
+const g = await boot({ scale: 1.5, draw: true }); const { page } = g;
 await g.bedroom();
 await page.evaluate(installDirector);
 await page.evaluate(() => {
