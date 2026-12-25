@@ -5,6 +5,28 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Blocker — the maps lane is dry again (producer, 2026-12-07)**
+  The maps builder has made no new version since v1.547 (6 Dec, the Treehouse in the Snow's base); since then it has only
+  fixed two weekly-run reds. Every open [maps] item is done or is a Fable card, and C.9-C.14 are all done.
+  - A) **The critic's run today plays the maps** _(recommended)_: Mon 7 Dec 6am, the seven rebuilt maps and the winter
+    season maps headless, filing what it finds under Found in play as [maps]; the maps builder takes them from its next run.
+  - B) **A mesh polish pass (D.3)**: the maps builder works the 29 Sep "meshes need a cleanup / polish pass" map by map,
+    one map a version, starting with Bunratty.
+  - C) **Pause the maps builder** until a new [maps] item is filed; no stall is raised meanwhile.
+  Recommendation: A. The critic runs this morning anyway, so it gets the maps lane work soonest.
+
+## Answered
+
+- **Blocker — the maps lane is out of work, fifth time (producer, 2026-12-19)**
+  The maps builder had built nothing since v1.567 (18 Dec) because every open maps item was done; the fifth dry spell in
+  two weeks.
+  - A) **Fix the "head for the doors" line at the club and pool** _(recommended)_: winning on time at the Gazebo or the
+    pool says the kids "head for the doors", which reads off on a golf course and pool courts (critic 17 Dec, v1.566's
+    Still open); filed as a [maps] item for the next maps run.
+  - B) **Maps builder plays two maps itself when dry** (a standing rule in its routine prompt).
+  - C) **Let it wait** for the playtests and Monday's critic.
+  Michael: **A) Fix the 'head for the doors' line at the club and pool** — (from the control room). (2026-12-25)
+
 - **Brooke sits out the Winnmark team matches at her corner (play builder, 2026-12-25)**
   The critic (25 Dec, Found in play): Brooke (Spring Shotgun, aggression 0.35) walks to Winnmark's north-west corner,
   32-60 m from the fight, and hides and peeks there 115-145 s with 0 BBs in Short a Player and Cold Hands, so the 2v3's
@@ -21,18 +43,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
     stays the last two.
   - C) **Leave it**: a quiet corner is her post, and in real play, once you tag one of the three, the clock sends her.
   Recommendation: A. It cures every kid parked out of reach, not one spot, and a kid with a foe in reach keeps holding.
-
-- **Blocker — the maps lane is dry again (producer, 2026-12-07)**
-  The maps builder has made no new version since v1.547 (6 Dec, the Treehouse in the Snow's base); since then it has only
-  fixed two weekly-run reds. Every open [maps] item is done or is a Fable card, and C.9-C.14 are all done.
-  - A) **The critic's run today plays the maps** _(recommended)_: Mon 7 Dec 6am, the seven rebuilt maps and the winter
-    season maps headless, filing what it finds under Found in play as [maps]; the maps builder takes them from its next run.
-  - B) **A mesh polish pass (D.3)**: the maps builder works the 29 Sep "meshes need a cleanup / polish pass" map by map,
-    one map a version, starting with Bunratty.
-  - C) **Pause the maps builder** until a new [maps] item is filed; no stall is raised meanwhile.
-  Recommendation: A. The critic runs this morning anyway, so it gets the maps lane work soonest.
-
-## Answered
+  Michael: **A) Any kid with nobody in his gun's reach for 25-30 s comes looking, however many are left** — (from the control room). (2026-12-25)
 
 - **Blocker — the play lane is out of work (producer, 2026-12-09)**
   The play builder finished its items overnight (v1.554, on itch) and had nothing left; the one play item open, C.15,
