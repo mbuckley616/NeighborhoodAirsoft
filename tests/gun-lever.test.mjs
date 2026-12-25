@@ -16,7 +16,7 @@ const sh = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Lever Gun BBs (12)') };
+  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Lever Gun Mag (12)') };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const sp = gt => { const s = getGunSpec(gt); return { v: s.muzzleVelocity, base: s.baseSpread, straight: s.curveOnsetDistance, cock: s.cockTime, walk: s.playerSpeedMult, type: s.cockType, mode: s.fireMode, electric: !!s.electric, w: GUN_WEIGHT[gt], cap: getMaxAmmoForGun(gt) }; };
   out.l = sp('lever'); out.ar = sp('ar'); out.sniper = sp('sniper'); out.famas = sp('famas');

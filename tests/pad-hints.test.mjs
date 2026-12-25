@@ -142,9 +142,9 @@ check('step 2 says LT, not Right-Mouse', /Hold LT/.test(t2) && !/Mouse/.test(t2)
 const t3 = await page.evaluate(() => { Tutorial.step = 2; Tutorial._renderStep(); return document.getElementById('tutInstr').textContent; });
 check('step 3 says Pull RT', /Pull RT/.test(t3), t3);
 const t5 = await page.evaluate(() => { Tutorial.step = 4; Tutorial._renderStep(); return document.getElementById('tutInstr').textContent; });
-check('step 5 says X to reload', /Press X to reload/.test(t5), t5);
+check('step 5 says RB, RT and X', /pick it with RB, then hold RT\..*Press X to finish/.test(t5), t5);
 await page.mouse.move(300, 300); await page.mouse.move(360, 340);
-check('a mouse move puts the step back on the keys', /Press R to reload/.test(await step()));
+check('a mouse move puts the step back on the keys', /press its number, then hold Left-Mouse\..*Press R to finish/.test(await step()));
 
 check('no page errors', g.errs.length === 0, g.errs);
 await g.close();

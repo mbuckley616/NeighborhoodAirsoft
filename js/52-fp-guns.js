@@ -123,6 +123,7 @@ function buildFPGun() {
   // Magazine baseplate (slight protrusion at bottom of grip)
   const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.010, 0.056), accentMat);
   magBase.position.set(0, -0.047, 0);
+  magBase.userData.magPiece = true;
   grip.add(magBase);
 
   // === Default (hipfire) pose ===
@@ -306,14 +307,13 @@ function buildFPSpas() {
 // === FP ASSAULT RIFLE (M4-style with charging handle) ===
 // v1.328 (backlog D.63, batch 1): the Semi-Auto Shotgun, a Benelli-style tactical shotgun on the spring shotgun's
 // receiver, barrel, tube and bead: a smooth fixed forend in place of the ribbed pump, a pistol grip behind the trigger
-// guard and a straight stock in place of the wrist and the sporting stock, a side saddle of four red shells on the
-// left, a ghost-ring rear sight round the bead's line, and a charging handle on the right (what racks a new mag).
+// guard and a straight stock in place of the wrist and the sporting stock, a ghost-ring rear
+// sight round the bead's line, and a charging handle on the right (what racks a new mag). v1.570: the side saddle of red
+// shells came off its left (Michael, 23 Dec: "Some of the images I see appear to show shotgun shells? We don't need that").
 function buildFPSemiShotgun() {
   const group = buildFPShotgun();
   const black = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.6, metalness: 0.15 });
   const olive = new THREE.MeshStandardMaterial({ color: 0x4b5226, roughness: 0.75 });
-  const red = new THREE.MeshStandardMaterial({ color: 0xb0261c, roughness: 0.5 });
-  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.7 });
   const add = (geo, mat, x, y, z, rx = 0, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; parent.add(m); return m; };
   // the forend: the pump's ribs come off and it is olive and smooth
   const fore = group.userData.cockingParts[0];
@@ -325,12 +325,6 @@ function buildFPSemiShotgun() {
   add(new THREE.BoxGeometry(0.036, 0.048, 0.120), olive, 0, 0.022, 0.078).name = 'stock';
   add(new THREE.BoxGeometry(0.038, 0.075, 0.010), black, 0, 0.012, 0.142);
   add(new THREE.BoxGeometry(0.034, 0.030, 0.050), olive, 0, -0.012, 0.115);   // the stock's toe, down to the pad
-  // the side saddle: a plate on the left of the receiver with four shells standing in it
-  add(new THREE.BoxGeometry(0.006, 0.036, 0.070), black, -0.026, 0.020, -0.060);
-  for (let i = 0; i < 4; i++) {
-    add(new THREE.CylinderGeometry(0.0065, 0.0065, 0.040, 8), red, -0.0325, 0.018, -0.084 + i * 0.016);
-    add(new THREE.CylinderGeometry(0.0068, 0.0068, 0.008, 8), brass, -0.0325, -0.005, -0.084 + i * 0.016);
-  }
   // the sights: the bead gives way to a front post on the barrel (its tip at y 0.068), and a ghost ring at the back of
   // the rail stands round the same line, so aimed the post sits in the ring
   const bead = []; group.traverse(o => { if (o.isMesh && o.geometry.type === 'SphereGeometry' && Math.abs(o.position.z + 0.31) < 1e-6) bead.push(o); });
@@ -356,7 +350,7 @@ function buildFPSemiShotgun() {
 }
 
 // v1.439 (backlog D.85, batch 7): the Drum Shotgun, the Semi-Auto Shotgun's receiver, sights, grip and charging handle in
-// black, the side saddle gone, and a fat black drum under the receiver ahead of the grip, its wind-up key on the left
+// black, and a fat black drum under the receiver ahead of the grip, its wind-up key on the left
 // face and a clear window on the right with BBs behind it; the forend olive ahead of the drum.
 function buildFPDrumShotgun() {
   const group = buildFPSemiShotgun();
@@ -364,20 +358,19 @@ function buildFPDrumShotgun() {
   const steel = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.35, metalness: 0.6 });
   const clear = new THREE.MeshStandardMaterial({ color: 0xdfe6ea, roughness: 0.2, transparent: true, opacity: 0.55 });
   const bbMat = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 });
-  // the saddle and its shells come off the left of the receiver
-  for (const o of [...group.children]) if (o.isMesh && o.position.x < -0.024 && o.position.z > -0.1 && o.position.z < -0.03) group.remove(o);
   for (const n of ['grip', 'stock']) { const o = group.getObjectByName(n); if (o) o.material = black; }
   const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.044, 18), black);
   drum.rotation.z = Math.PI / 2; drum.position.set(0, -0.058, -0.075); drum.name = 'drum'; group.add(drum);
+  drum.userData.magPiece = true;   // v1.570: magPiece marks what comes off with the mag in a swap (buildFpMagRig)
   const neck = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.020, 0.040), black);
-  neck.position.set(0, -0.006, -0.075); neck.name = 'drumNeck'; group.add(neck);
+  neck.position.set(0, -0.006, -0.075); neck.name = 'drumNeck'; group.add(neck); neck.userData.magPiece = true;
   const key = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.026, 0.008), steel);
-  key.position.set(-0.026, -0.058, -0.075); key.name = 'drumKey'; group.add(key);
+  key.position.set(-0.026, -0.058, -0.075); key.name = 'drumKey'; group.add(key); key.userData.magPiece = true;
   const win = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.003, 14), clear);
-  win.rotation.z = Math.PI / 2; win.position.set(0.0235, -0.058, -0.075); win.name = 'drumWindow'; group.add(win);
+  win.rotation.z = Math.PI / 2; win.position.set(0.0235, -0.058, -0.075); win.name = 'drumWindow'; group.add(win); win.userData.magPiece = true;
   for (let i = 0; i < 5; i++) {
     const a = i / 5 * Math.PI * 2, bb = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 5), bbMat);
-    bb.position.set(0.019, -0.058 + Math.sin(a) * 0.018, -0.075 + Math.cos(a) * 0.018); group.add(bb);
+    bb.position.set(0.019, -0.058 + Math.sin(a) * 0.018, -0.075 + Math.cos(a) * 0.018); group.add(bb); bb.userData.magPiece = true;
   }
   group.userData.gunType = 'drumshotgun';
   return group;
@@ -648,7 +641,8 @@ function buildFPElectricPistol() {
   // battery cap: a black plate under the grip, taller than the spring pistol's baseplate, with a charge light
   const grip = group.getObjectByName('grip');
   add(new THREE.BoxGeometry(0.042, 0.016, 0.056), black, 0, -0.052, 0, grip).name = 'battery';
-  add(new THREE.BoxGeometry(0.006, 0.004, 0.004), green, 0, -0.050, 0.0285, grip);
+  grip.children[grip.children.length - 1].userData.magPiece = true;
+  add(new THREE.BoxGeometry(0.006, 0.004, 0.004), green, 0, -0.050, 0.0285, grip).userData.magPiece = true;
   // the front sight is the post at the slide's end
   group.traverse(o => { if (o.isMesh && Math.abs(o.position.z + 0.17) < 1e-6 && Math.abs(o.position.y - 0.067) < 1e-6) o.userData.frontSight = true; });
   group.userData.gunType = 'epistol';
@@ -666,7 +660,9 @@ function buildFPAutoPistol() {
   const grip = group.getObjectByName('grip');
   // the long mag: a black stick out of the grip's foot and its baseplate
   add(new THREE.BoxGeometry(0.026, 0.075, 0.040), black, 0, -0.085, 0.002, grip).name = 'longMag';
+  grip.children[grip.children.length - 1].userData.magPiece = true;
   add(new THREE.BoxGeometry(0.032, 0.008, 0.046), steel, 0, -0.124, 0.002, grip).name = 'magBase';
+  grip.children[grip.children.length - 1].userData.magPiece = true;
   // the selector on the left over the grip, and its AUTO dot
   add(new THREE.BoxGeometry(0.004, 0.010, 0.022), black, -0.021, 0.010, -0.005).name = 'selector';
   add(new THREE.BoxGeometry(0.002, 0.004, 0.004), orange, -0.0235, 0.012, -0.013);
@@ -704,7 +700,9 @@ function buildFPGasPistol() {
   add(new THREE.BoxGeometry(0.010, 0.016, 0.008), black, 0, 0.040, 0.031).name = 'hammer';
   // the gas mag's baseplate with its brass fill valve
   add(new THREE.BoxGeometry(0.042, 0.012, 0.056), black, 0, -0.050, 0, grip).name = 'gasMag';
+  grip.children[grip.children.length - 1].userData.magPiece = true;
   add(new THREE.CylinderGeometry(0.004, 0.004, 0.004, 8), brass, 0, -0.0575, 0.008, grip).name = 'gasValve';
+  grip.children[grip.children.length - 1].userData.magPiece = true;
   // the front sight is the post at the slide's end
   group.traverse(o => { if (o.isMesh && Math.abs(o.position.z + 0.17) < 1e-6 && Math.abs(o.position.y - 0.067) < 1e-6) o.userData.frontSight = true; });
   group.userData.blowback = true;
@@ -1160,7 +1158,7 @@ function buildFPThompson() {
   drum.rotation.z = Math.PI / 2;
   for (const sx of [-0.0165, 0.0165]) {                                                     // the winding key's hub on each face
     const hub = add(new THREE.CylinderGeometry(0.012, 0.012, 0.004, 12), bluedMat, sx, -0.062, -0.070);
-    hub.rotation.z = Math.PI / 2;
+    hub.rotation.z = Math.PI / 2; hub.userData.magPiece = true;
   }
   add(new THREE.BoxGeometry(0.026, 0.068, 0.032), woodMat, 0, -0.064, 0.055, 'grip').rotation.x = -0.25;   // the pistol grip
   add(new THREE.BoxGeometry(0.006, 0.014, 0.005), darkMat, 0, -0.042, 0.010, 'trigger').rotation.x = 0.2;
@@ -1213,7 +1211,7 @@ function buildFPG36() {
   // the clear mag, raked a little forward, with the BBs showing inside it
   const mag = add(new THREE.BoxGeometry(0.024, 0.115, 0.042), clearMat, 0, -0.088, -0.095, 'mag');
   mag.rotation.x = 0.18;
-  for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(0.0055, 6, 5), bbMat, 0, -0.050 - i * 0.022, -0.090 - i * 0.004);
+  for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(0.0055, 6, 5), bbMat, 0, -0.050 - i * 0.022, -0.090 - i * 0.004).userData.magPiece = true;
   add(new THREE.BoxGeometry(0.030, 0.064, 0.030), bodyMat, 0, -0.068, 0.035).rotation.x = -0.25;   // the pistol grip
   add(new THREE.BoxGeometry(0.006, 0.014, 0.005), steelMat, 0, -0.040, -0.010, 'trigger').rotation.x = 0.2;
   add(new THREE.BoxGeometry(0.010, 0.006, 0.07), bodyMat, 0, -0.052, -0.012);             // the trigger guard
@@ -1269,7 +1267,7 @@ function buildFPAUG() {
   add(new THREE.BoxGeometry(0.006, 0.014, 0.005), steelMat, 0, -0.052, -0.065, 'trigger').rotation.x = 0.2;
   const mag = add(new THREE.BoxGeometry(0.024, 0.11, 0.040), clearMat, 0, -0.092, 0.07, 'mag');
   mag.rotation.x = 0.12;
-  for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(0.0055, 6, 5), bbMat, 0, -0.056 - i * 0.022, 0.072 + i * 0.003);
+  for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(0.0055, 6, 5), bbMat, 0, -0.056 - i * 0.022, 0.072 + i * 0.003).userData.magPiece = true;
   // the folding foregrip under the shroud, and the guard from it back to the grip
   add(new THREE.BoxGeometry(0.024, 0.055, 0.024), bodyMat, 0, -0.052, -0.19);
   add(new THREE.BoxGeometry(0.010, 0.006, 0.14), bodyMat, 0, -0.082, -0.11);
@@ -1318,7 +1316,8 @@ function buildFPM4() {
   add(new THREE.BoxGeometry(0.030, 0.030, 0.040), bodyMat, 0, -0.050, -0.085);
   const mag = add(new THREE.BoxGeometry(0.022, 0.110, 0.034), matteMat, 0, -0.090, -0.085, 'mag');
   mag.rotation.x = 0.22;
-  add(new THREE.BoxGeometry(0.022, 0.050, 0.034), matteMat, 0, -0.1625, -0.106).rotation.x = 0.45;
+  const magLow = add(new THREE.BoxGeometry(0.022, 0.050, 0.034), matteMat, 0, -0.1625, -0.106);
+  magLow.rotation.x = 0.45; magLow.userData.magPiece = true;
   add(new THREE.BoxGeometry(0.030, 0.064, 0.030), bodyMat, 0, -0.066, 0.035).rotation.x = -0.25;   // the pistol grip
   add(new THREE.BoxGeometry(0.006, 0.014, 0.005), steelMat, 0, -0.044, -0.005, 'trigger').rotation.x = 0.2;
   add(new THREE.BoxGeometry(0.010, 0.006, 0.06), bodyMat, 0, -0.056, -0.005);              // the trigger guard
@@ -1538,7 +1537,7 @@ function buildFPM249() {
   }
   // the box of BBs under the left of the receiver, its lid and the short belt up into the feed
   add(new THREE.BoxGeometry(0.052, 0.090, 0.082), olive, -0.012, -0.060, -0.085, 'mag');
-  add(new THREE.BoxGeometry(0.054, 0.006, 0.084), black, -0.012, -0.016, -0.085);
+  add(new THREE.BoxGeometry(0.054, 0.006, 0.084), black, -0.012, -0.016, -0.085).userData.magPiece = true;
   for (let i = 0; i < 3; i++) add(new THREE.CylinderGeometry(0.003, 0.003, 0.010, 6), brass, -0.027, 0.000 + i * 0.008, -0.085).rotation.z = Math.PI / 2;
   add(new THREE.BoxGeometry(0.004, 0.024, 0.014), black, -0.025, 0.006, -0.085);   // the feed port's lip
   // the pistol grip, the trigger guard and trigger
@@ -1618,7 +1617,7 @@ function buildFPM60() {
   // the box becomes a green ammo can, with its latch, and a longer belt of brass up into the feed
   const box = group.getObjectByName('mag');
   if (box) { box.material = can; box.scale.set(1.05, 1.12, 1.2); }
-  add(new THREE.BoxGeometry(0.004, 0.020, 0.030), steel, -0.040, -0.040, -0.085);   // the can's latch
+  add(new THREE.BoxGeometry(0.004, 0.020, 0.030), steel, -0.040, -0.040, -0.085).userData.magPiece = true;   // the can's latch
   for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(0.003, 0.003, 0.010, 6), brass, -0.027, -0.010 + i * 0.006, -0.105 + i * 0.010).rotation.z = Math.PI / 2;
   // the M60's deeper sloped butt in place of the M249's stock, no longer (it would fill the aimed view)
   const stock = group.getObjectByName('stock'); if (stock) stock.material = park;
@@ -1639,9 +1638,9 @@ function buildFPRPK() {
   const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.036, 20), black);
   drum.rotation.z = Math.PI / 2; drum.position.set(0, -0.078, -0.085); drum.name = 'mag'; group.add(drum);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.040, 12), steel);
-  hub.rotation.z = Math.PI / 2; hub.position.copy(drum.position); group.add(hub);
+  hub.rotation.z = Math.PI / 2; hub.position.copy(drum.position); group.add(hub); hub.userData.magPiece = true;
   const neck = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.030, 0.040), black);
-  neck.position.set(0, -0.025, -0.075); group.add(neck);                                     // the drum's feed into the receiver
+  neck.position.set(0, -0.025, -0.075); group.add(neck); neck.userData.magPiece = true;                                     // the drum's feed into the receiver
   // the barrel on past the AK's muzzle, the tip moved to its end
   tube(0.009, 0.10, steel, 0, 0.025, -0.44);   // from inside the AK's muzzle to the tip
   group.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xff7a1a) o.position.z = -0.50; });
@@ -1816,6 +1815,7 @@ function buildFPUMP() {
   const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.038), steelMat);
   magBase.position.set(0, -0.094, 0);
   magHolder.add(magBase);
+  magHolder.userData.magPiece = true;
   group.add(magHolder);
   const magwell = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.016, 0.042), polyMat);
   magwell.position.set(0, -0.019, -0.048);
@@ -1910,9 +1910,11 @@ function buildFPMAC10() {
   // protruding from the grip well in the middle).
   const mag = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.11, 0.03), matteMat);
   mag.position.set(0, -0.075, -0.02);
+  mag.userData.magPiece = true;
   group.add(mag);
   const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.01, 0.034), steelMat);
   magBase.position.set(0, -0.135, -0.02);
+  magBase.userData.magPiece = true;
   group.add(magBase);
 
   // The grip wraps the mag well
@@ -2078,6 +2080,7 @@ function buildFPSixShooter() {
   cyl.rotation.x = Math.PI / 2;           // its axis along the barrel; rotation.y then turns it about that axis
   cyl.position.set(0, 0.024, -0.045);
   cyl.userData.cockSpin = Math.PI / 3;
+  cyl.userData.magPiece = true;   // v1.570: a revolver's spare is its whole cylinder (the CO2 revolvers are built on this one)
   group.add(cyl);
   _fpPart(group, new THREE.CylinderGeometry(0.009, 0.009, 0.13, 10), silver, 0, 0.036, -0.135, Math.PI / 2);   // barrel
   _fpPart(group, new THREE.CylinderGeometry(0.0045, 0.0045, 0.1, 8), silver, 0, 0.022, -0.12, Math.PI / 2);   // ejector rod
@@ -2691,6 +2694,7 @@ function getOrBuildFPGun(gunType) {
   else if (gunType === 'm14')     mesh = buildFPM14();           // v1.404
   else mesh = buildFPGun();   // fallback
   attachFpHands(mesh, gunType);   // v1.219 (D.30): your hands on it
+  buildFpMagRig(mesh, gunType);   // v1.570: its mag, and the hand that swaps it
   mesh.visible = false;
   fpGuns[gunType] = mesh;
   return mesh;
@@ -2861,7 +2865,9 @@ function addFpForearm(parent, root, hand, elbowCam) {
   dir.normalize();
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);   // -Y runs wrist to elbow
   const M2 = fpHandMats();
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.034, len, 8), M2.skin);
+  // v1.570: dressed as it is built; syncFpHandLook only re-dresses when the look changes, so an arm built after it stayed bare in a hoodie
+  const sleeved = !!M2.key && M2.key.split('|')[1] !== 'bare';
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.034, len, 8), sleeved ? M2.sleeve : M2.skin);
   arm.quaternion.copy(q);
   arm.position.copy(wrist).addScaledVector(dir, len / 2);
   arm.userData.fpHand = true;
@@ -2932,7 +2938,7 @@ function updateFpHands(group, gunType) {
     for (const o of H.under) o.visible = onPart;
   }
   const hoodie = FP_HAND_MATS.key.split('|')[1] !== 'bare';   // a cuff only in sleeves (a hoodie, or v1.498 a fall or winter match), only on a hand that shows
-  for (const hand of [H.r, H.l, H.under]) if (hand && hand.length) hand[2].visible = hoodie && hand[0].visible;
+  for (const hand of [H.r, H.l, H.under, H.mag]) if (hand && hand.length) hand[2].visible = hoodie && hand[0].visible;
 }
 // The speed loader and the spare mag are held in the right hand: round the loader's tube (along its Z), or round
 // the mag's body.
@@ -2941,6 +2947,12 @@ function attachFpItemHand(group, kind) {
   if (kind === 'loader') {
     h = buildFpSupportHand(0.025, 0.025);
     h.position.set(0, 0, 0.025);
+    // v1.570: the thumb along the top to the plunger's button; it goes down with it
+    const th = new THREE.Group();
+    _fpHandBox(th, 0.017, 0.014, 0.085, 0.008, 0.032, 0.095);
+    _fpHandBox(th, 0.018, 0.030, 0.012, 0.006, 0.022, 0.1525);
+    group.add(th);
+    group.userData.thumb = th;
   } else {
     h = buildFpGripHand(0.02, 0.025, 1);
     h.position.set(0, -0.025, 0);
@@ -2949,4 +2961,184 @@ function attachFpItemHand(group, kind) {
   const f = addFpForearm(group, group, h, FP_ELBOW_R);
   group.userData.fpHands = { r: [h, f.arm, f.cuff], l: [], under: null };
   syncFpHandLook();
+}
+
+// =====================================================================
+// v1.570 (itch.io, splooby: "HOW ... DO I RELOAD, I HAVE SPARE MAGS IN MY INVENTORY"; Michael, 23 Dec: "having an
+// animation to actually detach and load the new mag to the gun would be great"): THE MAG SWAP, SEEN. The gun comes up
+// and cants over, the off hand lets go of it, takes hold of the mag, pulls it out and down off the screen, and comes back
+// up with the fresh one. Each gun's own mag moves: the mesh named 'mag', or the pieces its builder marked
+// `userData.magPiece`. The pistols carry theirs in the grip (FP_GRIP_MAG). A gun
+// with none on its model takes the one plain black box mag up through its belly (FP_BELLY_MAG): airsoft mags are all much
+// alike, they hold the same BBs (Michael, 23 Dec, with a photo of a shotgun's), so there are no shells, tins or bottles. Those
+// two are drawn only while they are out. A revolver's cylinder is its mag. Built once per gun with its hands; at rest
+// nothing of it shows, and the mag's pieces sit in a group at the origin, so the gun is where it was.
+// =====================================================================
+const FP_BELLY_MAG = {   // [its floor's height, flush with the gun's belly; its middle, front to back] (gun space)
+  shotgun: [-0.009, -0.086], semishotgun: [-0.009, -0.086], spas: [-0.009, -0.086], ksg: [-0.009, -0.086], thunder: [-0.011, -0.100],
+  double: [-0.009, -0.090], sniper: [-0.014, -0.048], lever: [-0.014, -0.050], breakbarrel: [-0.008, -0.055], bucket: [-0.027, -0.105],
+};
+const FP_REVOLVERS = ['sixshooter', 'magnum', 'snubnose', 'longrev'];
+function buildFpBoxMag() {
+  const black = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.55, metalness: 0.1 }), dark = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.8 });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.050, 0.044), black);
+  const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.userData.fpItem = true; box.add(o); };
+  add(new THREE.BoxGeometry(0.027, 0.040, 0.024), black, 0, -0.004, 0);         // the raised panel down both sides
+  add(new THREE.BoxGeometry(0.029, 0.006, 0.014), dark, 0, 0.004, 0);           // the pad you push it home with
+  add(new THREE.BoxGeometry(0.010, 0.007, 0.010), dark, 0, 0.028, -0.014);      // the feed lip, a BB at it
+  add(new THREE.SphereGeometry(0.0036, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff0a8, roughness: 0.4 }), 0, 0.0325, -0.014);
+  return box;
+}
+// How the gun is held while its mag is changed, added to the hip pose: up toward the middle, muzzle high, canted so the
+// well faces you
+const FP_SWAP_LIFT = { x: -0.065, y: 0.115, z: -0.05, rx: 0.30, rz: -0.45 };
+function liftForMagSwap(group, k) {
+  const L = FP_SWAP_LIFT;
+  group.position.x += L.x * k; group.position.y += L.y * k; group.position.z += L.z * k;
+  group.rotation.x += L.rx * k; group.rotation.z += L.rz * k;
+}
+const FP_GRIP_MAG = ['pistol', 'epistol', 'gaspistol', 'autopistol', 'boltpistol', 'derringer'];   // the mag is up inside the grip
+const FP_ELBOW_SWAP = [-0.24, -0.60, -0.10];
+const FP_MAG_ROCK = { ak47: 0.45, mp5: 0.3 };   // rad it rocks forward on its front lip as it comes out
+function buildFpMagRig(group, gunType) {
+  if (group.userData.magRig || !group.userData.fpHands) return;
+  const node = new THREE.Group(), handNode = new THREE.Group();
+  node.name = 'magNode'; handNode.name = 'magHand';
+  const rig = { node, handNode, pivot: new THREE.Vector3(), dir: new THREE.Vector3(0, -1, 0), far: new THREE.Vector3(-0.10, -0.40, 0.06),
+    rock: FP_MAG_ROCK[gunType] || 0.12, stick: null, kind: FP_REVOLVERS.includes(gunType) ? 'cylinder' : 'mag', off: [] };
+  let hand;
+  const pieces = [];
+  group.traverse(o => { if ((o.userData.magPiece || o.name === 'mag') && !pieces.some(p => { for (let q = o.parent; q; q = q.parent) if (q === p) return true; return false; })) pieces.push(o); });
+  const belly = FP_BELLY_MAG[gunType], inGrip = !!belly || FP_GRIP_MAG.includes(gunType);
+  if (!pieces.length && !inGrip) return;   // the clear guns with no spare mag to buy
+  const spec = FP_HANDS[gunType].r, parent = pieces.length ? pieces[0].parent : group;
+  parent.add(node); parent.add(handNode);
+  for (const p of pieces) if (p.parent === parent) node.add(p);
+  if (inGrip) {
+    // the stick up inside the grip (the receiver), drawn only while it is out
+    const s = belly ? buildFpBoxMag() : new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.085, 0.036), new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.5, metalness: 0.2 }));
+    if (belly) s.position.set(0, belly[0] + 0.025, belly[1]);
+    else if (parent === group) { s.position.set(spec.c[0], spec.c[1], spec.c[2]); s.rotation.x = spec.rx; }   // the Bolt Pistol's wooden grip is its own mesh
+    s.name = 'gripMag'; s.visible = false;
+    node.add(s); rig.stick = s;
+  }
+  // how it lies: along its own axis, its box in the parent's space
+  const lead = rig.stick || pieces.find(p => p.name === 'mag') || pieces[0], rx = !lead.geometry || lead.geometry.type === 'CylinderGeometry' ? 0 : lead.rotation.x;
+  const box = new THREE.Box3(), M = new THREE.Matrix4();
+  node.updateMatrixWorld(true); M.copy(node.matrixWorld).invert();
+  node.traverse(o => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    box.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld))); });
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const overTop = gunType === 'p90';   // its mag lies along the top: it lifts off, then goes down past the gun's left
+  rig.dir.set(0, overTop ? 1 : -Math.cos(rx), overTop ? 0.25 : -Math.sin(rx));
+  if (overTop) { rig.far.set(-0.34, -0.62, 0.10); rig.rock = -0.25; }
+  rig.pivot.set(c.x, overTop ? box.min.y : box.max.y, c.z);
+  if (rig.kind === 'cylinder') {   // a revolver's: out to the left, in the fingertips
+    rig.dir.set(-1, -0.2, 0).normalize(); rig.rock = 0; rig.pivot.copy(c);
+    hand = buildFpGripHand(0.013, 0.013, -1);
+    hand.position.copy(c).addScaledVector(rig.dir, 0.058); hand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), rig.dir.clone().negate());
+  } else if (overTop || sz.z > 0.07) {   // a drum, a box or the P90's: the palm under it (over it), the fingers up its side
+    hand = buildFpSupportHand(Math.min(sz.x / 2, 0.034), 0.02);
+    hand.position.set(c.x, overTop ? box.max.y - 0.02 : box.min.y + 0.02, c.z);
+    if (overTop) hand.rotation.z = Math.PI;
+  } else {                        // a stick: the hand round its lower half
+    hand = buildFpGripHand(sz.x / 2, Math.min(sz.z / 2, 0.022), -1);
+    hand.position.copy(c).addScaledVector(rig.dir, Math.max(0, Math.min(0.03, sz.y / 2 - 0.035)) + (inGrip ? 0.045 : 0));
+    hand.rotation.x = rx;
+  }
+  handNode.add(hand);
+  liftForMagSwap(group, 1);   // the elbow is low on the left as the gun is held for the swap
+  const f = addFpForearm(handNode, group, hand, FP_ELBOW_SWAP);
+  liftForMagSwap(group, -1);
+  handNode.visible = false;
+  const H = group.userData.fpHands;
+  H.mag = [hand, f.arm, f.cuff];
+  // the off hand's pieces, where they are at rest: it drops away while the other work is done
+  for (const o of [...H.l, ...(H.under || [])]) rig.off.push([o, o.position.clone()]);
+  group.userData.magRig = rig;
+}
+// The swap at a moment. v: 0..1, how far through the hold; tail: 1..0, the gun coming back down once the fresh mag is
+// seated (v is 0 then). Moves the mag, the hand on it and the off hand; returns how far up the gun is held, 0..1.
+function fpEase(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+const _magOff = new THREE.Vector3(), _magPiv = new THREE.Vector3();
+function poseFpMagRig(group, v, tail) {
+  const rig = group.userData.magRig;
+  if (!rig) return 0;
+  const busy = v > 0 || tail > 0;
+  if (!busy && !rig.busy) return 0;
+  rig.busy = busy;
+  const settling = v <= 0;
+  const up = settling ? fpEase(0, 1, tail) : fpEase(0, 0.18, v);
+  const letGo = settling ? fpEase(0, 0.7, tail) : fpEase(0, 0.16, v);
+  const reach = settling ? fpEase(0.45, 1, tail) : fpEase(0.05, 0.20, v);
+  // out: the old one down and away, a moment off the screen, the fresh one up to the well, and home with a push
+  let out = 0;
+  if (!settling) out = v < 0.5 ? fpEase(0.24, 0.44, v) : 1 - 0.86 * fpEase(0.52, 0.84, v) - 0.14 * fpEase(0.90, 1, v);
+  _magOff.copy(rig.dir).multiplyScalar(0.16 * out).addScaledVector(rig.far, out * out);
+  const rock = rig.rock * Math.min(1, out * 3) * (1 - 0.5 * out);
+  rig.node.rotation.x = rig.handNode.rotation.x = rock;
+  _magPiv.copy(rig.pivot).applyEuler(rig.node.rotation);
+  rig.node.position.copy(rig.pivot).sub(_magPiv).add(_magOff);
+  rig.handNode.position.copy(rig.node.position);
+  rig.handNode.position.x += -0.12 * (1 - reach); rig.handNode.position.y += -0.42 * (1 - reach); rig.handNode.position.z += 0.10 * (1 - reach);
+  rig.handNode.visible = busy && reach > 0.01;
+  if (rig.stick) rig.stick.visible = out > 0.01;
+  for (const [o, at] of rig.off) { o.position.copy(at); o.position.x -= 0.20 * letGo; o.position.y -= 0.72 * letGo; o.position.z += 0.12 * letGo; }
+  return up;
+}
+// v1.570 (Michael: "one hand holding magazine, the other with the speed loader"): LOADING THE MAG, SEEN. The gun's own mag
+// (its cylinder, or the plain box one) stands in your left hand with its feed lips on the loader's nozzle. A copy of what
+// buildFpMagRig moves, turned to lie along the loader's Z and hung on the loader, one per gun, built the first time.
+const FP_LOADER_TIP = -0.119, FP_ELBOW_LOAD = [-0.30, -0.56, -0.10];
+function buildFpLoadMag(group) {
+  if (group.userData.loadMag) return group.userData.loadMag;
+  const rig = group.userData.magRig, G = new THREE.Group(), turn = new THREE.Group();
+  G.name = 'loadMag'; G.add(turn);
+  if (rig) for (const o of rig.node.children) { const c = o.clone(true); c.visible = true; turn.add(c); }
+  else turn.add(buildFpBoxMag());   // the clear guns with no spare mag to buy
+  const stands = !rig || (rig.kind === 'mag' && rig.dir.y < 0);   // else it already lies along Z: a cylinder, or the P90's
+  if (stands) turn.quaternion.setFromUnitVectors(rig ? rig.dir : new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, -1));
+  // where its feed end is: the middle of what is within 12 mm of its top
+  const pts = [], v = new THREE.Vector3(), box = new THREE.Box3();
+  G.updateMatrixWorld(true);
+  turn.traverse(o => { const p = o.isMesh && o.geometry && o.geometry.attributes.position; if (!p) return;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); pts.push(v.clone()); box.expandByPoint(v); } });
+  const top = new THREE.Box3().setFromPoints(pts.filter(p => p.z > box.max.z - 0.012)), at = top.getCenter(new THREE.Vector3());
+  turn.position.set(-at.x, -at.y, FP_LOADER_TIP - box.max.z);
+  box.translate(turn.position);
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  // the hand round its foot, so the top of it shows: 32 mm of a short one, more of a long one
+  const hand = buildFpGripHand(Math.min(sz.x / 2, 0.034), Math.min(sz.y / 2, 0.034), -1);
+  hand.position.set(c.x, c.y, box.max.z - Math.max(0.077, Math.min(0.115, sz.z * 0.68)));
+  hand.rotation.x = Math.PI / 2;
+  G.add(hand);
+  fpLoader.add(G);
+  const f = addFpForearm(G, fpLoader, hand, FP_ELBOW_LOAD);
+  G.userData.hand = [hand, f.arm, f.cuff];
+  group.userData.loadMag = G;
+  return G;
+}
+// The loader and the mag at a moment. k: 0..1, how far the mag is from the gun to your hand; push: 0..1, through a push.
+const _loadQ = new THREE.Quaternion(), _loadV = new THREE.Vector3();
+function poseFpLoading(gun, k, push, frac) {
+  const U = fpLoader.userData, br = U.baseRot, bp = U.basePos, p = Game.player;
+  fpLoader.position.set(bp.x, bp.y, bp.z);
+  fpLoader.rotation.set(br.x, br.y, br.z);
+  const G = buildFpLoadMag(gun);
+  for (const o of fpLoader.children) if (o.name === 'loadMag') o.visible = o === G;
+  U.fpHands.l = G.userData.hand;
+  const mag = 1 - fpEase(0.40, 0.74, k), come = 1 - fpEase(0.48, 0.86, k), gap = 1 - fpEase(0.84, 1, k);   // the mag up first, then the loader, then the nozzle on the lips
+  const down = push < 0.6 ? fpEase(0, 0.6, push) : 1 - fpEase(0.6, 1, push);
+  const back = 0.05 * gap;   // held off along its own length until the last
+  _loadQ.setFromEuler(fpLoader.rotation);
+  _loadV.set(0, 0, back).applyQuaternion(_loadQ);
+  fpLoader.position.add(_loadV);
+  fpLoader.position.x += 0.20 * come + (p.bobPosX || 0); fpLoader.position.y += -0.45 * come - 0.008 * down + (p.bobPosY || 0); fpLoader.position.z += 0.12 * come + (p.bobPosZ || 0);
+  // the mag's own way up, against the loader's (its parent)
+  G.position.set(-0.10 * mag - 0.20 * come, -0.42 * mag + 0.45 * come, 0.06 * mag - 0.12 * come).applyQuaternion(_loadQ.invert());
+  G.position.z -= back;
+  for (const [o, z] of U.push) o.position.z = z - 0.034 * down;
+  if (U.thumb) U.thumb.position.z = -0.034 * down;
+  // v1.49: the column of BBs drains with the loader; v1.570: from the plunger's end, down to the nozzle
+  if (U.bbCol) { U.bbCol.scale.y = Math.max(0.02, frac); U.bbCol.position.z = -0.5 * U.bbCol.userData.fullLen * (1 - frac); U.bbCol.visible = frac > 0.01; }
 }

@@ -40,7 +40,8 @@ const Tutorial = {
     { id: 'tag',    label: 'STEP 4 OF 5 · RE-COCK & TAG',
       instr: 'After each shot the spring is spent. Hold <kbd>Left-Mouse</kbd> to pull it back, release at the top to fire again. Tag all three targets.' },
     { id: 'reload', label: 'STEP 5 OF 5 · RELOAD',
-      instr: 'Running low? Press <kbd>R</kbd> to reload from your speed loader. Do it now to finish up.' },
+      // v1.570: it said R reloads from your speed loader; R did nothing, and you have no loader yet
+      instr: () => `When your mag runs dry, get behind something first: reloading takes a few seconds. Carry a spare mag or a speed loader in your loadout, ${Pad.active ? 'pick it with <kbd>RB</kbd>' : 'press its number'}, then hold <kbd>Left-Mouse</kbd>. Press <kbd>R</kbd> to finish up.` },
   ],
 
   // v1.324 (backlog D.61, Michael: C): Squad Basics' three beats. An instr may be a function (for the slot's key and
@@ -51,7 +52,7 @@ const Tutorial = {
         ? 'Seth and Trey take orders from you. Press <kbd>D-PAD ←</kbd> for FOLLOW ME; the other three are on the d-pad too.'
         : 'Seth and Trey take orders from you. Hold <kbd>Q</kbd>, move the mouse toward FOLLOW ME and let go. The order holds until you give another.' },
     { id: 'loader', label: 'STEP 2 OF 3 · THE SPEED LOADER',
-      instr: () => `Seth gave you his old speed loader; it fills from your bag every match. Fire a few shots, then ${Pad.active ? 'change slots with <kbd>RB</kbd>' : `press <kbd>${Tutorial.loaderSlot + 1}</kbd>`} and hold <kbd>Left-Mouse</kbd> to feed BBs into your mag. ${Pad.active ? '<kbd>LB</kbd>' : 'Press <kbd>1</kbd>'} goes back to your gun.` },
+      instr: () => `Seth gave you his old speed loader; it fills from your bag every match. Fire a few shots, then ${Pad.active ? 'change slots with <kbd>RB</kbd>' : `press <kbd>${Tutorial.loaderSlot + 1}</kbd>`} to take your mag out. Hold <kbd>Left-Mouse</kbd> to push BBs in, then ${Pad.active ? '<kbd>LB</kbd>' : '<kbd>1</kbd>'} to put it back in your gun.` },
     { id: 'win',    label: 'STEP 3 OF 3 · WIN IT AS A TEAM',
       instr: () => `They can shoot now. Tag all three with your squad — <strong>${Tutorial.dummiesTagged}/${Tutorial.dummiesTotal}</strong> down. PUSH UP sends your team in; FIND COVER pulls them back.` },
   ],

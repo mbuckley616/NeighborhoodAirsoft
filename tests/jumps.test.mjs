@@ -28,7 +28,7 @@ export async function jumpSuite(half) {
   if (half === 1) {
     const extras = await page.evaluate(() => Object.keys(JUMPS));
     // the lobby hosts a room: a stub link, as tests/online-lobby does, so no network is asked for
-    const want = { 'first-night': 'mirror', shop: 'shop', workbench: 'workbench', mirror: 'mirror', map: 'map', 'map-summer': 'map', phone: 'modal', lobby: 'modal', 'ctf-hold': 'scenario' };   // v1.531: ctf-hold
+    const want = { 'first-night': 'mirror', shop: 'shop', workbench: 'workbench', mirror: 'mirror', map: 'map', 'map-summer': 'map', phone: 'modal', lobby: 'modal', 'ctf-hold': 'scenario', reload: 'scenario' };   // v1.531: ctf-hold
     const got = {};
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
       Net.makeTransport = (role, code, h) => { Promise.resolve().then(() => h.ready(code)); return { send: () => {}, drop: () => {}, voice: () => {}, close: () => {} }; };
@@ -39,7 +39,7 @@ export async function jumpSuite(half) {
     }
     console.log('   extras', JSON.stringify(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, [v.mode, v.jump, v.s, v.banner.slice(0, 12)]]))));
     check(`every named extra opens its screen, with the banner, in under ${LIMIT} s`,
-      extras.length === 9 && extras.every(x => got[x].mode === want[x] && got[x].jump === x && /^JUMP · /.test(got[x].banner) && got[x].s < LIMIT) && got.lobby.room, got);
+      extras.length === 10 && extras.every(x => got[x].mode === want[x] && got[x].jump === x && /^JUMP · /.test(got[x].banner) && got[x].s < LIMIT) && got.lobby.room, got);
     // v1.544 (D.120): map-summer shows the Fall and Winter tabs locked
     await go('?jump=map-summer');
     const ms = await page.evaluate(() => [...document.querySelectorAll('#mapSeasons button')].map(b => b.dataset.season + (b.classList.contains('locked') ? '-' : '')).join());
@@ -80,7 +80,7 @@ export async function jumpSuite(half) {
     check('further up the ladder, never less: the budget, the gun\'s price and the armor grow or hold',
       kits.every((k, i) => !i || (k.kit.budget >= kits[i - 1].kit.budget && k.armor.length >= kits[i - 1].armor.length)), kits.map(k => k.kit));
     const l = await go('?jump'), bad = await go('?jump=no_such_thing');
-    check('?jump alone lists every extra and every match; an unknown id lists them too', l.list === 9 + ids.length && bad.list === l.list, { l: l.list, bad: bad.list });
+    check('?jump alone lists every extra and every match; an unknown id lists them too', l.list === 10 + ids.length && bad.list === l.list, { l: l.list, bad: bad.list });
     // a jump's match won: the result shows, nothing is saved
     await go('?jump=winnmark_seth_house');
     const w = await page.evaluate(() => { endScenario('win');   // the result's autosave runs here

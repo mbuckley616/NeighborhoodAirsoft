@@ -452,14 +452,15 @@ for (const type of ['long_mag', null]) {
     const out = { mag: Game.gun.ammo, max: Game.gun.maxAmmo, hud: document.getElementById('ammoMax').textContent,
       spare: (Game.gun.spareAmmo || {})[1] || 0,
       weight: computeLoadoutWeight().parts.filter(p => p.label === 'Taped-Up Long Mag').map(p => p.w) };
-    // the speed loader's feed: BBs in the first half second held, from an empty mag (the AR's 25 would cap a second)
+    // the speed loader's feed (v1.570: with the mag out in your hand): seconds held to 10 BBs in, from an empty mag; then `frames` more
     const feed = (frames) => {
       Game.persist.speedLoaders.find(l => l.id === Game.persist.loadoutSlots[2].refId).currentBBs = 50;   // a full loader each time
-      Game.gun.ammo = 0; Game.held.slotIdx = 2; Game.held.swapBlock = 0; Game.mouseLMB = true; onLmbDown();
+      Game.gun.ammo = 0; Game.held.slotIdx = 2; Game.held.swapBlock = 0; Game.gun._loadK = 1; Game.held._push = 0; Game.mouseLMB = true; onLmbDown();
+      let f = 0; while (Game.gun.ammo < 10 && f < 300) { Game.mouseLMB = true; stepGame(1 / 60); f++; }
       for (let i = 0; i < frames; i++) { Game.mouseLMB = true; stepGame(1 / 60); }
-      const n = Game.gun.ammo; Game.mouseLMB = false; stepGame(1 / 60); return n;
+      const n = Game.gun.ammo; Game.mouseLMB = false; onLmbUp(); Game.held.slotIdx = 0; Game.gun._loadK = 0; stepGame(1 / 60); return frames ? n : f / 60;
     };
-    out.fed = feed(30);
+    out.fed = feed(0);
     // the spare mag's swap: from a click to the mag in the gun
     const swap = (from) => {
       Game.gun.ammo = from; Game.held.slotIdx = 1; Game.held.swapBlock = 0; Game.mouseLMB = true; onLmbDown();
@@ -471,7 +472,7 @@ for (const type of ['long_mag', null]) {
     // are the spare's 25, and the pouch holds the long mag at 3 of its 38; swapping back puts the 38 back in the gun.
     const pouch = describeSlot(1);
     out.in = { max: Game.gun.maxAmmo, hud: document.getElementById('ammoMax').textContent, pouch: pouch.name, pouchBBs: pouch.bbs, pouchCap: pouch.magCap };
-    out.in.fed = feed(30); out.in.fedFull = feed(120);
+    out.in.fed = feed(0); out.in.fedFull = feed(120);
     Game.gun.ammo = 7;
     out.back = { swap: swap(7) };
     out.back.mag = Game.gun.ammo; out.back.max = Game.gun.maxAmmo; out.back.hud = document.getElementById('ammoMax').textContent;
@@ -486,10 +487,10 @@ const { bare: LB, long_mag: LL } = LM;
 check('Taped-Up Long Mag: the AR loads 38 (25 bare), and the HUD says so; the spare AR mag still loads its own 25',
   LL.max === 38 && LL.mag === 38 && LB.max === 25 && LB.mag === 25 && LL.hud.startsWith('38') && LL.spare === 25 && LB.spare === 25, LM);
 check('Taped-Up Long Mag: 1 lb in the loadout weight', LL.weight[0] === 1 && LB.weight.length === 0, LM);
-check('Taped-Up Long Mag: a spare mag swaps in 1.4-1.6 times as long (0.4 s bare)', Math.abs(LB.swap - 0.4) < 0.04 && LL.swap / LB.swap > 1.4 && LL.swap / LB.swap < 1.6 && LL.afterSwap === 25, LM);
-check('Taped-Up Long Mag: a speed loader feeds 1/1.5 as many BBs in half a second (about 13 against 20)', LB.fed >= 18 && LB.fed <= 20 && Math.abs(LL.fed / LB.fed - 1 / 1.5) < 0.06, LM);
+check('Taped-Up Long Mag: a spare mag swaps in 1.4-1.6 times as long (2 s bare)', Math.abs(LB.swap - 2) < 0.05 && LL.swap / LB.swap > 1.4 && LL.swap / LB.swap < 1.6 && LL.afterSwap === 25, LM);
+check('Taped-Up Long Mag: a speed loader takes 1.5 times as long to push 10 BBs in (about 0.8 s against 0.54)', Math.abs(LB.fed - 0.544) < 0.04 && Math.abs(LL.fed / LB.fed - 1.5) < 0.08, LM);
 check('Taped-Up Long Mag: with the spare swapped in, the gun holds 25 (HUD 25), a speed loader tops it to 25 at the bare rate, and the pouch holds the long mag with its 3 of 38',
-  LL.in.max === 25 && LL.in.hud.startsWith('25') && LL.in.fedFull === 25 && LL.in.fed >= 18 && LL.in.fed <= 20 && LL.in.pouch === 'Taped-Up Long Mag' && LL.in.pouchBBs === 3 && LL.in.pouchCap === 38, LM);
+  LL.in.max === 25 && LL.in.hud.startsWith('25') && LL.in.fedFull === 25 && Math.abs(LL.in.fed - LB.fed) < 0.03 && LL.in.pouch === 'Taped-Up Long Mag' && LL.in.pouchBBs === 3 && LL.in.pouchCap === 38, LM);
 check('Taped-Up Long Mag: swapping it back in takes the long time and the gun holds 38 again with its 3; the spare is back in the pouch',
   LL.back.mag === 3 && LL.back.max === 38 && LL.back.hud.startsWith('38') && LL.back.pouch === 'Spare 25-rd AR Mag' && LL.back.pouchBBs === 7 && LL.back.swap / LB.swap > 1.4, LM);
 check('bare AR: two plain mags trade without changing size (25 / 25)', LB.in.max === 25 && LB.back.max === 25 && LB.in.pouch === 'Spare 25-rd AR Mag' && LB.in.fedFull === 25, LM);

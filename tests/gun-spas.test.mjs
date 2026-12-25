@@ -15,7 +15,7 @@ const spShop = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare SPAS Shells (45)') };
+  const out = { names, pic, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare SPAS Mag (45)') };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const P = getGunSpec('spas'), S = getGunSpec('shotgun');
   out.spas = [P.muzzleVelocity, P.baseSpread, P.curveOnsetDistance, P.cockTime, P.playerSpeedMult, P.fireMode, !!P.electric];
@@ -25,7 +25,7 @@ const spShop = await page.evaluate(() => {
   return out;
 });
 console.log('   SHOTGUNS: ' + spShop.names.join(' · '));
-check('SPAS-12: under SHOTGUNS after the Thunder Pump, before the KSG (v1.411) and the Semi-Auto Shotgun, with its picture, $140 from its page, in your hands; the page sells its spare shells',
+check('SPAS-12: under SHOTGUNS after the Thunder Pump, before the KSG (v1.411) and the Semi-Auto Shotgun, with its picture, $140 from its page, in your hands; the page sells its spare mag',
   JSON.stringify(spShop.names) === '["Spring Shotgun","Double-Barrel","Thunder Pump","SPAS-12","KSG","Semi-Auto Shotgun","Drum Shotgun"]' && spShop.pic && spShop.paid === 140 && spShop.equipped === 'spas' && spShop.spare, spShop);
 check('SPAS-12: against the Spring Shotgun always three BBs, a faster BB (34 m/s), tighter, straight for longer (10 m); a slower pump (1.0 s), a slower walk, heavier; a spring pump, not electric',
   spShop.pellets && spShop.spas[0] === 34 && spShop.spas[0] > spShop.shotgun[0] && spShop.spas[1] < spShop.shotgun[1] && spShop.spas[2] > spShop.shotgun[2] && spShop.spas[3] > spShop.shotgun[3]
@@ -69,7 +69,7 @@ const SP = await page.evaluate(() => {
 });
 await g.shot('gun-spas-aimed');
 console.log('   spas ' + JSON.stringify(SP));
-check('SPAS-12: its own first-person gun, 45 in the shells, a pistol grip, folding stock and vented shield, the ribbed pump, both hands on it, aimed the bead on the reticle (under 0.6°)',
+check('SPAS-12: its own first-person gun, 45 in the mag, a pistol grip, folding stock and vented shield, the ribbed pump, both hands on it, aimed the bead on the reticle (under 0.6°)',
   SP.mesh === 'spas' && SP.max === 45 && SP.parts && SP.pump && SP.hands && SP.sightErrDeg < 0.6, SP);
 check('SPAS-12: five shots, pumped between, throw three BBs each', SP.per.length === 5 && SP.per.every(n => n === 3), SP.per);
 check('SPAS-12: from a shot to the next one ready takes a second or more (the pump, 1.0 s)', SP.ready.every(t => t >= 1.0 && t < 1.6), SP.ready);

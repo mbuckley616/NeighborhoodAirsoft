@@ -912,6 +912,7 @@ function startScenario(built) {
   Game.held.useProgress = 0;
   Game.held.useKind = null;
   Game.held.swapBlock = 0;
+  Game.gun._swapV = Game.gun._swapTail = Game.gun._loadK = Game.held._push = 0; Game.gun._ranDry = Game.held._fed = false;   // v1.570
 
   // Show combat HUD
   document.getElementById('ammoHud').style.display = 'block';
@@ -1251,6 +1252,7 @@ function endScenario(outcome) {
   document.getElementById('cockBar').style.display = 'none';
   document.getElementById('jamBar').style.display = 'none';
   document.getElementById('useBar').style.display = 'none';
+  hideReloadPrompt();   // v1.570
   if (fpGun) fpGun.visible = false;
   for (const key in fpGuns) {
     if (fpGuns[key]) fpGuns[key].visible = false;
@@ -1609,13 +1611,38 @@ const JUMPS = {
       P._graceT = 0; P.hitsTaken = P.maxHits - 1;
       applyBBHit({ team: 'enemy', canDamage: true }, P);
     } },
+  // v1.570: reloading by hand (itch.io, splooby). Seth's yard with one BB left in the gun, two spare mags and a full speed
+  // loader; Seth holds his fire. The Spring Assault Rifle unless `&gun=` names another gun a spare is sold for.
+  reload: { name: 'Reloading: one BB left, two spare mags and a speed loader', scenario: 'winnmark_seth_house',
+    setup: (opts) => {
+      const P = Game.persist, spareFor = (g) => Object.keys(MAG_GUN_FIT).find(k => MAG_GUN_FIT[k] === g);
+      const gun = spareFor(opts.gun) ? opts.gun : 'ar';
+      if (P.equipped.gun !== gun) { P.cash += GUN_MAGS[gun].price || 0; buyGun(gun); }
+      P.owned.slot_3 = P.owned.slot_4 = true;
+      buySpeedLoader('sl_50');
+      const mag = { kind: 'spare_mag', refId: spareFor(gun) };
+      P.loadoutSlots = [{ kind: 'gun', refId: gun }, mag, { ...mag }, { kind: 'speed_loader', refId: P.speedLoaders[P.speedLoaders.length - 1].id }];
+    },
+    after: () => {
+      Game.gun.ammo = 1; updateAmmoHud();
+      for (const e of Game.scenario.enemies) e.noFire = true;
+    },
+    // the last BB; the mag out, loaded, back in and racked; a shot; then the other mag, racked; and off
+    demo: [[1, 'LMB', true], [1.2, 'LMB', false], [4, 'Digit4', true], [5.5, 'LMB', true], [7.8, 'LMB', false], [8.8, 'Digit1', true], [10.2, 'LMB', true], [11.6, 'LMB', false],
+      [12.4, 'LMB', true], [12.6, 'LMB', false], [14, 'Digit2', true], [15, 'LMB', true], [17.5, 'LMB', false], [18.2, 'LMB', true], [19.6, 'LMB', false], [20.5, 'KeyW', true], [22.5, 'KeyW', false]] },
 };
 // v1.531 (D.114): `&demo` plays a few seconds of input once the match is up, for the desktop runner's clip (docs/jump-ins.md):
 // a jump's own `demo`, else walk forward 3 s and stop. Each step is [seconds from the start, key code, down].
 const JUMP_DEMO = [[0.5, 'KeyW', true], [3.5, 'KeyW', false]];
 function jumpDemo(steps) {
   Game.mouse.locked = true;   // the keys move you only while the mouse is held (a click takes the real lock)
-  for (const [at, code, down] of steps) setTimeout(() => { if (Game.mode === 'scenario') Game.keys[code] = !!down; }, at * 1000);
+  for (const [at, code, down] of steps) setTimeout(() => {
+    if (Game.mode !== 'scenario') return;
+    if (/^Digit[1-4]$/.test(code)) { if (down) trySwitchSlot(+code[5] - 1); return; }   // v1.570: a demo can change slots,
+    if (code !== 'LMB') { Game.keys[code] = !!down; return; }
+    Game.mouseLMB = !!down;   // and fire, rack and reload, as the real button does
+    if (down) onLmbDown(); else { Game.lmbConsumed = false; onLmbUp(); }
+  }, at * 1000);
 }
 // The address's options, read once: { id, gun, crew, time, lives, q } or null when there is no `jump` at all
 function jumpParams(search) {
@@ -1702,6 +1729,7 @@ function jumpTo(id, opts = {}) {
   hideAllMenus();
   initAudio();
   jumpProfile(Object.assign({ id }, opts, { fresh: !!(extra && extra.fresh), match: extra ? extra.scenario : id }));   // v1.542: match, for its kit
+  if (extra && extra.setup) extra.setup(opts);   // v1.570: an extra's own loadout, before the match counts its BBs out
   _gameRng = _mulberry32(_hashStringToSeed('jump|' + id));   // the match plays the same way on every look
   jumpBanner(extra ? extra.name : (sc.scenarioName || sc.name || id), opts.q);
   if (extra && !extra.scenario) { extra.go(); return true; }
