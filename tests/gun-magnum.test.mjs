@@ -17,7 +17,7 @@ const sh = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Magnum Shells (6)') };
+  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Magnum Cylinder (6)') };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const sp = gt => { const s = getGunSpec(gt); return { v: s.muzzleVelocity, ads: s.adsSpreadMult, base: s.baseSpread, straight: s.curveOnsetDistance, rpm: s.semiRPM || 0, walk: s.playerSpeedMult, fade: s.gasFade || 0, electric: !!s.electric, mode: s.fireMode, w: GUN_WEIGHT[gt] }; };
   out.m = sp('magnum'); out.six = sp('sixshooter'); out.gas = sp('gaspistol'); out.ep = sp('epistol'); out.pistol = sp('pistol');
@@ -25,7 +25,7 @@ const sh = await page.evaluate(() => {
 });
 console.log('   PISTOLS: ' + sh.names.join(' · '));
 console.log('   specs ' + JSON.stringify({ m: sh.m, six: sh.six, gas: sh.gas }));
-check('Magnum: under PISTOLS after the Gas Pistol (the Derringer second since v1.433, the Auto Pistol since v1.438, the Snub-Nose after it since v1.440), with its picture and "Double-action CO2" in its line, $150 from its page, in your hands; the page sells spare shells',
+check('Magnum: under PISTOLS after the Gas Pistol (the Derringer second since v1.433, the Auto Pistol since v1.438, the Snub-Nose after it since v1.440), with its picture and "Double-action CO2" in its line, $150 from its page, in your hands; the page sells spare cylinders',
   JSON.stringify(sh.names) === '["Spring Pistol","Derringer","Six-Shooter","Bolt Pistol","Electric Pistol","Auto Pistol","Gas Pistol","Magnum","Snub-Nose","Long Revolver"]' && sh.pic && /Double-action CO2/.test(sh.rowText)
   && sh.paid === 150 && sh.equipped === 'magnum' && sh.spare, sh);
 const { m, six, gas } = sh;

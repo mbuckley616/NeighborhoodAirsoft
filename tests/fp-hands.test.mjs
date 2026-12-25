@@ -175,8 +175,9 @@ for (const kind of ['loader', 'mag']) {
     Game.persist.loadoutSlots = [{ kind: 'gun' }, slot, null, null];
   }, kind);
   await g.scenario('bunratty_sean');
-  const held = await page.evaluate(() => { Game.held.slotIdx = 1; stepGame(1 / 60); const d = describeSlot(1); return d && d.kind; });
-  await g.spin(3);
+  // v1.570: a spare that fits and has BBs is held at the gun, a hand on its mag (reload.test.mjs); an empty one is just held
+  const held = await page.evaluate(() => { Game.held.slotIdx = 1; if (Game.gun.spareAmmo) Game.gun.spareAmmo[1] = 0; stepGame(1 / 60); const d = describeSlot(1); return d && d.kind; });
+  await g.spin(kind === 'loader' ? 70 : 3);   // v1.570: the mag out of the gun and the loader over it first
   items[kind] = { held, hands: await probe(kind) };
   await g.shot('fp-hands-' + kind);
   await page.evaluate(() => endScenario('forfeit'));

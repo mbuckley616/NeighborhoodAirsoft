@@ -17,7 +17,7 @@ const sh = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Snub-Nose Shells (6)') };
+  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Snub-Nose Cylinder (6)') };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const sp = gt => { const s = getGunSpec(gt); return { v: s.muzzleVelocity, ads: s.adsSpreadMult, base: s.baseSpread, straight: s.curveOnsetDistance, rpm: s.semiRPM || 0, walk: s.playerSpeedMult, fade: s.gasFade || 0, electric: !!s.electric, mode: s.fireMode, w: GUN_WEIGHT[gt] }; };
   out.m = sp('snubnose'); out.mag = sp('magnum'); out.der = sp('derringer');
@@ -27,7 +27,7 @@ const sh = await page.evaluate(() => {
 });
 console.log('   PISTOLS: ' + sh.names.join(' · '));
 console.log('   specs ' + JSON.stringify({ m: sh.m, mag: sh.mag, der: sh.der }));
-check('Snub-Nose: last under PISTOLS, after the Magnum, with its picture and "Double-action CO2" in its line, $110 from its page, in your hands; the page sells spare shells',
+check('Snub-Nose: last under PISTOLS, after the Magnum, with its picture and "Double-action CO2" in its line, $110 from its page, in your hands; the page sells spare cylinders',
   JSON.stringify(sh.names) === '["Spring Pistol","Derringer","Six-Shooter","Bolt Pistol","Electric Pistol","Auto Pistol","Gas Pistol","Magnum","Snub-Nose","Long Revolver"]' && sh.pic && /Double-action CO2/.test(sh.rowText)
   && sh.paid === 110 && sh.equipped === 'snubnose' && sh.spare, sh);
 const { m, mag, der } = sh;

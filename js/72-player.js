@@ -729,8 +729,9 @@ function easeStanceAndAds(dt) {
   Game.player.eyeOffset += (targetEye - Game.player.eyeOffset) * Math.min(1, dt * CROUCH_BLEND_SPEED);
   // ADS blend
   // v1.169: the sling tugs as the gun comes up, so aiming IN is slower; letting go is not
-  const adsK = ADS_BLEND_SPEED * (Game.player.adsTarget > Game.player.ads ? underPartMult('adsSpeedMult') : 1);
-  Game.player.ads += (Game.player.adsTarget - Game.player.ads) * Math.min(1, dt * adsK);
+  const aim = handsOnMag() ? 0 : Game.player.adsTarget;   // v1.570: the sights come down while your hands are on the mag, and back up after
+  const adsK = ADS_BLEND_SPEED * (aim > Game.player.ads ? underPartMult('adsSpeedMult') : 1);
+  Game.player.ads += (aim - Game.player.ads) * Math.min(1, dt * adsK);
   if (Game.player.ads < 0.001) Game.player.ads = 0;
   if (Game.player.ads > 0.999) Game.player.ads = 1;
 }

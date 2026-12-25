@@ -16,7 +16,7 @@ const sh = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Break-Barrel Tin (30)'), longMag: (GUN_MAGS.breakbarrel.mags || []).map(m => m.cap) };
+  const out = { names, pic, rowText, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Break-Barrel Mag (30)'), longMag: (GUN_MAGS.breakbarrel.mags || []).map(m => m.cap) };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const sp = gt => { const s = getGunSpec(gt); return { gt, v: s.muzzleVelocity, base: s.baseSpread, straight: s.curveOnsetDistance, cock: s.cockTime, type: s.cockType, walk: s.playerSpeedMult, el: !!s.electric, barrels: s.barrels || 0, w: GUN_WEIGHT[gt], cap: getMaxAmmoForGun(gt), price: (GUN_MAGS[gt] || {}).price, slots: getGunAccessoryCap(gt) }; };
   out.b = sp('breakbarrel'); out.rifles = ['ar', 'famas', 'lever', 'erifle', 'gascarbine', 'burst', 'm14', 'sniper', 'pumpsniper', 'l96', 'svd'].map(sp);
@@ -26,7 +26,7 @@ const sh = await page.evaluate(() => {
 console.log('   RIFLES: ' + sh.names.join(' · '));
 console.log('   specs ' + JSON.stringify(sh.b));
 const R = Object.fromEntries(sh.rifles.map(r => [r.gt, r]));
-check('Break-Barrel: under RIFLES after the Lever Gun, with its picture and "Break-barrel" in its line, $60 from its page, in your hands; the page sells its spare tin (30) and a big tin of 50',
+check('Break-Barrel: under RIFLES after the Lever Gun, with its picture and "Break-barrel" in its line, $60 from its page, in your hands; the page sells its spare mag (30) and a mag of 50',
   sh.names.indexOf('Break-Barrel') === sh.names.indexOf('Lever Gun') + 1 && sh.names.indexOf('Electric Rifle') === sh.names.indexOf('Break-Barrel') + 1
   && sh.pic && /Break-barrel/.test(sh.rowText) && sh.paid === 60 && sh.equipped === 'breakbarrel' && sh.spare && JSON.stringify(sh.longMag) === '[50]' && sh.capLong === 50, sh);
 check('Break-Barrel: the cheapest rifle but the Clear Bullpup; one shot a break, with the L96 the slowest cycle of the rifles (1.3 s); a BB faster and straighter than the AR\'s and the Lever Gun\'s, slower than the snipers\'; tighter than the AR; the Lever Gun\'s walk, lighter; a sight and a rail, a muzzle and a stock, no under slot',

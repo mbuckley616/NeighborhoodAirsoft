@@ -40,9 +40,10 @@ const s1 = await page.evaluate(() => { giveSquadOrder('follow'); updateSquadHud(
   return { step: Tutorial.step, sq: a, tut: b, overlap: !!(a && b && a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) }; });
 check('an order moves it to step 2, and the order box shows clear of the coach\'s banner', s1.step === 1 && s1.sq && s1.tut && !s1.overlap, s1);
 await page.waitForFunction(() => /STEP 2 OF 3/.test(document.getElementById('tutStep').textContent), null, { timeout: 5000 });
-await page.evaluate(() => { Game.gun.ammo -= 6; updateAmmoHud(); Game.held.slotIdx = Tutorial.loaderSlot; Game.mouseLMB = true; onLmbDown(); });
-await g.spin(30);
-const s2 = await page.evaluate(() => { Game.mouseLMB = false; onLmbUp(); const sl = describeSlot(Tutorial.loaderSlot).ref; return { step: Tutorial.step, ammo: Game.gun.ammo, max: Game.gun.maxAmmo, left: sl.currentBBs }; });
+await page.evaluate(() => { Game.gun.ammo -= 6; updateAmmoHud(); trySwitchSlot(Tutorial.loaderSlot); });   // v1.570: the mag comes out, two pushes, and back to the gun
+await g.spin(60); await page.evaluate(() => { Game.mouseLMB = true; onLmbDown(); }); await g.spin(45);
+await page.evaluate(() => { Game.mouseLMB = false; Game.lmbConsumed = false; onLmbUp(); trySwitchSlot(0); }); await g.spin(50);
+const s2 = await page.evaluate(() => { const sl = describeSlot(Tutorial.loaderSlot).ref; return { step: Tutorial.step, ammo: Game.gun.ammo, max: Game.gun.maxAmmo, left: sl.currentBBs }; });
 check('feeding BBs from the loader moves it to step 3', s2.step === 2 && s2.ammo === s2.max && s2.left === 25 - 6, s2);
 await page.waitForFunction(() => /STEP 3 OF 3/.test(document.getElementById('tutStep').textContent), null, { timeout: 5000 });
 const s3 = await page.evaluate(() => ({ free: Game.scenario.enemies.every(e => !e.noFire), instr: document.getElementById('tutInstr').textContent }));

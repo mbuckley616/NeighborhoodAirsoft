@@ -1061,25 +1061,25 @@ function getAvailableSlotItems() {
     { refId: 'spare_mag_m4',      name: 'Spare 300-rd M4 Mag' },   // v1.373
     { refId: 'spare_mag_svd',     name: 'Spare 20-rd SVD Mag' },   // v1.395
     { refId: 'spare_mag_rpk',     name: 'Spare 600-rd RPK Drum' },   // v1.396
-    { refId: 'spare_mag_spas',    name: 'Spare 45-rd SPAS Shells' },   // v1.398
+    { refId: 'spare_mag_spas',    name: 'Spare 45-rd SPAS Mag' },   // v1.398
     { refId: 'spare_mag_gas',     name: 'Spare 15-rd Gas Pistol Mag' },   // v1.399
     { refId: 'spare_mag_thompson', name: 'Spare 100-rd Thompson Drum' },   // v1.403
     { refId: 'spare_mag_m14',     name: 'Spare 30-rd M14 Mag' },   // v1.404
-    { refId: 'spare_mag_magnum',  name: 'Spare 6-rd Magnum Shells' },   // v1.410
-    { refId: 'spare_mag_ksg',     name: 'Spare 60-rd KSG Shells' },   // v1.411
-    { refId: 'spare_mag_lever',   name: 'Spare 12-rd Lever Gun BBs' },   // v1.412
+    { refId: 'spare_mag_magnum',  name: 'Spare 6-rd Magnum Cylinder' },   // v1.410
+    { refId: 'spare_mag_ksg',     name: 'Spare 60-rd KSG Mag' },   // v1.411
+    { refId: 'spare_mag_lever',   name: 'Spare 12-rd Lever Gun Mag' },   // v1.412
     { refId: 'spare_mag_m60',     name: 'Spare 500-rd M60 Can' },   // v1.413
     { refId: 'spare_mag_uzi',     name: 'Spare 60-rd Uzi Mag' },   // v1.414
     { refId: 'spare_mag_pumpsniper', name: 'Spare 20-rd Pump Sniper Mag' },   // v1.416
-    { refId: 'spare_mag_double',  name: 'Spare 36-rd Shell Pouch' },   // v1.432
-    { refId: 'spare_mag_derringer', name: 'Spare 20-BB Derringer Tin' },   // v1.433
+    { refId: 'spare_mag_double',  name: 'Spare 36-rd Double-Barrel Mag' },   // v1.432
+    { refId: 'spare_mag_derringer', name: 'Spare 20-rd Derringer Mag' },   // v1.433
     { refId: 'spare_mag_autopistol', name: 'Spare 24-rd Auto Pistol Mag' },   // v1.438
-    { refId: 'spare_mag_snubnose', name: 'Spare 6-rd Snub-Nose Shells' },   // v1.440
+    { refId: 'spare_mag_snubnose', name: 'Spare 6-rd Snub-Nose Cylinder' },   // v1.440
     { refId: 'spare_mag_drumshotgun', name: 'Spare 100-BB Shotgun Drum' },   // v1.439
     { refId: 'spare_mag_gascarbine', name: 'Spare 30-rd Gas Carbine Mag' },   // v1.446
-    { refId: 'spare_mag_breakbarrel', name: 'Spare 30-BB Break-Barrel Tin' },   // v1.447
+    { refId: 'spare_mag_breakbarrel', name: 'Spare 30-rd Break-Barrel Mag' },   // v1.447
     { refId: 'spare_mag_dmr', name: 'Spare 20-rd DMR Mag' },   // v1.448
-    { refId: 'spare_mag_longrev', name: 'Spare 6-rd Long Revolver Shells' },   // v1.449
+    { refId: 'spare_mag_longrev', name: 'Spare 6-rd Long Revolver Cylinder' },   // v1.449
   ];
   for (const def of SPARE_MAG_DEFS) {
     // v1.60: only surface mags that fit the CURRENTLY EQUIPPED gun. Showing every

@@ -42,7 +42,7 @@ const spareRound = async (bag) => {
 };
 const swap = async () => {
   await page.evaluate(() => { Game.held.slotIdx = 1; Game.mouseLMB = true; onLmbDown(); });
-  await g.spin(30);
+  await g.spin(125);   // v1.570: the swap takes 2 s
   return page.evaluate(() => { Game.mouseLMB = false; onLmbUp(); return { ammo: Game.gun.ammo, spare: Game.gun.spareAmmo[1], slot: Game.persist.loadoutSlots[1], owned: Game.persist.consumables.spare_mag_10, held: Game.held.slotIdx }; });
 };
 const s1 = await spareRound(100);

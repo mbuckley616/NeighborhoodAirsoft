@@ -72,6 +72,7 @@ function enterBedroom() {
   document.getElementById('cockBar').style.display = 'none';
   document.getElementById('jamBar').style.display = 'none';
   document.getElementById('useBar').style.display = 'none';
+  hideReloadPrompt();   // v1.570
   document.getElementById('bedroomHud').style.display = 'block';
   updateBedroomHud();
   // v1.28j: clear scenario-only overlays that don't belong in the bedroom.
