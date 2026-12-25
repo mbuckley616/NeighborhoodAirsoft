@@ -5,6 +5,23 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Brooke sits out the Winnmark team matches at her corner (play builder, 2026-12-25)**
+  The critic (25 Dec, Found in play): Brooke (Spring Shotgun, aggression 0.35) walks to Winnmark's north-west corner,
+  32-60 m from the fight, and hides and peeks there 115-145 s with 0 BBs in Short a Player and Cold Hands, so the 2v3's
+  "they'll try to corner you" is a 2v2 most of the time. A probe here (the player untaggable, pushing the nearest red kid,
+  4 rounds of 120 s) had her longest still-and-silent spell at 37-101 s. The "last kid comes looking" clock (v1.152, your
+  A on 4 Oct) only sends the last one or two of a side, and she is one of three. A fix that sends any kid who has had
+  nobody inside his gun's reach for his 25-30 s clock, whatever is left of his side (leashed and hold-a-spot kids still
+  hold), cut her worst spell to 25-31 s in 8 rounds of Short a Player and Cold Hands, but it breaks the suite check v1.152
+  set from your answer, "three of a side in: nobody gets bored" (Squad Up, all three in: Brooke goes looking at 32 s). So
+  it is built and kept off the branch until you choose.
+  - A) **Any kid with nobody in his gun's reach for 25-30 s comes looking, however many are left** _(recommended)_: the
+    fix above, in every team and kill-all match; that suite check becomes "nobody in reach of a foe gets bored".
+  - B) **Only Brooke's spot**: the maps lane moves her anchor in the Winnmark team matches nearer the middle; the clock
+    stays the last two.
+  - C) **Leave it**: a quiet corner is her post, and in real play, once you tag one of the three, the clock sends her.
+  Recommendation: A. It cures every kid parked out of reach, not one spot, and a kid with a foe in reach keeps holding.
+
 - **Blocker — the maps lane is dry again (producer, 2026-12-07)**
   The maps builder has made no new version since v1.547 (6 Dec, the Treehouse in the Snow's base); since then it has only
   fixed two weekly-run reds. Every open [maps] item is done or is a Fable card, and C.9-C.14 are all done.
