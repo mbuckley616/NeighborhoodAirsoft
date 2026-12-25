@@ -119,7 +119,7 @@ function getMaxAmmoForGun(gunType) {
   if (gunType === 'burst') return Game.persist.owned.burst_mag_150 ? 150 : 90;   // v1.327
   if (gunType === 'gascarbine') return Game.persist.owned.gascarbine_mag_45 ? 45 : 30;   // v1.446: its gas mag, or the long one
   if (gunType === 'dmr') return Game.persist.owned.dmr_mag_40 ? 40 : 20;   // v1.448: its short mag, or the long one
-  if (gunType === 'breakbarrel') return Game.persist.owned.breakbarrel_mag_50 ? 50 : 30;   // v1.447: its BB tin, or the big tin
+  if (gunType === 'breakbarrel') return Game.persist.owned.breakbarrel_mag_50 ? 50 : 30;   // v1.447
   if (gunType === 'semishotgun') return Game.persist.owned.semishotgun_mag_90 ? 90 : 60;   // v1.328
   if (gunType === 'm249') return Game.persist.owned.m249_mag_1500 ? 1500 : 800;   // v1.335: its box
   if (gunType === 'l96') return Game.persist.owned.l96_mag_20 ? 20 : 10;   // v1.336
@@ -136,7 +136,7 @@ function getMaxAmmoForGun(gunType) {
   if (gunType === 'drumshotgun') return Game.persist.owned.drumshotgun_mag_160 ? 160 : 100;   // v1.439: its drum, or the big drum
   if (gunType === 'autopistol') return Game.persist.owned.autopistol_mag_50 ? 50 : 24;   // v1.438: its flush mag, or the long stick
   if (gunType === 'derringer') return Game.persist.owned.derringer_mag_30 ? 30 : 20;   // v1.433: its pocket tin, or the big tin
-  if (gunType === 'double') return Game.persist.owned.double_mag_54 ? 54 : 36;   // v1.432: its shell pouch, or the bandolier
+  if (gunType === 'double') return Game.persist.owned.double_mag_54 ? 54 : 36;   // v1.432
   if (gunType === 'pumpsniper') return Game.persist.owned.pumpsniper_mag_30 ? 30 : 20;   // v1.416: its mag, or the long one
   if (gunType === 'uzi') return Game.persist.owned.uzi_mag_120 ? 120 : 60;   // v1.414: its stick mag, or the long one
   if (gunType === 'm60') return Game.persist.owned.m60_mag_1000 ? 1000 : 500;   // v1.413: its ammo can, or the big one
@@ -658,7 +658,7 @@ const GUN_MAGS = {
     displayName: 'Thunder Pump', baseCap: 30, price: 75, ownFlag: 'thunder',
     blurb: 'A pump-up air shotgun. Pump it between every shot; it throws four or five BBs in a wide cloud. Hard to miss up close, useless far off.',
     mags: [ { flag: 'thunder_mag_50', cap: 50, price: 15 } ],
-    spares: [ { key: 'spare_mag_thunder', label: 'Spare Thunder Shell Box (30)', price: 10 } ],
+    spares: [ { key: 'spare_mag_thunder', label: 'Spare Thunder Pump Mag (30)', price: 10 } ],
   },
   sixshooter: {
     displayName: 'Six-Shooter', baseCap: 6, price: 70, ownFlag: 'sixshooter',
@@ -670,7 +670,7 @@ const GUN_MAGS = {
     displayName: 'Bucket Gun', baseCap: 600, price: 65, ownFlag: 'bucket',   // v1.295 (D.50, Michael: A): $110 → $65, the worst value in the shop
     blurb: 'Battery-powered, with a bucket of BBs on top. It never stops, but the BBs come out slow and soft and drift off past ten metres.',
     mags: [ { flag: 'bucket_mag_1000', cap: 1000, price: 25 } ],
-    spares: [ { key: 'spare_mag_bucket', label: 'Spare BB Bottle (600)', price: 15 } ],
+    spares: [ { key: 'spare_mag_bucket', label: 'Spare Bucket Gun Mag (600)', price: 15 } ],
   },
   boltpistol: {
     displayName: 'Bolt Pistol', baseCap: 8, price: 95, ownFlag: 'boltpistol',
@@ -751,9 +751,9 @@ const GUN_MAGS = {
   },
   breakbarrel: {
     displayName: 'Break-Barrel', baseCap: 30, price: 60, ownFlag: 'breakbarrel', cheap: true,
-    blurb: 'A beech-stocked spring air rifle from the farm store, the kind you get for your birthday before anything else. One shot, then break the barrel down over your knee to cock the spring and thumb the next BB in. It is slow, but the stiff spring throws a fast BB that stays straight longer than the AR\'s, for half its price. Its BBs come in a tin of 30.',
+    blurb: 'A beech-stocked spring air rifle from the farm store, the kind you get for your birthday before anything else. One shot, then break the barrel down over your knee to cock the spring and thumb the next BB in. It is slow, but the stiff spring throws a fast BB that stays straight longer than the AR\'s, for half its price. Its mag holds 30.',
     mags: [ { flag: 'breakbarrel_mag_50', cap: 50, price: 8 } ],
-    spares: [ { key: 'spare_mag_breakbarrel', label: 'Spare Break-Barrel Tin (30)', price: 4 } ],
+    spares: [ { key: 'spare_mag_breakbarrel', label: 'Spare Break-Barrel Mag (30)', price: 4 } ],
   },
   // v1.327 (backlog D.63, batch 1): the burst rifle, an electric M16 that fires three BBs a pull
   burst: {
@@ -773,7 +773,7 @@ const GUN_MAGS = {
   // v1.328 (backlog D.63, batch 1): the semi-auto shotgun, the spring shotgun's cloud of BBs on every pull
   semishotgun: {
     displayName: 'Semi-Auto Shotgun', baseCap: 60, price: 160, ownFlag: 'semishotgun',
-    blurb: 'A tactical shotgun in olive and black with red shells on its side. No pump: every pull throws a cloud of two or three BBs, as fast as you can pull, up to about two and a half a second.',
+    blurb: 'A tactical shotgun in olive and black. No pump: every pull throws a cloud of two or three BBs, as fast as you can pull, up to about two and a half a second.',
     mags: [ { flag: 'semishotgun_mag_90', cap: 90, price: 20 } ],
     spares: [ { key: 'spare_mag_semishotgun', label: 'Spare Semi-Auto Shotgun Mag (60)', price: 14 } ],
   },
@@ -844,9 +844,9 @@ const GUN_MAGS = {
   // Spring Shotgun's two or three, for a slower pump and a heavier gun
   spas: {
     displayName: 'SPAS-12', baseCap: 45, price: 140, ownFlag: 'spas',
-    blurb: 'A heavy black pump shotgun with a vented shield over its barrel and a folding metal stock. Every pump throws three BBs, never two, in a tighter, faster cloud than the Spring Shotgun\'s. The pump is slower and the gun is heavier. Its shells hold 45 BBs, fifteen shots.',
+    blurb: 'A heavy black pump shotgun with a vented shield over its barrel and a folding metal stock. Every pump throws three BBs, never two, in a tighter, faster cloud than the Spring Shotgun\'s. The pump is slower and the gun is heavier. Its mag holds 45 BBs, fifteen shots.',
     mags: [ { flag: 'spas_mag_72', cap: 72, price: 22 } ],
-    spares: [ { key: 'spare_mag_spas', label: 'Spare SPAS Shells (45)', price: 14 } ],
+    spares: [ { key: 'spare_mag_spas', label: 'Spare SPAS Mag (45)', price: 14 } ],
   },
   // v1.399 (backlog D.63, batch 5): the Gas Pistol, a green-gas blowback pistol: no slide to rack between shots, the gas
   // kicks it back; a faster, tighter BB than the Electric Pistol's, from a smaller mag whose gas cools as it empties
@@ -860,9 +860,9 @@ const GUN_MAGS = {
   // fires with nothing to thumb back, but the long pull is slow; six shells, a steady push from the CO2
   magnum: {
     displayName: 'Magnum', baseCap: 6, price: 150, ownFlag: 'magnum',
-    blurb: 'A heavy blued CO2 revolver with a long barrel and a rubber grip, the one from the older kid\'s birthday. Double-action: every pull turns the cylinder and fires, nothing to thumb back, but the pull is long, so about two and a half a second. Its BB flies faster and straighter than the Six-Shooter\'s and the CO2 pushes the sixth as hard as the first. Six shells; bring spares.',
+    blurb: 'A heavy blued CO2 revolver with a long barrel and a rubber grip, the one from the older kid\'s birthday. Double-action: every pull turns the cylinder and fires, nothing to thumb back, but the pull is long, so about two and a half a second. Its BB flies faster and straighter than the Six-Shooter\'s and the CO2 pushes the sixth as hard as the first. Six shots; bring spares.',
     mags: [],
-    spares: [ { key: 'spare_mag_magnum', label: 'Spare Magnum Shells (6)', price: 5 } ],
+    spares: [ { key: 'spare_mag_magnum', label: 'Spare Magnum Cylinder (6)', price: 5 } ],
   },
   // v1.412 (backlog D.63, batch 6): the Lever Gun, a spring cowboy carbine: work the lever every shot, quicker than a
   // bolt, a BB faster and straighter than the AR's; a tube of twelve
@@ -870,7 +870,7 @@ const GUN_MAGS = {
     displayName: 'Lever Gun', baseCap: 12, price: 120, ownFlag: 'lever',
     blurb: 'A cowboy carbine in walnut with a shiny brass receiver, like the one from the old westerns on TV. Work the lever down and up for every shot: slower than a slide, quicker than a bolt. Its BB flies faster and straighter than the Spring Assault Rifle\'s, and it is lighter to carry. Twelve in the tube under the barrel; a long tube holds sixteen.',
     mags: [ { flag: 'lever_mag_16', cap: 16, price: 14 } ],
-    spares: [ { key: 'spare_mag_lever', label: 'Spare Lever Gun BBs (12)', price: 6 } ],
+    spares: [ { key: 'spare_mag_lever', label: 'Spare Lever Gun Mag (12)', price: 6 } ],
   },
   // v1.414 (backlog D.63, batch 6): the Uzi, a burst SMG: the electric switch set to three, a burst a pull, the BBs
   // close together; a stick mag of 60 up the grip
@@ -888,15 +888,15 @@ const GUN_MAGS = {
   // for every shot, as the Six-Shooter, for the straightest BB of any revolver
   longrev: {
     displayName: 'Long Revolver', baseCap: 6, price: 170, ownFlag: 'longrev',
-    blurb: 'A stainless CO2 revolver with a long eight-inch barrel and a walnut grip, the one for tin cans off the fence. Single-action: thumb the hammer back for every shot, like the Six-Shooter, so it fires slower than the Magnum. But its BB flies faster and straighter than any other revolver\'s and the long barrel holds steady when you aim. Six shells; bring spares.',
+    blurb: 'A stainless CO2 revolver with a long eight-inch barrel and a walnut grip, the one for tin cans off the fence. Single-action: thumb the hammer back for every shot, like the Six-Shooter, so it fires slower than the Magnum. But its BB flies faster and straighter than any other revolver\'s and the long barrel holds steady when you aim. Six shots; bring spares.',
     mags: [],
-    spares: [ { key: 'spare_mag_longrev', label: 'Spare Long Revolver Shells (6)', price: 5 } ],
+    spares: [ { key: 'spare_mag_longrev', label: 'Spare Long Revolver Cylinder (6)', price: 5 } ],
   },
   snubnose: {
     displayName: 'Snub-Nose', baseCap: 6, price: 110, ownFlag: 'snubnose',
     blurb: 'The Magnum with its barrel sawn down to a stub: the same CO2 cylinder of six and the same long double-action pull, in a revolver half the weight. You walk nearly as fast as with the Derringer, but the short barrel throws a slower BB that wanders past five metres, so it is a gun for the side yard, not the street.',
     mags: [],
-    spares: [ { key: 'spare_mag_snubnose', label: 'Spare Snub-Nose Shells (6)', price: 5 } ],
+    spares: [ { key: 'spare_mag_snubnose', label: 'Spare Snub-Nose Cylinder (6)', price: 5 } ],
   },
   autopistol: {
     displayName: 'Auto Pistol', baseCap: 24, price: 95, ownFlag: 'autopistol',
@@ -908,13 +908,13 @@ const GUN_MAGS = {
     displayName: 'Derringer', baseCap: 20, price: 35, ownFlag: 'derringer',
     blurb: 'A tiny nickel-plated pocket pistol with a cream grip, two short barrels one on top of the other, the kind that came in a cap-gun set. Pull once for the top barrel, again for the bottom, then tip the barrels up and drop two BBs in. It fits in your hand and you run fastest with it, but the short barrels throw a slow BB that wanders early, so get close.',
     mags: [ { flag: 'derringer_mag_30', cap: 30, price: 5 } ],
-    spares: [ { key: 'spare_mag_derringer', label: 'Spare BB Tin (20)', price: 2 } ],
+    spares: [ { key: 'spare_mag_derringer', label: 'Spare Derringer Mag (20)', price: 2 } ],
   },
   double: {
     displayName: 'Double-Barrel', baseCap: 36, price: 90, ownFlag: 'double',
-    blurb: 'A side-by-side break-action shotgun with a walnut stock, the kind somebody’s grandpa kept in the closet. Two barrels, three BBs each: pull once for the right barrel, again for the left, then break it open and drop two fresh shells in, which takes a while. Two quick shots up close hit harder than any pump, but then you’re standing there with it open.',
+    blurb: 'A side-by-side break-action shotgun with a walnut stock, the kind somebody’s grandpa kept in the closet. Two barrels, three BBs each: pull once for the right barrel, again for the left, then break it open and load it again, which takes a while. Two quick shots up close hit harder than any pump, but then you’re standing there with it open.',
     mags: [ { flag: 'double_mag_54', cap: 54, price: 14 } ],
-    spares: [ { key: 'spare_mag_double', label: 'Spare Shell Pouch (36)', price: 10 } ],
+    spares: [ { key: 'spare_mag_double', label: 'Spare Double-Barrel Mag (36)', price: 10 } ],
   },
   pumpsniper: {
     displayName: 'Pump Sniper', baseCap: 20, price: 110, ownFlag: 'pumpsniper',
@@ -940,9 +940,9 @@ const GUN_MAGS = {
   // barrel, a short quick pump; a wider cloud than the Spring Shotgun's
   ksg: {
     displayName: 'KSG', baseCap: 60, price: 150, ownFlag: 'ksg',
-    blurb: 'A stubby black bullpup pump shotgun that looks like it came out of a video game. The shells ride in two tubes under the barrel, so it holds more than any other pump, and the whole thing is barely longer than its barrel, so you can still run with it. The pump is short and quick. The short barrel throws a wider cloud than the Spring Shotgun.',
+    blurb: 'A stubby black bullpup pump shotgun that looks like it came out of a video game. The BBs ride in two tubes under the barrel, so it holds more than any other pump, and the whole thing is barely longer than its barrel, so you can still run with it. The pump is short and quick. The short barrel throws a wider cloud than the Spring Shotgun.',
     mags: [ { flag: 'ksg_mag_90', cap: 90, price: 24 } ],
-    spares: [ { key: 'spare_mag_ksg', label: 'Spare KSG Shells (60)', price: 15 } ],
+    spares: [ { key: 'spare_mag_ksg', label: 'Spare KSG Mag (60)', price: 15 } ],
   },
   // v1.404 (backlog D.63, batch 5): the M14, a marksman rifle between the rifles and the snipers: a battery semi in walnut
   m14: {
@@ -1193,8 +1193,8 @@ function describeSlot(idx) {
       spare_mag_ump_200: 'Spare 200-rd UMP Mag',
       spare_mag_mac10: 'Spare 50-rd MAC-10 Mag',
       spare_mag_mac10_100: 'Spare 100-rd MAC-10 Mag',
-      spare_mag_thunder: 'Spare Thunder Shell Box (30)', spare_mag_sixshooter: 'Spare Cylinder (6)',   // v1.168
-      spare_mag_bucket: 'Spare BB Bottle (600)', spare_mag_boltpistol: 'Spare 8-rd Bolt Pistol Mag',
+      spare_mag_thunder: 'Spare 30-rd Thunder Pump Mag', spare_mag_sixshooter: 'Spare Cylinder (6)',   // v1.168
+      spare_mag_bucket: 'Spare 600-rd Bucket Gun Mag', spare_mag_boltpistol: 'Spare 8-rd Bolt Pistol Mag',
       spare_mag_famas: 'Spare 25-rd FAMAS Mag',   // v1.325
       spare_mag_epistol: 'Spare 18-rd Electric Pistol Mag', spare_mag_erifle: 'Spare 30-rd Electric Rifle Mag',   // v1.326
       spare_mag_burst: 'Spare 90-rd Burst Rifle Mag',   // v1.327
@@ -1208,25 +1208,25 @@ function describeSlot(idx) {
       spare_mag_m4: 'Spare 300-rd M4 Mag',   // v1.373
       spare_mag_svd: 'Spare 20-rd SVD Mag',   // v1.395
       spare_mag_rpk: 'Spare 600-rd RPK Drum',   // v1.396
-      spare_mag_spas: 'Spare 45-rd SPAS Shells',   // v1.398
+      spare_mag_spas: 'Spare 45-rd SPAS Mag',   // v1.398
       spare_mag_gas: 'Spare 15-rd Gas Pistol Mag',   // v1.399
       spare_mag_thompson: 'Spare 100-rd Thompson Drum',   // v1.403
       spare_mag_m14: 'Spare 30-rd M14 Mag',   // v1.404
-      spare_mag_magnum: 'Spare 6-rd Magnum Shells',   // v1.410
-      spare_mag_ksg: 'Spare 60-rd KSG Shells',   // v1.411
-      spare_mag_lever: 'Spare 12-rd Lever Gun BBs',   // v1.412
+      spare_mag_magnum: 'Spare 6-rd Magnum Cylinder',   // v1.410
+      spare_mag_ksg: 'Spare 60-rd KSG Mag',   // v1.411
+      spare_mag_lever: 'Spare 12-rd Lever Gun Mag',   // v1.412
       spare_mag_m60: 'Spare 500-rd M60 Can',   // v1.413
       spare_mag_uzi: 'Spare 60-rd Uzi Mag',   // v1.414
       spare_mag_pumpsniper: 'Spare 20-rd Pump Sniper Mag',   // v1.416
-      spare_mag_double: 'Spare 36-rd Shell Pouch',   // v1.432
-      spare_mag_derringer: 'Spare 20-BB Derringer Tin',   // v1.433
+      spare_mag_double: 'Spare 36-rd Double-Barrel Mag',   // v1.432
+      spare_mag_derringer: 'Spare 20-rd Derringer Mag',   // v1.433
       spare_mag_autopistol: 'Spare 24-rd Auto Pistol Mag',   // v1.438
-      spare_mag_snubnose: 'Spare 6-rd Snub-Nose Shells',   // v1.440
+      spare_mag_snubnose: 'Spare 6-rd Snub-Nose Cylinder',   // v1.440
       spare_mag_drumshotgun: 'Spare 100-BB Shotgun Drum',   // v1.439
       spare_mag_gascarbine: 'Spare 30-rd Gas Carbine Mag',   // v1.446
-      spare_mag_breakbarrel: 'Spare 30-BB Break-Barrel Tin',   // v1.447
+      spare_mag_breakbarrel: 'Spare 30-rd Break-Barrel Mag',   // v1.447
       spare_mag_dmr: 'Spare 20-rd DMR Mag',   // v1.448
-      spare_mag_longrev: 'Spare 6-rd Long Revolver Shells',   // v1.449
+      spare_mag_longrev: 'Spare 6-rd Long Revolver Cylinder',   // v1.449
     };
     const cap = SPARE_MAG_CAP[slot.refId] || 10;
     const longIn = !!(Game.gun.spareLong || {})[idx];   // v1.428: the long mag you pulled sits in this pouch
@@ -1310,7 +1310,7 @@ function startNoodleSwing() {
   if (Game.player._holdT > 0 || Game.player._goingHome) return false;   // v1.280 (D.47; v1.290: walking home)
   const N = Game.noodle;
   if (N.t >= 0 || N.cd > 0) return false;
-  if (Game.held.using) { Game.held.using = false; Game.held.useProgress = 0; Game.held.useKind = null; Game.held._feedingActive = false; }
+  if (Game.held.using) stopHeldUse();
   N.t = 0; N.cd = NOODLE_COOLDOWN; N.hitDone = false;
   N.swings = (N.swings || 0) + 1;
   playNoodleWhoosh();
@@ -1479,16 +1479,16 @@ const MAG_WEIGHT = {
   spare_mag_gas: 0.7,   // v1.399: a gas mag is heavy for its size
   spare_mag_thompson: 1.4,   // v1.403: a drum
   spare_mag_m14: 0.8,   // v1.404
-  spare_mag_magnum: 0.4,   // v1.410: six loaded shells in a speed loader
+  spare_mag_magnum: 0.4,   // v1.410: a loaded cylinder
   spare_mag_ksg: 1.4,   // v1.411
   spare_mag_lever: 0.3,   // v1.412
   spare_mag_m60: 3,   // v1.413: a full ammo can
   spare_mag_uzi: 0.5,   // v1.414
   spare_mag_pumpsniper: 1.0,   // v1.416: the sniper's
-  spare_mag_double: 0.8,   // v1.432: a pouch of shells
-  spare_mag_derringer: 0.2,   // v1.433: a small tin
+  spare_mag_double: 0.8,   // v1.432
+  spare_mag_derringer: 0.2,   // v1.433: a small mag
   spare_mag_autopistol: 0.6,   // v1.438: the Electric Pistol's
-  spare_mag_snubnose: 0.4,   // v1.440: the Magnum's speed loader
+  spare_mag_snubnose: 0.4,   // v1.440: the Magnum's
   spare_mag_drumshotgun: 1.8,   // v1.439: a full drum
   spare_mag_gascarbine: 0.9,   // v1.446: a gas mag, heavier than a spring one
   spare_mag_breakbarrel: 0.2,   // v1.447: a small tin
@@ -2088,7 +2088,7 @@ const SHOP_CATALOG = [
 
   // === Loadout: speed loaders (held device, refills mag mid-match) ===
   { id:'sl_50', category:'Loadout', name:'Speed Loader (50 BBs)', price:15,
-    desc:'Plunger-style loader, holds 50 BBs. Equip in a slot, hold LMB to feed BBs into your mag. ~0.6s per BB.',
+    desc:'Plunger-style loader, holds 50 BBs. Equip in a slot; it takes the mag out of your gun, and holding LMB pushes in five BBs at a time.',
     isOwned:()=>false, isLocked:()=>false, apply:()=>buySpeedLoader('sl_50'), buttonLabel:()=>'BUY' },
   { id:'sl_100', category:'Loadout', name:'Speed Loader (100 BBs)', price:25,
     desc:'Larger loader holding 100 BBs. Same reload speed; more juice between home refills.',

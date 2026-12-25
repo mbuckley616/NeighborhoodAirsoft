@@ -703,6 +703,19 @@
   }
   #jamBar .jam-label { color: var(--ui-danger); }
   #useBar .use-label { color: #6abf69; }
+  /* v1.570: what to press to have BBs in the gun again, where the rack and swap bars come up */
+  #reloadPrompt {
+    position: absolute; left: 50%; bottom: 27%; transform: translateX(-50%);
+    padding: 7px 16px; text-align: center; white-space: nowrap; pointer-events: none; display: none;
+    background: var(--ui-bg); border: 1px solid var(--ui-accent); border-radius: 4px;
+  }
+  #reloadPrompt.low, #useBar.low { bottom: 8%; }   /* under your hands while they are on the mag */
+  #reloadPrompt .rp-line { font-size: 16px; color: var(--ui-text); letter-spacing: 1px; }
+  #reloadPrompt .rp-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+  #reloadPrompt .rp-row { font-size: 15px; color: var(--ui-text); margin-top: 5px; }
+  #reloadPrompt .rp-row span { color: #aaa; font-size: 12px; margin-left: 6px; }
+  #reloadPrompt .rp-or { font-size: 12px; color: var(--ui-accent); margin-top: 3px; }
+  #reloadPrompt kbd { background: var(--ui-accent); color: #000; padding: 1px 7px; border-radius: 2px; font-family: inherit; font-weight: bold; }
   .cock-track, .jam-track, .use-track {
     width: 100%;
     height: 6px;
@@ -2756,11 +2769,13 @@
   #hud :is(#rosterHud .label, #rosterHud .r-side-name, #partyHud .pt-name, #timerHud .timer-label, #healthHud .label, #loadoutHud .label, #ammoHud .gun-name,
     #ammoHud .bag-line, #ammoHud .cash-line, #ammoHud .status, #stanceHud, #squadHud .sq-k, #squadHud .sq-hint,
     #rangeHud .rg-k, #rangeHud .rg-hint, #loadoutHud .hint, #tutorialHud .tut-step, #bedroomHud .cash-label, #bedroomHud .bag-label,
-    #bedroomHud .pad-line) {
+    #bedroomHud .pad-line, #reloadPrompt :is(.rp-sub, .rp-or)) {
     font-family: var(--nb-hand); font-size: 14px; letter-spacing: 1px;
   }
   #hud #timerHud .timer-label { font-size: 13px; }
   #hud #stanceHud { font-size: 14px; letter-spacing: 0.5px; }
+  #hud #reloadPrompt :is(.rp-line, .rp-row) { font-family: var(--nb-hand); font-size: 20px; }   /* v1.570 */
+  #hud #reloadPrompt .rp-row span { font-size: 15px; }
   #hud #interactPrompt {
     font-family: var(--nb-hand); font-size: 17px; color: var(--nb-ink); line-height: var(--nb-rule); padding: 0 14px 3px;
     border: none; border-radius: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
@@ -2828,6 +2843,7 @@
     <div class="jam-label">JAMMED — HOLD R TO CLEAR</div>
     <div class="jam-track"><div class="jam-fill" id="jamFill"></div></div>
   </div>
+  <div id="reloadPrompt"></div>  <!-- v1.570 -->
   <div id="useBar">
     <div class="use-label" id="useLabel">LOADING</div>
     <div class="use-track"><div class="use-fill" id="useFill"></div></div>

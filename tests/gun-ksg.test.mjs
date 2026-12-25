@@ -15,7 +15,7 @@ const sh = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare KSG Shells (60)') };
+  const out = { names, pic, paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare KSG Mag (60)') };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const sp = gt => { const s = getGunSpec(gt); return { v: s.muzzleVelocity, base: s.baseSpread, straight: s.curveOnsetDistance, cock: s.cockTime, walk: s.playerSpeedMult, type: s.cockType, mode: s.fireMode, electric: !!s.electric, w: GUN_WEIGHT[gt], cap: getMaxAmmoForGun(gt) }; };
   out.k = sp('ksg'); out.others = ['shotgun', 'thunder', 'spas', 'semishotgun'].map(sp);
@@ -25,10 +25,10 @@ const sh = await page.evaluate(() => {
 });
 console.log('   SHOTGUNS: ' + sh.names.join(' · '));
 console.log('   specs ' + JSON.stringify({ k: sh.k, others: sh.others }));
-check('KSG: under SHOTGUNS after the SPAS-12, before the Semi-Auto Shotgun, with its picture, $150 from its page, in your hands; the page sells its spare shells',
+check('KSG: under SHOTGUNS after the SPAS-12, before the Semi-Auto Shotgun, with its picture, $150 from its page, in your hands; the page sells its spare mag',
   JSON.stringify(sh.names) === '["Spring Shotgun","Double-Barrel","Thunder Pump","SPAS-12","KSG","Semi-Auto Shotgun","Drum Shotgun"]' && sh.pic && sh.paid === 150 && sh.equipped === 'ksg' && sh.spare, sh);
 const [spring, thunder, spas] = sh.others;
-check('KSG: a spring pump with the Spring Shotgun\'s 2 or 3 BBs at 30 m/s; a wider cloud (0.62) and straight for less (7 m); the quickest pump (0.7 s) and the quickest walk (1.04) of the shotguns; the most shells (60)',
+check('KSG: a spring pump with the Spring Shotgun\'s 2 or 3 BBs at 30 m/s; a wider cloud (0.62) and straight for less (7 m); the quickest pump (0.7 s) and the quickest walk (1.04) of the shotguns; the most BBs (60)',
   sh.k.type === 'pump' && sh.k.mode === 'semi' && !sh.k.electric && JSON.stringify(sh.pellets) === '[2,3]' && sh.k.v === spring.v
   && sh.k.base === 0.62 && sh.k.base > spring.base && sh.k.base > spas.base && sh.k.straight === 7 && sh.k.straight < spring.straight
   && sh.k.cock === 0.7 && sh.k.cock < spring.cock && sh.k.cock < thunder.cock && sh.k.cock < spas.cock

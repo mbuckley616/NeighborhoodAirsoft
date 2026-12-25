@@ -15,7 +15,7 @@ const sh = await page.evaluate(() => {
   const cash0 = Game.persist.cash;
   [...document.querySelectorAll('#shopScreen .shop-item-buy')].find(b => /^BUY \$/.test(b.textContent)).click();
   const text = document.querySelector('#shopScreen').textContent;
-  const out = { names, pic, line: text.includes('Break-action, 2 barrels'), paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Shell Pouch (36)') };
+  const out = { names, pic, line: text.includes('Break-action, 2 barrels'), paid: cash0 - Game.persist.cash, equipped: Game.persist.equipped.gun, spare: text.includes('Spare Double-Barrel Mag (36)') };
   document.querySelector('#shopScreen .shop-back-btn').click(); closeShop();
   const sp = gt => { const s = getGunSpec(gt); return { v: s.muzzleVelocity, base: s.baseSpread, straight: s.curveOnsetDistance, cock: s.cockTime, walk: s.playerSpeedMult, type: s.cockType, mode: s.fireMode, electric: !!s.electric, barrels: s.barrels || 0, w: GUN_WEIGHT[gt], cap: getMaxAmmoForGun(gt) }; };
   out.d = sp('double'); out.others = ['shotgun', 'thunder', 'spas', 'ksg', 'semishotgun'].map(sp);
@@ -24,7 +24,7 @@ const sh = await page.evaluate(() => {
 });
 console.log('   SHOTGUNS: ' + sh.names.join(' · '));
 console.log('   specs ' + JSON.stringify({ d: sh.d, others: sh.others }));
-check('Double-Barrel: under SHOTGUNS after the Spring Shotgun, with its picture and "Break-action, 2 barrels" in its line, $90 from its page, in your hands; the page sells its spare shell pouch',
+check('Double-Barrel: under SHOTGUNS after the Spring Shotgun, with its picture and "Break-action, 2 barrels" in its line, $90 from its page, in your hands; the page sells its spare mag',
   JSON.stringify(sh.names) === '["Spring Shotgun","Double-Barrel","Thunder Pump","SPAS-12","KSG","Semi-Auto Shotgun","Drum Shotgun"]' && sh.pic && sh.line && sh.paid === 90 && sh.equipped === 'double' && sh.spare, sh);
 const [spring, thunder, spas] = sh.others;
 check('Double-Barrel: two barrels of three BBs at 33 m/s, a cloud between the SPAS-12\'s and the Spring Shotgun\'s, the longest re-cock of the shotguns (1.5 s, "break"), 36 in the pouch',

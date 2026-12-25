@@ -202,6 +202,7 @@ const PAD_WORDS = [
   [/<kbd>Right-Mouse<\/kbd>/g, '<kbd>LT</kbd>'],
   [/Click <kbd>Left-Mouse<\/kbd>/g, 'Pull <kbd>RT</kbd>'],
   [/<kbd>Left-Mouse<\/kbd>/g, '<kbd>RT</kbd>'],
+  [/<kbd>LMB<\/kbd>/g, '<kbd>RT</kbd>'],   // v1.570: the reload prompt
   [/<kbd>R<\/kbd>/g, '<kbd>X</kbd>'],
   [/<kbd>E<\/kbd>/g, '<kbd>A</kbd>'],
   [/<kbd>Space<\/kbd>/g, '<kbd>A</kbd>'],
@@ -528,6 +529,7 @@ function onLmbDown() {
   const heldSlot = describeSlot(Game.held.slotIdx);
   if (!heldSlot) return;
   if (heldSlot.kind === 'gun') {
+    if (loaderOut()) return;   // v1.570: the mag is still on its way back in
     // If cocked and ammo > 0, fire immediately on click.
     // v1.20: auto guns bypass the fireCooldown gate — their rate is governed
     // by the cyclic timer in updateGun, not the semi-mode lockout.
@@ -591,15 +593,12 @@ function onLmbDown() {
       updateAmmoHud();
     }
   } else if (heldSlot.kind === 'speed_loader') {
-    // v1.49: continuous feed. Just enter feeding mode if there's anything to do;
-    // the per-frame step moves BBs loader->mag and stops when the mag is full or
-    // the loader runs dry. No precomputed duration — the player holds until
-    // satisfied and releases whenever they like.
+    // v1.49: just enter feeding mode if there's anything to do; v1.570: stepLoader moves the BBs, a push of the plunger
+    // at a time, and stops when the mag is full or the loader runs dry. You let go whenever you like.
     if (heldSlot.ref.currentBBs > 0 && Game.gun.ammo < Game.gun.maxAmmo) {
       Game.held.using = true;
       Game.held.useKind = 'speed_loader';
-      Game.held._feedAccum = 0;        // fractional-BB accumulator
-      Game.held._feedingActive = false;
+      if (Game.gun._loadK >= 1) Game.held._push = Game.held._push || 1e-6;   // a click is a push, however short
     } else {
       // Nothing to feed (empty loader or already-full mag) — small dry click.
       playReloadClick();
@@ -614,15 +613,12 @@ function onLmbDown() {
       return;
     }
     if (heldSlot.bbs <= 0) { playReloadClick(); return; }   // v1.323 (B.14): an empty spare mag dry-clicks
-    Game.held.using = true;
-    Game.held.useProgress = 0;
-    Game.held.useDuration = 0.4 * ((Game.gun.magLong === false && !(Game.gun.spareLong || {})[Game.held.slotIdx]) ? 1 : getReloadMult(Game.gun.type));   // v1.426: a long taped mag is slower to swap out (v1.428: in or out; two plain mags swap at 0.4 s)
-    Game.held.useKind = 'spare_mag';
-    Game.held.useMagCap = heldSlot.magCap;
+    startMagSwap(Game.held.slotIdx);
   }
 }
 
 function onLmbUp() {
+  if (Game.held.using) { stopHeldUse(); return; }   // v1.570: let go part way through a swap, the old mag stays in
   const heldSlot = describeSlot(Game.held.slotIdx);
   if (!heldSlot) return;
   if (heldSlot.kind === 'gun') {
@@ -647,11 +643,6 @@ function onLmbUp() {
         Game.gun.cockProgress = 0;
       }
     }
-  } else if (Game.held.using) {
-    Game.held.using = false;
-    Game.held.useProgress = 0;
-    Game.held.useKind = null;
-    Game.held._feedingActive = false;
   }
 }
 
@@ -680,11 +671,7 @@ function trySwitchSlot(targetIdx) {
   if (targetIdx === Game.held.slotIdx) return;
   if (Game.gun.jammed) return;
   if (Game.held.using) {
-    // Cancel current use
-    Game.held.using = false;
-    Game.held.useProgress = 0;
-    Game.held.useKind = null;
-    Game.held._feedingActive = false;
+    stopHeldUse();   // cancel current use
   }
   const slot = Game.persist.loadoutSlots[targetIdx];
   if (!slot) return; // can't switch to empty slot

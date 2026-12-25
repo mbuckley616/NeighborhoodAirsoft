@@ -572,7 +572,7 @@ function measureGunForUnder(group, mount) {
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
   let bottom = null, frontZ = 0, frontY = mount.barrelY;
   group.traverse(o => {
-    if (!o.isMesh || !o.geometry || !o.visible || o.userData.fpHand) return;   // v1.219: not the hands
+    if (!o.isMesh || !o.geometry || !o.visible || o.userData.fpHand || o.userData.fpItem) return;   // v1.219: not the hands
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(inv);
     if (b.min.x > 0.004 || b.max.x < -0.004) return;                       // off the centre line
@@ -593,7 +593,7 @@ function gunUndersideOver(group, mount, zFront, zBack) {
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
   let bottom = null;
   group.traverse(o => {
-    if (!o.isMesh || !o.geometry || !o.visible || o.userData.fpHand) return;
+    if (!o.isMesh || !o.geometry || !o.visible || o.userData.fpHand || o.userData.fpItem) return;
     for (let p = o.parent; p && p !== group; p = p.parent) if (!p.visible || p.userData.fpHand) return;
     if (o.material && o.material.transparent && o.material.depthWrite === false) return;   // v1.442: not a laser's or light's beam
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
@@ -891,7 +891,7 @@ function measureGunForStock(group) {
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
   const boxes = [];
   group.traverse(o => {
-    if (!o.isMesh || !o.geometry || !o.visible || o.userData.fpHand) return;
+    if (!o.isMesh || !o.geometry || !o.visible || o.userData.fpHand || o.userData.fpItem) return;
     if (o.material && o.material.transparent) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(inv);
@@ -1729,6 +1729,12 @@ function buildFPLoader() {
   stem.rotation.x = Math.PI / 2;
   stem.position.set(0, 0, 0.12);
   group.add(stem);
+  // v1.570: the button your thumb pushes, at the end of the stem; the two go down together with each push
+  const button = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 12), plungerMat);
+  button.rotation.x = Math.PI / 2;
+  button.position.set(0, 0, 0.143);
+  group.add(button);
+  group.userData.push = [[stem, 0.12], [button, 0.143]];
 
   // Brand label (decorative red stripe)
   const label = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.005, 0.04), accentMat);
@@ -1742,8 +1748,9 @@ function buildFPLoader() {
   // is built along local Z. In-engine the +X pitch is what drops the nozzle end
   // (the earlier -X pitch put the nozzle UP — corrected here against a live
   // screenshot rather than the isolated transform sim, which disagreed).
-  group.userData.baseRot = { x: 1.4, y: 0.35, z: -0.15 };
-  group.userData.basePos = { x: 0.07, y: -0.13, z: -0.26 };
+  // v1.570: over the mag in your other hand, the nozzle on its feed lips, the plunger up and to the right
+  group.userData.baseRot = { x: -1.05, y: 0.83, z: 0 };
+  group.userData.basePos = { x: 0.065, y: -0.075, z: -0.30 };
   group.position.set(group.userData.basePos.x, group.userData.basePos.y, group.userData.basePos.z);
   group.rotation.set(group.userData.baseRot.x, group.userData.baseRot.y, group.userData.baseRot.z);
   group.visible = false;

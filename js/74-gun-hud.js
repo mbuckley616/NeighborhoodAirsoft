@@ -65,6 +65,183 @@ function settleGunClimb(dt) {
   if (Math.abs(g._climb) < 1e-5 && Math.abs(g._climbYaw) < 1e-5) g._climb = g._climbYaw = 0;
 }
 
+// v1.570 (itch.io, splooby, 1 Dec: "HOW ... DO I RELOAD I HAVE SPARE MAGS IN MY INVENTORY"; Michael, 23 Dec: the prompts
+// "should tell you to EITHER use the speed loader to load your magazine, OR switch to your other magazine", with
+// "animations for using the speed loader on the magazines as well (one hand holding magazine, the other with the speed
+// loader)", and "Running out of ammo in a hectic situation should feel panicked and not something you can rectify in a half
+// second"): RELOADING BY HAND. Out of BBs, a prompt names both ways and their slots; nothing reloads from the gun itself.
+// - The other mag: its slot brings the gun up with your hand on the mag, and holding LMB swaps the two (MAG_SWAP_TIME).
+// - The speed loader: its slot takes the mag out of the gun into one hand, the loader over it in the other
+//   (`Game.gun._loadK`, 0 in the gun to 1 in your hand). LMB pushes the plunger, LOADER_PUSH_BBS at a time. Going back to
+//   the gun puts the mag back in. With the mag out the gun neither fires nor racks.
+// Either way you let go and rack it yourself. An AR's 25: about 3 s with the other mag, 4 s with the loader. The first cut
+// did it all from the trigger or one press of R in 0.9 s: "too close to regular FPS games". R clears a jam and flips taped mags.
+const MAG_SWAP_TIME = 2.0;      // s of hold until the fresh mag is seated and its BBs count
+const MAG_SWAP_SETTLE = 0.3;    // s the gun takes to come back down after it
+const MAG_READY_V = 0.2;        // how far into the swap's motion the gun waits while the other mag's slot is in hand
+const LOADER_OUT_TIME = 0.9;    // s to get the mag out of the gun and the loader over it
+const LOADER_IN_TIME = 0.7;     // s to put the mag back
+const LOADER_PUSH_TIME = 0.34;  // s a push of the plunger takes
+const LOADER_PUSH_BBS = 5;      // BBs a push puts in
+// The slot of the fullest spare mag that fits the gun and holds more than `over` BBs, or -1.
+function bestSpareSlot(over = 0) {
+  let best = -1, most = over;
+  const n = getUnlockedSlotCount(), spare = Game.gun.spareAmmo || {};
+  for (let i = 0; i < n; i++) {
+    const slot = Game.persist.loadoutSlots[i];
+    if (!slot || slot.kind !== 'spare_mag') continue;
+    if (MAG_GUN_FIT[slot.refId] && MAG_GUN_FIT[slot.refId] !== Game.gun.type) continue;
+    if ((spare[i] || 0) > most) { most = spare[i]; best = i; }
+  }
+  return best;
+}
+// The first slot with a speed loader that has BBs in it, or -1.
+function fullLoaderSlot() {
+  const n = getUnlockedSlotCount();
+  for (let i = 0; i < n; i++) {
+    const slot = Game.persist.loadoutSlots[i];
+    if (slot && slot.kind === 'speed_loader' && (Game.persist.speedLoaders.find(l => l.id === slot.refId) || {}).currentBBs > 0) return i;
+  }
+  return -1;
+}
+function tapedReady() { return !!Game.gun.tapedMag && Game.gun.tapedAmmo > 0; }   // the taped twin has BBs: R flips to it
+function magSwapping() { return Game.held.using && Game.held.useKind === 'spare_mag'; }
+function loaderOut() { return (Game.gun._loadK || 0) > 0; }   // the mag is out of the gun, or on its way out or back
+function spareFits(d) { return !!d && d.kind === 'spare_mag' && d.bbs > 0 && (!MAG_GUN_FIT[d.refId] || MAG_GUN_FIT[d.refId] === Game.gun.type); }
+// your hands are on the mag, not on the sights
+function handsOnMag() { const d = describeSlot(Game.held.slotIdx); return loaderOut() || magSwapping() || (!!d && (d.kind === 'speed_loader' || d.kind === 'spare_mag')); }
+function startMagSwap(slotIdx) {
+  const g = Game.gun, H = Game.held;
+  H.using = true;
+  H.useKind = 'spare_mag';
+  H.useSlot = slotIdx;
+  H.useProgress = 0;
+  // v1.426: a long taped mag is slower to swap (v1.428: in or out; two plain mags take the plain time)
+  H.useDuration = MAG_SWAP_TIME * ((g.magLong === false && !(g.spareLong || {})[slotIdx]) ? 1 : getReloadMult(g.type));
+  if (!g.cockReleasing) g.cockProgress = 0;
+  g.autoFireTimer = 0;
+}
+function stopHeldUse() {
+  Game.held.using = false;
+  Game.held.useProgress = 0;
+  Game.held.useKind = null;
+}
+function finishMagSwap() {
+  // v1.323 (B.14): swap mags; the one pulled goes in the pouch with what it had left, and the slot stays
+  const g = Game.gun, si = Game.held.useSlot;
+  if (!g.spareAmmo) g.spareAmmo = {};
+  const fresh = g.spareAmmo[si] || 0;
+  g.spareAmmo[si] = g.ammo;
+  g.ammo = fresh;
+  // v1.428: the mag's size and kind go with it (the long mag's 1.5× stays with the long mag)
+  if (!g.spareCap) g.spareCap = {};
+  if (!g.spareLong) g.spareLong = {};
+  const freshCap = g.spareCap[si] || g.maxAmmo, freshLong = !!g.spareLong[si];
+  g.spareCap[si] = g.maxAmmo;
+  g.spareLong[si] = !!g.magLong;
+  g.maxAmmo = freshCap;
+  g.magLong = freshLong;
+  Game.lmbConsumed = true;   // let go, then rack it: the hold that seated the mag does not go on to that
+  stopHeldUse();
+  Game.held.slotIdx = 0;
+  g._swapV = 0;
+  g._swapTail = 1;
+  if (fpGun) fpGun.userData.kick = Math.max(fpGun.userData.kick || 0, 0.3);   // the push home
+  playReloadClick();
+  updateAmmoHud();
+  updateLoadoutHud();
+}
+// The speed loader, a step at a time: the mag out of the gun while the loader is in hand and back in when it is not, and
+// the plunger's pushes while LMB is held (a push begun is finished, so a click is one push).
+function stepLoader(dt, held) {
+  const g = Game.gun, H = Game.held, sl = held && held.kind === 'speed_loader' ? held.ref : null, k0 = g._loadK || 0;
+  if (sl) { if (!(g._swapV > 0) && !(g._swapTail > 0)) g._loadK = Math.min(1, k0 + dt / LOADER_OUT_TIME); }
+  else if (k0 > 0) g._loadK = Math.max(0, k0 - dt / LOADER_IN_TIME);
+  const k = g._loadK || 0;
+  if ((k0 < 0.27 && k >= 0.27) || (k0 > 0.12 && k <= 0.12)) playReloadClick();   // the mag's catch, out and in
+  if ((k0 > 0) !== (k > 0)) {
+    if (k > 0) { if (!g.cockReleasing) g.cockProgress = 0; g.autoFireTimer = 0; }
+    else if (H._fed) { H._fed = false; if (Tutorial.active) Tutorial.notify('fed'); }   // v1.324 (D.61); v1.570: once the mag is back in
+    updateAmmoHud();
+  }
+  const more = () => !!sl && sl.currentBBs > 0 && g.ammo < g.maxAmmo;
+  const using = H.using && H.useKind === 'speed_loader';
+  if (!sl || k < 1) H._push = 0;
+  else if (H._push > 0 || (using && more())) {
+    const was = H._push || 0;
+    H._push = was + dt / (LOADER_PUSH_TIME * (g.magLong === false ? 1 : getReloadMult(g.type)));   // v1.426: slower into a long taped mag; v1.428: only while it is the one in the gun
+    if (was < 0.6 && H._push >= 0.6 && more()) {
+      const n = Math.min(LOADER_PUSH_BBS, sl.currentBBs, g.maxAmmo - g.ammo);
+      g.ammo += n; sl.currentBBs -= n; H._fed = true;
+      playReloadClick();
+      updateAmmoHud();
+      updateLoadoutHud();
+    }
+    if (H._push >= 1) H._push = using && more() ? H._push - 1 : 0;
+  }
+  if (using && !more() && !(H._push > 0)) { stopHeldUse(); Game.lmbConsumed = true; }   // full, or the loader is empty: the prompt says what next
+}
+// What the gun in hand needs done to it before it fires, by its action
+function cockVerb() {
+  return Game.gun.cockType === 'pump' ? 'pump the forestock'
+       : Game.gun.cockType === 'charge' ? 'pull the charging handle'
+       : Game.gun.cockType === 'bolt' ? 'cycle the bolt'
+       : Game.gun.cockType === 'lever' ? 'work the lever'   // v1.412
+       : Game.gun.cockType === 'break' ? (Game.gun.type === 'derringer' ? 'tip the barrels up and load two BBs' : Game.gun.type === 'breakbarrel' ? 'break the barrel and load a BB' : 'break it open and load both barrels')   // v1.432; v1.433: the Derringer's
+       : 'rack the slide';
+}
+// What gets you to a loadout slot: its number, or on a pad the d-pad (RB or LB, and how many times, when the d-pad gives orders)
+function slotKeyHTML(i) {
+  if (!Pad.active) return `<kbd>${i + 1}</kbd>`;
+  if (!squadMates().length) return `<kbd>D-PAD ${['↑', '→', '↓', '←'][i]}</kbd>`;
+  const full = []; for (let k = 0; k < getUnlockedSlotCount(); k++) if (Game.persist.loadoutSlots[k]) full.push(k);
+  const on = (full.indexOf(i) - full.indexOf(Game.held.slotIdx) + full.length) % full.length, back = full.length - on;
+  return `<kbd>${on <= back ? 'RB' : 'LB'}</kbd>${Math.min(on, back) > 1 ? ' ×' + Math.min(on, back) : ''}`;
+}
+// The prompt under the crosshair. Out of BBs: the two ways to have some again, and what to press for each. With one of
+// them in hand, or a fresh mag in an unracked gun: the next step. Nothing while the gun is ready.
+function reloadPromptHTML() {
+  const g = Game.gun, H = Game.held, held = describeSlot(H.slotIdx);
+  if (g.cocked) g._ranDry = false; else if (g.ammo <= 0) g._ranDry = true;   // since the mag last ran dry: the rack that follows is prompted too
+  if (!held || g.jammed || H.using || g.flipT > 0 || (Game.noodle && Game.noodle.t >= 0) || Game.player._netOut || Game.scenario.winCondition === '__finished__') return '';
+  if (g.cockProgress > 0.01 || g.cockReleasing) return '';   // the rack bar has the spot
+  const line = (what, sub) => `<div class="rp-line">${what}</div>` + (sub ? `<div class="rp-sub">${sub}</div>` : '');
+  if (loaderOut() && held.kind !== 'speed_loader') return line('Putting the mag back in…');
+  if (held.kind === 'gun') {
+    if (g.ammo <= 0) {
+      if (tapedReady()) return line('Press <kbd>R</kbd> to flip your mags', `${g.tapedAmmo} BBs in the taped one`);
+      const spare = bestSpareSlot(), load = fullLoaderSlot(), rows = [];
+      const row = (i, what, n) => rows.push(`<div class="rp-row">${slotKeyHTML(i)} ${what} <span>${n} BBs</span></div>`);
+      if (spare >= 0) row(spare, 'Switch to your other mag', describeSlot(spare).bbs);
+      if (load >= 0) row(load, 'Load this mag with the speed loader', describeSlot(load).ref.currentBBs);
+      return rows.length ? line('Out of BBs') + rows.join('<div class="rp-or">or</div>') : '';
+    }
+    return g._ranDry && !g.cocked ? line(`Hold <kbd>LMB</kbd> to ${cockVerb()}`) : '';
+  }
+  if (held.kind === 'spare_mag') return spareFits(held) ? line('Hold <kbd>LMB</kbd> to switch mags', `${held.name} · ${held.bbs} BBs`) : '';
+  if (held.kind === 'speed_loader') {
+    if ((g._loadK || 0) < 1) return line('Taking the mag out…');
+    if (g.ammo >= g.maxAmmo) return line(`The mag's full. ${slotKeyHTML(0)} to put it back in`);
+    if (held.ref.currentBBs <= 0) return line(`The loader's empty. ${slotKeyHTML(0)} to put the mag back in`);
+    return line('Hold <kbd>LMB</kbd> to push BBs in', `Mag ${g.ammo}/${g.maxAmmo} · loader ${held.ref.currentBBs}`) + (g.ammo > 0 ? `<div class="rp-sub">${slotKeyHTML(0)} to put it back in</div>` : '');
+  }
+  return '';
+}
+function updateReloadPrompt() {
+  const el = document.getElementById('reloadPrompt');
+  if (!el) return;
+  el.classList.toggle('low', handsOnMag());
+  const html = padWords(reloadPromptHTML());
+  if (el._html === html) return;
+  el._html = html;
+  if (html) el.innerHTML = html;
+  el.style.display = html ? 'block' : 'none';
+}
+function hideReloadPrompt() {
+  const el = document.getElementById('reloadPrompt');
+  if (el) { el._html = ''; el.style.display = 'none'; }
+}
+
 function updateGun(dt) {
   // Fire lockout decays
   if (Game.gun.fireCooldown > 0) Game.gun.fireCooldown = Math.max(0, Game.gun.fireCooldown - dt);
@@ -122,7 +299,7 @@ function updateGun(dt) {
   if (Game.gun.tapedMag) {
     const rDown = !!Game.keys['KeyR'];
     if (rDown && !Game.gun._rHeld && !Game.gun.jammed && !(Game.gun.flipT > 0) && held && held.kind === 'gun' &&
-        Game.gun.tapedAmmo > 0 && !Game.held.using) {
+        Game.gun.tapedAmmo > 0 && !Game.held.using && !loaderOut()) {
       Game.gun.flipT = TAPED_FLIP_TIME;
       Game.gun.autoFireTimer = 0;
       updateAmmoHud();
@@ -147,7 +324,7 @@ function updateGun(dt) {
   // jammed, fire at cyclicRPM. The bolt cycles internally — no slide animation
   // between shots. When the mag empties, cocked drops to false → falls through
   // to the normal cock/reload path.
-  if (held && held.kind === 'gun' && Game.gun.fireMode === 'auto' && !Game.gun.jammed && !(Game.noodle.t >= 0)) {   // v1.249: not mid-swing
+  if (held && held.kind === 'gun' && Game.gun.fireMode === 'auto' && !Game.gun.jammed && !(Game.noodle.t >= 0) && !loaderOut()) {   // v1.249: not mid-swing; v1.570: nor with the mag out
     if (Game.mouseLMB && Game.gun.cocked && Game.gun.ammo > 0 && !(Game.gun.flipT > 0)) {
       const cycle = 60 / Math.max(1, Game.gun.cyclicRPM); // seconds per shot
       Game.gun.autoFireTimer += dt;
@@ -202,7 +379,7 @@ function updateGun(dt) {
   // post-fire cooldown elapsed, AND the current LMB-hold wasn't the one that fired
   // (player must release LMB and re-press to start cocking).
   if (held && held.kind === 'gun' && !Game.gun.jammed) {
-    if (Game.mouseLMB && !Game.lmbConsumed && !Game.gun.cocked && !Game.gun.cockReleasing && Game.gun.fireCooldown <= 0) {
+    if (Game.mouseLMB && !Game.lmbConsumed && !Game.gun.cocked && !Game.gun.cockReleasing && Game.gun.fireCooldown <= 0 && !loaderOut()) {   // v1.570: not while the mag is out
       // Cock time comes from the gun spec (pistol=0.7, shotgun=0.85, AR=0.55, sniper=1.1)
       let cockSpeed = 1 / (Game.gun.cockTime || COCK_FULL_TIME);
       if (Game.player.sprinting) cockSpeed /= SPRINT_COCK_MULT;
@@ -238,80 +415,27 @@ function updateGun(dt) {
 
   // === EQUIPMENT USE (speed loader / spare mag) — LMB hold ===
   if (Game.held.using) {
-    // Released LMB? Stop (keeping whatever was already transferred).
+    // Released LMB? Stop (keeping whatever was already transferred). The loader's pushes are stepLoader's.
     if (!Game.mouseLMB) {
-      Game.held.using = false;
-      Game.held.useProgress = 0;
-      Game.held.useKind = null;
-      Game.held._feedingActive = false;
-    } else if (Game.held.useKind === 'speed_loader') {
-      // v1.49: CONTINUOUS feed. Move BBs from the loader into the mag at a
-      // steady rate while held. Mag count goes up, loader count goes down, in
-      // lockstep. Stops the instant the mag is full or the loader is empty.
-      const slot = Game.persist.loadoutSlots[Game.held.slotIdx];
-      const sl = slot ? Game.persist.speedLoaders.find(s => s.id === slot.refId) : null;
-      const room = Game.gun.maxAmmo - Game.gun.ammo;
-      if (!sl || sl.currentBBs <= 0 || room <= 0) {
-        // Nothing left to do — feeding idles (the mag-full indicator shows in
-        // the HUD). We keep `using` true so the HUD reads correctly while the
-        // button stays held; no BBs move.
-        Game.held._feedingActive = false;
-      } else {
-        const FEED_RATE = 40 / (Game.gun.magLong === false ? 1 : getReloadMult(Game.gun.type));   // BBs per second (v1.426: slower into a long taped mag; v1.428: only while it is the one in the gun)
-        Game.held._feedAccum += dt * FEED_RATE;
-        let n = Math.floor(Game.held._feedAccum);
-        if (n > 0) {
-          n = Math.min(n, sl.currentBBs, room);
-          if (n > 0) {
-            Game.gun.ammo += n;
-            sl.currentBBs -= n;
-            Game.held._feedAccum -= n;
-            Game.held._feedingActive = true;
-            if (Tutorial.active) Tutorial.notify('fed');   // v1.324 (D.61)
-            // periodic soft tick as BBs rattle in
-            if (!Game.held._feedTickT || performance.now() - Game.held._feedTickT > 90) {
-              playReloadClick();
-              Game.held._feedTickT = performance.now();
-            }
-            updateAmmoHud();
-            updateLoadoutHud();
-          } else {
-            Game.held._feedingActive = false;
-          }
-        }
-        // If we just topped off the mag or drained the loader, drop the pumping
-        // animation but stay in `using` so the player sees the MAG FULL / empty
-        // state until they release.
-        if (Game.gun.ammo >= Game.gun.maxAmmo || sl.currentBBs <= 0) {
-          Game.held._feedingActive = false;
-        }
-      }
-    } else if (Game.held.useKind === 'spare_mag') {
-      // Spare mag is still a timed swap (slap a fresh mag in), unchanged.
-      Game.held.useProgress += dt;
-      if (Game.held.useProgress >= Game.held.useDuration) {
-        // v1.323 (B.14): swap mags; the one pulled goes in the pouch with what it had left, and the slot stays
-        if (!Game.gun.spareAmmo) Game.gun.spareAmmo = {};
-        const si = Game.held.slotIdx;
-        const fresh = Game.gun.spareAmmo[si] || 0;
-        Game.gun.spareAmmo[si] = Game.gun.ammo;
-        Game.gun.ammo = fresh;
-        // v1.428: the mag's size and kind go with it (the long mag's 1.5× stays with the long mag)
-        if (!Game.gun.spareCap) Game.gun.spareCap = {};
-        if (!Game.gun.spareLong) Game.gun.spareLong = {};
-        const freshCap = Game.gun.spareCap[si] || Game.gun.maxAmmo, freshLong = !!Game.gun.spareLong[si];
-        Game.gun.spareCap[si] = Game.gun.maxAmmo;
-        Game.gun.spareLong[si] = !!Game.gun.magLong;
-        Game.gun.maxAmmo = freshCap;
-        Game.gun.magLong = freshLong;
-        Game.held.slotIdx = 0;
-        playReloadClick();
-        Game.held.using = false;
-        Game.held.useProgress = 0;
-        Game.held.useKind = null;
-        updateAmmoHud();
-        updateLoadoutHud();
-      }
+      stopHeldUse();
+    } else if (Game.held.useKind === 'spare_mag' && !loaderOut()) {
+      // A timed swap; v1.570: the old mag clicks out early on, and the fresh one seats at the end
+      const H = Game.held, was = H.useProgress / H.useDuration;
+      H.useProgress += dt;
+      const now = H.useProgress / H.useDuration;
+      if (was < 0.1 && now >= 0.1) playReloadClick();
+      if (now >= 1) finishMagSwap();
+    }
+  }
+  stepLoader(dt, held);
+  // v1.570: the swap as it is seen: the gun up and your hand on the mag once its slot is in hand, along with the hold, and
+  // back the way it came if you let go; then the gun coming down after
+  {
+    const g = Game.gun, H = Game.held, v0 = g._swapV || 0;
+    if (g._swapTail > 0) g._swapTail = Math.max(0, g._swapTail - dt / MAG_SWAP_SETTLE);
+    else {
+      const to = magSwapping() ? MAG_READY_V + (1 - MAG_READY_V) * H.useProgress / H.useDuration : spareFits(describeSlot(H.slotIdx)) && !loaderOut() ? MAG_READY_V : 0;
+      g._swapV = to > v0 ? Math.min(to, v0 + dt * (magSwapping() ? 1.6 : 0.8)) : Math.max(to, v0 - dt * 1.2);
     }
   }
 
@@ -320,17 +444,21 @@ function updateGun(dt) {
 }
 
 // FP mesh per-frame: position, ADS pose, cock animation, slide position, etc.
+let _lastLoader = null;   // v1.570: the loader your hand is putting away, once its slot is left
 function updateHeldMesh(dt) {
   if (!fpGun) return;
   fpGun.userData.kick = (fpGun.userData.kick || 0) * Math.max(0, 1 - dt * 8);
 
   const held = describeSlot(Game.held.slotIdx);
-  const isGunHeld = held && held.kind === 'gun';
-  const isLoader = held && held.kind === 'speed_loader';
-  const isMag = held && held.kind === 'spare_mag';
+  const swapping = magSwapping();   // v1.570: the gun is in your hands for the whole swap, whatever slot it began from
+  const loadK = Game.gun._loadK || 0;       // the mag on its way out to the speed loader, or back
+  const noodling = held && held.kind === 'noodle' && !swapping;
+  const isGunHeld = !noodling && loadK < 0.82 && (swapping || loadK > 0 || (Game.gun._swapV || 0) > 0 || (held && (held.kind === 'gun' || held.kind === 'speed_loader' || spareFits(held))));
+  const isLoader = !noodling && loadK > 0.45;
+  const isMag = !swapping && !isGunHeld && !isLoader && held && held.kind === 'spare_mag';   // an empty one, or another gun's: just held
   // v1.249 (D.36): the noodle shows while its slot is held, and over anything else for a V swing
   const swinging = Game.noodle && Game.noodle.t >= 0;
-  const showNoodle = !!fpNoodle && ((held && held.kind === 'noodle') || swinging);
+  const showNoodle = !!fpNoodle && ((held && held.kind === 'noodle' && !swapping) || swinging);
 
   // Show the right mesh. v1.61b: while aiming with a SCOPE, hide the whole gun
   // model — the full-screen scope overlay becomes the entire sight picture, so a
@@ -342,7 +470,14 @@ function updateHeldMesh(dt) {
   if (fpLoader) fpLoader.visible = isLoader && !swinging;
   if (fpMag) fpMag.visible = isMag && !swinging;
   if (fpNoodle) { fpNoodle.visible = showNoodle; if (showNoodle) poseFPNoodle(); }
-  updateFpHands(showNoodle ? fpNoodle : isGunHeld ? fpGun : isLoader ? fpLoader : isMag ? fpMag : null, Game.gun.type);   // v1.219 (D.30): the off hand, skin and sleeves
+  if (isLoader) {
+    const id = (held && held.kind === 'speed_loader' ? held.ref : null) || _lastLoader;
+    _lastLoader = id;
+    const cap = id ? (SPEED_LOADER_TIERS[id.tier]?.capacity || 1) : 1;
+    poseFpLoading(fpGun, loadK, Game.held._push || 0, id ? Math.max(0, Math.min(1, id.currentBBs / cap)) : 0);
+    updateFpHands(fpLoader, Game.gun.type);
+  }
+  if (isGunHeld || !isLoader) updateFpHands(showNoodle ? fpNoodle : isGunHeld ? fpGun : isMag ? fpMag : null, Game.gun.type);   // v1.219 (D.30): the off hand, skin and sleeves
 
   if (isGunHeld) {
     // Cocking animation: cockProgress 0→1 maps to cocking parts moving backward
@@ -528,6 +663,12 @@ function updateHeldMesh(dt) {
     const up = p._gunUp || 0;
     if (up > 0) { fpGun.rotation.x += up * 1.15; fpGun.position.y += up * 0.07; fpGun.position.z += up * 0.05; }
     fpGun.rotation.z = (p.bobRotZ || 0);
+    // v1.570: a mag swap: the gun up and canted, its mag and your off hand on the move
+    // or its mag out for the speed loader, and then the gun down out of the way while your hands are full
+    const pull = loadK > 0 ? 0.46 * Math.min(1, loadK / 0.5) : 0;
+    const lift = poseFpMagRig(fpGun, pull || Game.gun._swapV || 0, Game.gun._swapTail || 0) || fpEase(0, 0.18, pull);
+    if (lift > 0) liftForMagSwap(fpGun, lift);
+    if (loadK > 0.42) { const d = fpEase(0.42, 0.80, loadK); fpGun.position.x += 0.14 * d; fpGun.position.y -= 0.62 * d; fpGun.rotation.z -= 0.35 * d; }
 
     // v1.27b: aim the laser at screen-center now that the gun pose is final this
     // frame (so the dot tracks the reticle through sway, cocking dip & ADS).
@@ -558,45 +699,9 @@ function updateHeldMesh(dt) {
       // v1.410 (D.63): a double-action revolver's cylinder stands a chamber on for each shell fired from it
       if (fpGun.userData.doubleAction && part.userData && part.userData.cockSpin) part.rotation.y = (Math.max(0, (Game.gun.maxAmmo || 6) - (Game.gun.ammo || 0)) % 6) * part.userData.cockSpin;
     }
-  } else if (isLoader) {
-    // v1.49: Speed loader pose — nozzle points DOWN into the (implied) mag.
-    // The "plunge" is driven by whether BBs are actively feeding this frame,
-    // not by a fixed-duration progress ramp. A small bob + depressed plunger
-    // sells the pumping motion while held; it settles when feeding stops.
-    const br = fpLoader.userData.baseRot, bp = fpLoader.userData.basePos;
-    const feeding = !!Game.held._feedingActive;   // set in the feed step below
-    // gentle pumping bob while actively feeding
-    const t = (Game._loaderBobT = (Game._loaderBobT || 0) + (feeding ? dt * 14 : 0));
-    const bob = feeding ? Math.sin(t) * 0.5 + 0.5 : 0;   // 0..1 pumping
-    fpLoader.position.set(
-      bp.x,
-      bp.y - bob * 0.015,           // dips down as it pumps
-      bp.z + bob * 0.01
-    );
-    fpLoader.rotation.set(br.x, br.y, br.z);
-    // Plunger button depresses (travels toward the nozzle, local -Z) while feeding.
-    if (fpLoader.userData.plunger) {
-      const base = fpLoader.userData.plunger.userData.baseZ;
-      fpLoader.userData.plunger.position.z = base - (feeding ? bob * 0.03 : 0);
-    }
-    // v1.49: drain the visible BB column to match the loader's remaining fill.
-    const bbCol = fpLoader.userData.bbCol;
-    if (bbCol) {
-      const slot = Game.persist.loadoutSlots[Game.held.slotIdx];
-      const sl = slot ? Game.persist.speedLoaders.find(s => s.id === slot.refId) : null;
-      const cap = sl ? (SPEED_LOADER_TIERS[sl.tier]?.capacity || 1) : 1;
-      const frac = sl ? Math.max(0, Math.min(1, sl.currentBBs / cap)) : 0;
-      bbCol.scale.y = Math.max(0.02, frac);   // shrink along the column's length
-      bbCol.visible = frac > 0.01;
-    }
   } else if (isMag) {
-    // Spare mag slamming in
-    const usingT = Game.held.using ? Math.min(1, Game.held.useProgress / Game.held.useDuration) : 0;
-    fpMag.position.set(
-      0.08,
-      -0.22 + usingT * 0.1,
-      -0.26 - usingT * 0.04
-    );
+    // The spare mag in hand, up where it reads as one (v1.570: the swap itself is on the gun)
+    fpMag.position.set(0.08, -0.22, -0.26);
     fpMag.rotation.set(0, 0.2, 0);
   }
 }
@@ -627,11 +732,17 @@ function updateAmmoHud() {
   } else if (Game.gun.flipT > 0) {
     s.textContent = 'FLIPPING MAGS…';   // v1.169
     s.className = 'status reloading';
+  } else if (loaderOut()) {
+    s.textContent = 'MAG OUT OF THE GUN';   // v1.570
+    s.className = 'status reloading';
   } else if (Game.gun.ammo === 0 && Game.gun.tapedMag && Game.gun.tapedAmmo > 0) {
     s.textContent = `MAG EMPTY · R TO FLIP (${Game.gun.tapedAmmo})`;   // v1.169
     s.className = 'status reloading';
   } else if (Game.gun.ammo === 0) {
-    // Show what they can do — F to forfeit always available
+    // Show what they can do — F to forfeit always available. v1.570: a reload first, when there is one
+    const other = bestSpareSlot() >= 0, load = fullLoaderSlot() >= 0;
+    if (other || load) s.textContent = 'MAG EMPTY · ' + (other && load ? 'SWITCH MAGS OR LOAD IT' : other ? 'SWITCH MAGS' : 'USE YOUR LOADER');
+    else
     // v1.281 (critic, 19 Oct): at the backyard range there is nothing to forfeit (F walks you in); going in and out
     // by the back door fills the gun from your bag
     s.textContent = Game.scenario && Game.scenario.range ? 'MAG EMPTY · BACK DOOR TO RELOAD' : 'MAG EMPTY · F TO FORFEIT';
@@ -674,25 +785,21 @@ function updateLoadoutHud() {
     } else {
       div.innerHTML = `${keyEl}<span class="slot-icon">${desc.icon}</span><span>${desc.name}${desc.kind === 'spare_mag' && Game.mode === 'scenario' ? ` · ${desc.bbs}` : ''}</span>`;   // v1.323: its BBs
       if (isHeld && desc.kind === 'gun') {
-        // Cock-action hint varies per gun type
-        const cockVerb = Game.gun.cockType === 'pump' ? 'pump the forestock'
-                       : Game.gun.cockType === 'charge' ? 'pull the charging handle'
-                       : Game.gun.cockType === 'bolt' ? 'cycle the bolt'
-                       : Game.gun.cockType === 'lever' ? 'work the lever'   // v1.412
-                       : Game.gun.cockType === 'break' ? (Game.gun.type === 'derringer' ? 'tip the barrels up and load two BBs' : Game.gun.type === 'breakbarrel' ? 'break the barrel and load a BB' : 'break it open and load two shells')   // v1.432; v1.433: the Derringer's
-                       : 'rack the slide';
         hint = Game.gun.jammed ? 'Hold R to clear the jam.'
-             : !Game.gun.cocked ? `Click & hold LMB to ${cockVerb}.`
+             : Game.gun.ammo === 0 && !tapedReady() && bestSpareSlot() >= 0 && fullLoaderSlot() >= 0 ? 'Mag empty. Switch to your other mag, or load this one.'   // v1.570
+             : Game.gun.ammo === 0 && !tapedReady() && bestSpareSlot() >= 0 ? 'Mag empty. Switch to your other mag.'
+             : Game.gun.ammo === 0 && !tapedReady() && fullLoaderSlot() >= 0 ? 'Mag empty. Load it with your speed loader.'
+             : !Game.gun.cocked ? `Click & hold LMB to ${cockVerb()}.`
              : Game.gun.ammo === 0 ? 'Mag empty. Switch to a reload item.'
              : 'Click LMB to fire.';
       } else if (isHeld && desc.kind === 'speed_loader') {
         hint = desc.ref.currentBBs === 0 ? 'Loader is empty. Switch back.'
-             : Game.gun.ammo >= Game.gun.maxAmmo ? 'Mag is full.'
-             : 'Hold LMB to feed BBs.';
+             : Game.gun.ammo >= Game.gun.maxAmmo ? 'Mag is full. Go back to your gun.'
+             : 'Hold LMB to push BBs into the mag.';
       } else if (isHeld && desc.kind === 'noodle') {
         hint = 'Click or V to swing. Get close.';   // v1.249
       } else if (isHeld && desc.kind === 'spare_mag') {
-        hint = desc.bbs <= 0 ? 'Spare mag is empty. Switch back.' : 'Hold LMB to slam in the fresh mag.';   // v1.323
+        hint = desc.bbs <= 0 ? 'Spare mag is empty. Switch back.' : 'Hold LMB to switch mags.';   // v1.323
       }
     }
     html += `<div class="${div.className}">${div.innerHTML}</div>`;
@@ -703,6 +810,7 @@ function updateLoadoutHud() {
 }
 
 function updateProgressBars() {
+  updateReloadPrompt();   // v1.570
   // Cock bar
   const cockBar = document.getElementById('cockBar');
   const cockFill = document.getElementById('cockFill');
@@ -770,6 +878,7 @@ function updateProgressBars() {
   const useBar = document.getElementById('useBar');
   const useFill = document.getElementById('useFill');
   const useLabel = document.getElementById('useLabel');
+  useBar.classList.toggle('low', handsOnMag());   // v1.570
   if (Game.held.using && Game.held.useKind === 'speed_loader') {
     // v1.49: the bar shows BBs REMAINING in the loader (drains as you feed),
     // not a load-progress fill. Label reports live loader/mag counts, and flips
@@ -784,18 +893,20 @@ function updateProgressBars() {
     const magFull = Game.gun.ammo >= Game.gun.maxAmmo;
     useFill.classList.toggle('mag-full', magFull);
     useFill.classList.toggle('loader-empty', left <= 0);
-    if (magFull) {
+    if (!((Game.gun._loadK || 0) >= 1)) {
+      useLabel.textContent = 'TAKING THE MAG OUT…';   // v1.570
+    } else if (magFull) {
       useLabel.textContent = `MAG FULL · ${left} BBs LEFT IN LOADER`;
     } else if (left <= 0) {
       useLabel.textContent = 'LOADER EMPTY';
     } else {
-      useLabel.textContent = `FEEDING · MAG ${Game.gun.ammo}/${Game.gun.maxAmmo} · LOADER ${left}`;
+      useLabel.textContent = `MAG ${Game.gun.ammo}/${Game.gun.maxAmmo} · LOADER ${left}`;
     }
   } else if (Game.held.using && Game.held.useKind === 'spare_mag') {
     useBar.style.display = 'block';
     useFill.classList.remove('mag-full', 'loader-empty');
     useFill.style.width = (Game.held.useProgress / Game.held.useDuration * 100) + '%';
-    useLabel.textContent = 'SWAPPING MAG…';
+    useLabel.textContent = 'SWITCHING MAGS…';
   } else {
     useBar.style.display = 'none';
     useFill.classList.remove('mag-full', 'loader-empty');
