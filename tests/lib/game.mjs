@@ -27,18 +27,16 @@ const OUT = path.join(here, '..', 'out');
 // Runs in the test's copy of the page, after the game's own files. Only the main loop's draw of the live scene is skipped: a
 // draw a suite asks for, a picture of another scene (the map cards) and the small renderers (mirror, workbench, damage
 // report) are untouched. The world matrices are still brought up to date, as a draw does, since checks and the game read them.
-// The loop is held to five steps a second, about what drawing left it: at sixty it ran a match on in real time between a
-// suite's calls, and what the suite had just set up was over before it looked (a 4 s message in online, a sighting in coop).
+// The game's clock runs at a quarter speed, about what drawing left it (six frames a second, each step at most 0.05 s): at
+// full speed a match ran on between a suite's calls, and what the suite had just set up was over before it looked (a 4 s
+// message in online, a sighting in coop). It still steps every frame, so a wait that ends on a frame finds that frame stepped.
 const NO_DRAW = `<script>
 (() => {
   const real = tick, r = Game.renderer, draw = r.render;
-  let ticking = false, last = -1e9;
-  tick = function () {
-    const now = performance.now();
-    if (now - last < 200) { requestAnimationFrame(tick); return; }
-    last = now; ticking = true;
-    try { real(); } finally { ticking = false; }
-  };
+  const clock = THREE.Clock.prototype, delta = clock.getDelta;
+  clock.getDelta = function () { return delta.call(this) / 4; };
+  let ticking = false;
+  tick = function () { ticking = true; try { real(); } finally { ticking = false; } };
   r.render = function (scene, camera) {
     if (!ticking || scene !== Game.scene) return draw.apply(this, arguments);
     if (scene.autoUpdate) scene.updateMatrixWorld();
