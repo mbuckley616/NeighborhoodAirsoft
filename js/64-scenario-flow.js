@@ -1366,13 +1366,15 @@ function endScenario(outcome) {
     // v1.566 (Found in play, critic v1.565): the school, the club, the twins' course and the pool had the street's words.
     // Away from home, kids are called in by their phones; the twins' course is a back yard, so its screen doors stay.
     buildHighSchoolScene: { regroup: 'at the bottom of the lot', sit: 'sit down on the portables’ steps', called: 'phones' },
-    buildCountryClubScene: { regroup: 'up by the clubhouse', sit: 'sit down on the cart path', called: 'phones' },
+    // v1.572 (Found in play, critic v1.566): the club's courts and course have no doors, so its timer win heads up to the clubhouse
+    buildCountryClubScene: { regroup: 'up by the clubhouse', sit: 'sit down on the cart path', called: 'phones', leave: 'up to the clubhouse' },
     buildTwinsCourseScene: { regroup: 'back on the patio', sit: 'sit down on the tyre stacks' },
     buildNorthcliffPoolScene: { regroup: 'out by the parking lot', sit: 'sit down on the pool deck', called: 'phones' },
   }[scDef?.builderFn] || {};
   const holdPlace = scDef?.resultHold || 'the fort';
   const regroupAt = scDef?.resultRegroup || _place.regroup || 'near the road';
   const sitDown = _place.sit || 'sit on the curb';
+  const leaveTo = _place.leave || 'for the doors';   // v1.572: where a phone-called side heads on a timer win
   // v1.170 (D.15): a VIP match is decided by one kid, so its lines name the VIP, not "the last one"
   const _vipTheirs = Game.scenario.vip ? (Game.scenario.enemies || []).find(e => e.vip && e.team !== 'player') : null;
   const _vipOurs = Game.scenario.vip ? (Game.scenario.enemies || []).find(e => e.vip && e.team === 'player') : null;
@@ -1457,8 +1459,8 @@ function endScenario(outcome) {
       outcomeEl.className = 'outcome win';
       flavorEl.textContent = _place.called === 'phones'
         ? (multi
-          ? `Their phones buzz all at once. ${primaryName} groans — "Aw, COME ON!" — and ${othersStr} ${otherNames.length > 1 ? 'head' : 'heads'} for the doors. You held the line.`
-          : `${primaryName}'s phone buzzes. A groan — "Aw, COME ON!" — and they head for the doors. You held the line.`)
+          ? `Their phones buzz all at once. ${primaryName} groans — "Aw, COME ON!" — and ${othersStr} ${otherNames.length > 1 ? 'head' : 'heads'} ${leaveTo}. You held the line.`
+          : `${primaryName}'s phone buzzes. A groan — "Aw, COME ON!" — and they head ${leaveTo}. You held the line.`)
         : multi
         ? `Distant screen doors slam. ${primaryName} groans — "Aw, COME ON!" — and ${othersStr} ${otherNames.length > 1 ? 'start' : 'starts'} trudging home. You held the line.`
         : `A distant screen door slams. ${primaryName} groans — "Aw, COME ON!" — and trudges home. You held the line.`;
