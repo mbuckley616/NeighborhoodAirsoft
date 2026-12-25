@@ -805,6 +805,10 @@ function startScenario(built) {
 
   // Reset player at scenario spawn
   Game.player.pos.copy(built.spawn);
+  // v1.571: stand on the ground from the first frame; updatePlayer only seats you once the mouse is
+  // captured, so a jump link on a hill opened with your eye under the street until the first click
+  Game.player.pos.y = Math.max(built.spawn.y || 0, scenarioGroundY(Game.player.pos.x, Game.player.pos.z));
+  Game.player.onGround = true; Game.player.velY = 0; Game.player._lastGroundY = Game.player.pos.y;
   Game.player.vel.set(0, 0, 0);
   Game.player.yaw = built.spawnYaw;
   Game.scenario.playerStart = { pos: built.spawn.clone(), yaw: built.spawnYaw };   // v1.170: where a VIP-match respawn puts you
