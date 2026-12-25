@@ -10,7 +10,7 @@
 //   boot({ scale: 1.5 })                     // a 1280x720 page drawn at 1920x1080 (scripts/shots, the store screenshots)
 //   boot({ draw: true })                     // the game's own loop draws every frame, as it does for a player
 //
-// 25 Dec 2026: the game's loop goes on stepping between a suite's calls but draws nothing (NO_DRAW below). Software GL took
+// 25 Dec 2026: the game's loop steps slowly between a suite's calls and draws nothing (NO_DRAW below). Software GL took
 // most of a core to draw a few frames a second nobody looked at. g.shot() and page.screenshot() draw the frame they take,
 // and a suite that counts draw calls draws its own (Game.renderer.render(Game.scene, Game.camera)), which still works.
 // Anything timing-sensitive is driven with spin(), never waitForTimeout.
@@ -27,11 +27,18 @@ const OUT = path.join(here, '..', 'out');
 // Runs in the test's copy of the page, after the game's own files. Only the main loop's draw of the live scene is skipped: a
 // draw a suite asks for, a picture of another scene (the map cards) and the small renderers (mirror, workbench, damage
 // report) are untouched. The world matrices are still brought up to date, as a draw does, since checks and the game read them.
+// The loop is held to five steps a second, about what drawing left it: at sixty it ran a match on in real time between a
+// suite's calls, and what the suite had just set up was over before it looked (a 4 s message in online, a sighting in coop).
 const NO_DRAW = `<script>
 (() => {
   const real = tick, r = Game.renderer, draw = r.render;
-  let ticking = false;
-  tick = function () { ticking = true; try { real(); } finally { ticking = false; } };
+  let ticking = false, last = -1e9;
+  tick = function () {
+    const now = performance.now();
+    if (now - last < 200) { requestAnimationFrame(tick); return; }
+    last = now; ticking = true;
+    try { real(); } finally { ticking = false; }
+  };
   r.render = function (scene, camera) {
     if (!ticking || scene !== Game.scene) return draw.apply(this, arguments);
     if (scene.autoUpdate) scene.updateMatrixWorld();
