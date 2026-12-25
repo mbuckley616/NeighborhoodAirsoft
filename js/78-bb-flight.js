@@ -868,12 +868,20 @@ function updateKidBoredom(e, dt) {
   } else {
     e._boredT += dt;
   }
+  // v1.572: seconds with no foe inside his gun's reach (`_inReachNow`, set by updateEnemies the frame before)
+  e._noReachT = e._inReachNow ? 0 : (e._noReachT || 0) + dt;
   if (e._bored || e._boredT < e._boredAfter) return;
   const side = combatantTeam(e);
   const sideLeft = sc.enemies.filter(k => npcInFight(k) && combatantTeam(k) === side).length;
   // v1.278: nor need a kid the crew's numbers added to their side. Fitted to a crew of five, the Eighteenth's 3 became 6;
   // Brooke (aggression 0.35) took Jamie's pool spot 55 m off and hid all round in 3 runs of 8, two of them with Jamie.
-  if (sideLeft > 2 && !ally && !e.crewFill) return;   // v1.184: an ally needn't be the last
+  // v1.572 (decisions, "Brooke sits out the Winnmark team matches", Michael: A, 25 Dec): nor a kid who has had nobody
+  // inside his gun's reach for his whole 25-30 s clock, however many of his side are left. Brooke (Spring Shotgun, 0.35)
+  // walked to Winnmark's north-west corner, 32-60 m from the fight, and hid and peeked there 115-145 s with 0 BBs in Short
+  // a Player and Cold Hands, one of three. A kid with a foe in reach keeps holding, and a leashed kid or one holding near
+  // his post (`leash`, `holdNear` not yet freed) still holds his spot.
+  const outOfReach = e._noReachT >= e._boredAfter && !e.leash && !(e.holdNear && !e._holdFree);
+  if (sideLeft > 2 && !ally && !e.crewFill && !outOfReach) return;   // v1.184: an ally needn't be the last
   e._bored = true;
   e._boredCount = (e._boredCount || 0) + 1;
   // v1.471 (decisions, Michael: A, "callouts for the late look too"): an ally of yours sent by this clock says a `looking`
