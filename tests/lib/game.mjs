@@ -27,14 +27,24 @@ const OUT = path.join(here, '..', 'out');
 // Runs in the test's copy of the page, after the game's own files. Only the main loop's draw of the live scene is skipped: a
 // draw a suite asks for, a picture of another scene (the map cards) and the small renderers (mirror, workbench, damage
 // report) are untouched. The world matrices are still brought up to date, as a draw does, since checks and the game read them.
-// The game's clock runs at a quarter speed, about what drawing left it (six frames a second, each step at most 0.05 s): at
-// full speed a match ran on between a suite's calls, and what the suite had just set up was over before it looked (a 4 s
-// message in online, a sighting in coop). It still steps every frame, so a wait that ends on a frame finds that frame stepped.
+// Its frames come about eighteen a second, each a 1/60 s step, so between a suite's calls a match moves on about as fast as
+// it did when every frame was drawn. All of that matters: at sixty a second what a suite had just set up was over before it
+// looked (online's 4 s message, coop's sighting); a loop that skipped steps let a wait end between a frame and its step
+// (jump-spots); and steps of a few milliseconds leave kids stuck on walls (taggers). The page's requestAnimationFrame is the
+// one paced, so the loop, the game's other frame callbacks and Playwright's waits share a frame, as they do in a real page.
 const NO_DRAW = `<script>
 (() => {
   const real = tick, r = Game.renderer, draw = r.render;
-  const clock = THREE.Clock.prototype, delta = clock.getDelta;
-  clock.getDelta = function () { return delta.call(this) / 4; };
+  THREE.Clock.prototype.getDelta = () => 1 / 60;
+  const raf = window.requestAnimationFrame.bind(window), waiting = new Map();
+  let ids = 0, last = 0, due = false;
+  const frame = now => {
+    if (now - last < 50) { raf(frame); return; }
+    last = now; due = false;
+    for (const [id, cb] of [...waiting]) if (waiting.delete(id)) try { cb(now); } catch (e) { setTimeout(() => { throw e; }); }
+  };
+  window.requestAnimationFrame = cb => { waiting.set(++ids, cb); if (!due) { due = true; raf(frame); } return ids; };
+  window.cancelAnimationFrame = id => { waiting.delete(id); };
   let ticking = false;
   tick = function () { ticking = true; try { real(); } finally { ticking = false; } };
   r.render = function (scene, camera) {
