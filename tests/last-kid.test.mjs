@@ -66,7 +66,7 @@ check('Four on Four: both last kids come within 30 m, or within 50 m firing with
   four.map(r => ({ min: r.kidMin, los: r.kidLos })));
 check('Four on Four: they fire on the player with a line', four.every(r => r.losShots > 0), four.map(r => r.losShots));
 
-// Three of a side still in: nobody is a last kid. v1.572 (decisions, "Brooke sits out the Winnmark team matches", Michael:
+// Three of a side still in: nobody is a last kid. v1.573 (decisions, "Brooke sits out the Winnmark team matches", Michael:
 // A, 25 Dec): such a kid still gets bored, but only after his whole 25-30 s clock with no foe inside his gun's reach; a
 // kid with a foe in reach keeps holding. Was "three of a side in: nobody gets bored".
 const REACH = (id, secs) => page.evaluate(({ secs }) => {
