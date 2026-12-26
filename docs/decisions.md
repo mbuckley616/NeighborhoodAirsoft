@@ -5,6 +5,17 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+- **Blocker — the maps lane is out of work, sixth time (producer, 2026-12-26)**
+  The maps builder has made nothing since v1.572 (25 Dec 22:53 UTC, the club's timer-win line, your A on the fifth
+  blocker). Every open [maps] item is done or is a Fable card; Monday's critic (28 Dec) is the next thing that files maps
+  work, and this is the sixth dry spell since 29 Nov.
+  - A) **A standing last item for the maps lane** _(recommended)_: when nothing else is open, the maps builder plays one
+    map's matches headless (a different map each run, in a fixed order), files the worst thing it finds under Found in
+    play and fixes it, one version a run. The producer writes it at the bottom of the backlog as a [maps] item.
+  - B) **A second mesh polish pass (D.3)**: one map a version, starting with Bunratty, the most-played map.
+  - C) **Let it wait** for Monday's critic (28 Dec); no maps stall is raised until then.
+  Recommendation: A. It ends the dry spells for good instead of filling one more, and it needs nobody but the builder.
+
 ## Answered
 
 - **Blocker — the maps lane is dry again (producer, 2026-12-07)**
