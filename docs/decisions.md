@@ -5,6 +5,8 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
 
 ## Pending
 
+## Answered
+
 - **Blocker — the maps lane is dry again (producer, 2026-12-07)**
   The maps builder has made no new version since v1.547 (6 Dec, the Treehouse in the Snow's base); since then it has only
   fixed two weekly-run reds. Every open [maps] item is done or is a Fable card, and C.9-C.14 are all done.
@@ -14,8 +16,7 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
     one map a version, starting with Bunratty.
   - C) **Pause the maps builder** until a new [maps] item is filed; no stall is raised meanwhile.
   Recommendation: A. The critic runs this morning anyway, so it gets the maps lane work soonest.
-
-## Answered
+  Cleared on its own: option A happened (the critic's 7 Dec run filed a [maps] item); card done 7 Dec, never posted. (2026-12-07)
 
 - **Blocker — the maps lane is out of work, fifth time (producer, 2026-12-19)**
   The maps builder had built nothing since v1.567 (18 Dec) because every open maps item was done; the fifth dry spell in
