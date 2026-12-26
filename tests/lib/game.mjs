@@ -8,9 +8,12 @@
 //   await g.spin(600);                       // 600 fixed 1/60 steps of stepGame()
 //   await g.shot('seth-house');              // tests/out/seth-house.png
 //   boot({ scale: 1.5 })                     // a 1280x720 page drawn at 1920x1080 (scripts/shots, the store screenshots)
+//   boot({ draw: true })                     // the game's own loop draws every frame, as it does for a player
 //
-// Software GL runs the scene at a few fps, so anything timing-sensitive is driven with spin(),
-// never waitForTimeout.
+// 25 Dec 2026: the game's loop steps slowly between a suite's calls and draws nothing (NO_DRAW below). Software GL took
+// most of a core to draw a few frames a second nobody looked at. g.shot() and page.screenshot() draw the frame they take,
+// and a suite that counts draw calls draws its own (Game.renderer.render(Game.scene, Game.camera)), which still works.
+// Anything timing-sensitive is driven with spin(), never waitForTimeout.
 import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
@@ -21,15 +24,52 @@ export const ROOT = path.resolve(here, '..', '..');
 const TMP = path.join(here, '..', 'tmp');
 const OUT = path.join(here, '..', 'out');
 
-export function localBuild(src = path.join(ROOT, 'index.html')) {
+// Runs in the test's copy of the page, after the game's own files. Only the main loop's draw of the live scene is skipped: a
+// draw a suite asks for, a picture of another scene (the map cards) and the small renderers (mirror, workbench, damage
+// report) are untouched. The world matrices are still brought up to date, as a draw does, since checks and the game read them.
+// Its frames come about eighteen a second, each a 1/60 s step, so between a suite's calls a match moves on about as fast as
+// it did when every frame was drawn. All of that matters: at sixty a second what a suite had just set up was over before it
+// looked (online's 4 s message, coop's sighting); a loop that skipped steps let a wait end between a frame and its step
+// (jump-spots); and steps of a few milliseconds leave kids stuck on walls (taggers). The page's requestAnimationFrame is the
+// one paced, so the loop, the game's other frame callbacks and Playwright's waits share a frame, as they do in a real page.
+const NO_DRAW = `<script>
+(() => {
+  const real = tick, r = Game.renderer, draw = r.render;
+  THREE.Clock.prototype.getDelta = () => 1 / 60;
+  const raf = window.requestAnimationFrame.bind(window), waiting = new Map();
+  let ids = 0, last = 0, due = false;
+  const frame = now => {
+    if (now - last < 50) { raf(frame); return; }
+    last = now; due = false;
+    for (const [id, cb] of [...waiting]) if (waiting.delete(id)) try { cb(now); } catch (e) { setTimeout(() => { throw e; }); }
+  };
+  window.requestAnimationFrame = cb => { waiting.set(++ids, cb); if (!due) { due = true; raf(frame); } return ids; };
+  window.cancelAnimationFrame = id => { waiting.delete(id); };
+  let ticking = false;
+  tick = function () { ticking = true; try { real(); } finally { ticking = false; } };
+  r.render = function (scene, camera) {
+    if (!ticking || scene !== Game.scene) return draw.apply(this, arguments);
+    if (scene.autoUpdate) scene.updateMatrixWorld();
+    if (!camera.parent) camera.updateMatrixWorld();
+  };
+})();
+</script>
+`;
+
+export function localBuild(src = path.join(ROOT, 'index.html'), { draw = true } = {}) {
   fs.mkdirSync(TMP, { recursive: true });
   // v1.126: one file per process, so two suites booting different builds at once can't overwrite each other's copy
   const out = path.join(TMP, `index.local.${process.pid}.html`);
   // v1.355 (D.75): the copy sits in tests/tmp/, so a split build's <script src="js/…"> tags point back at the js/ beside src
   const jsUrl = pathToFileURL(path.join(path.dirname(path.resolve(src)), 'js')).href + '/';
-  const html = fs.readFileSync(src, 'utf8').replace(
+  let html = fs.readFileSync(src, 'utf8').replace(
     /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/,
     '../vendor/three.min.js').replace(/<script src="js\//g, () => `<script src="${jsUrl}`);
+  if (!draw) {
+    const end = html.lastIndexOf('</body>');
+    if (end < 0) throw new Error('no </body> to put the test copy\'s no-draw script before');
+    html = html.slice(0, end) + NO_DRAW + html.slice(end);
+  }
   fs.writeFileSync(out, html);
   return out;
 }
@@ -37,7 +77,7 @@ export function localBuild(src = path.join(ROOT, 'index.html')) {
 const PREINSTALLED = '/opt/pw-browsers/chromium';
 
 export async function boot(opts = {}) {
-  const file = localBuild(opts.src);
+  const file = localBuild(opts.src, { draw: !!opts.draw });
   const launch = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] };
   if (process.env.CHROME) launch.executablePath = process.env.CHROME;
   else if (!fs.existsSync(chromium.executablePath()) && fs.existsSync(PREINSTALLED)) launch.executablePath = PREINSTALLED;
@@ -54,7 +94,16 @@ export async function boot(opts = {}) {
     await cur.waitForFunction(() => typeof Game !== 'undefined' && typeof stepGame === 'function', null, { timeout: 60000 });
   };
   await open();
-  const page = new Proxy({}, { get: (_, k) => { const v = cur[k]; return typeof v === 'function' ? v.bind(cur) : v; } });
+  // With the loop drawing nothing, a picture has one frame drawn for it first, inside an animation frame so it is on the
+  // page when the shutter goes. (Before a match or the bedroom there is no scene, and the title is the page's own HTML.)
+  const shoot = async (...a) => {
+    if (!opts.draw) await cur.evaluate(() => new Promise(done => requestAnimationFrame(() => {
+      if (Game.scene) Game.renderer.render(Game.scene, Game.camera);
+      requestAnimationFrame(() => done());
+    })));
+    return cur.screenshot(...a);
+  };
+  const page = new Proxy({}, { get: (_, k) => { if (k === 'screenshot') return shoot; const v = cur[k]; return typeof v === 'function' ? v.bind(cur) : v; } });
 
   const g = { page, errs };
   Object.defineProperty(g, 'browser', { get: () => browser });

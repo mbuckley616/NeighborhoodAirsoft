@@ -19,6 +19,17 @@ const t1 = Date.now();
 const g2 = await boot();
 await g2.bedroom();
 const secs2 = (Date.now() - t1) / 1000;
+// 25 Dec 2026: the game's loop steps between a suite's calls and draws nothing; a picture gets one frame of its own
+const drew = await g2.page.evaluate(async () => {
+  const gl = Game.renderer.getContext(); window.__draws = 0;
+  for (const f of ['drawArrays', 'drawElements']) { const o = gl[f].bind(gl); gl[f] = (...a) => { window.__draws++; return o(...a); }; }
+  for (let i = 0; i < 10; i++) await new Promise(r => requestAnimationFrame(r));
+  return window.__draws;
+});
+check('the loop draws nothing on its own', drew === 0, drew);
+await g2.shot('harness-bedroom');
+const pictured = await g2.page.evaluate(() => window.__draws);
+check('a screenshot draws its frame', pictured > 50, pictured);
 console.log(`   healthy boot to the bedroom in ${secs2.toFixed(1)} s, restarts ${g2.bedroom.retries}`);
 // A real stall (2–4% of boots under load, v1.123) restarts after the full 75 s; that is the harness doing its job, so
 // the check is that the watchdog never fires early on a boot that is only slow.
