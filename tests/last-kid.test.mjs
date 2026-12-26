@@ -66,11 +66,53 @@ check('Four on Four: both last kids come within 30 m, or within 50 m firing with
   four.map(r => ({ min: r.kidMin, los: r.kidLos })));
 check('Four on Four: they fire on the player with a line', four.every(r => r.losShots > 0), four.map(r => r.losShots));
 
-// Three of a side still in: nobody is a last kid, so nobody gets bored.
+// Three of a side still in: nobody is a last kid. v1.573 (decisions, "Brooke sits out the Winnmark team matches", Michael:
+// A, 25 Dec): such a kid still gets bored, but only after his whole 25-30 s clock with no foe inside his gun's reach; a
+// kid with a foe in reach keeps holding. Was "three of a side in: nobody gets bored".
+const REACH = (id, secs) => page.evaluate(({ secs }) => {
+  const r = { bored: [], inReachBored: [] };
+  const lastReach = {};
+  for (let f = 0; f < secs * 60 && Game.mode === 'scenario'; f++) {
+    stepGame(1 / 60);
+    const t = Game.scenario.roundTime;
+    for (const e of Game.scenario.enemies) {
+      if (e.team === 'player' || e.health <= 0) continue;
+      if (e._inReachNow || lastReach[e.charId] == null) lastReach[e.charId] = t;
+      if (e._bored && !r.bored.some(b => b.k === e.charId)) {
+        const quiet = +(t - lastReach[e.charId]).toFixed(1);
+        r.bored.push({ k: e.charId, at: +t.toFixed(1), quiet });
+        if (quiet < 24.5) r.inReachBored.push(e.charId);
+      }
+    }
+  }
+  return r;
+}, { secs });
 await next('winnmark_team_3v3');
-const three = await RUN(['brooke', 'jamie', 'marcus'], 45);
-console.log('  Squad Up, all three enemies in, 45 s:', JSON.stringify(three));
-check('three of a side in: nobody gets bored', three.boredCount === 0, three.boredCount);
+const three = await REACH('winnmark_team_3v3', 60);
+console.log('  Squad Up, all three enemies in, 60 s:', JSON.stringify(three));
+check('three of a side in: nobody with a foe in reach in the last 25 s gets bored', three.inReachBored.length === 0, three);
+// The critic's case (25 Dec): Short a Player, all three in. Brooke at her north-west corner, out of everyone's reach, comes
+// looking and fires; before, she hid and peeked there 115-145 s with 0 BBs.
+const shortP = [];
+for (let i = 0; i < 2; i++) {
+  await next('winnmark_team_2v3');
+  shortP.push(await page.evaluate(() => {
+    const b = Game.scenario.enemies.find(e => e.charId === 'brooke');
+    let shots = 0, still = 0, worst = 0, at = { x: b.pos.x, z: b.pos.z };
+    const sp = spawnEnemyBB; window.spawnEnemyBB = (e, t) => { if (e === b) { shots++; still = 0; } return sp(e, t); };
+    for (let f = 0; f < 90 * 60 && Game.mode === 'scenario'; f++) {
+      const P = Game.player.pos, foes = Game.scenario.enemies.filter(e => e.team !== 'player' && e.health > 0);
+      const n = foes.sort((a, c) => Math.hypot(a.pos.x - P.x, a.pos.z - P.z) - Math.hypot(c.pos.x - P.x, c.pos.z - P.z))[0];
+      if (n) { const d = Math.hypot(n.pos.x - P.x, n.pos.z - P.z); if (d > 10) { P.x += (n.pos.x - P.x) / d * 0.06; P.z += (n.pos.z - P.z) / d * 0.06; } }
+      stepGame(1 / 60);
+      if (b.health > 0) { if (Math.hypot(b.pos.x - at.x, b.pos.z - at.z) > 2) { at = { x: b.pos.x, z: b.pos.z }; still = 0; } else still += 1 / 60; worst = Math.max(worst, still); }
+    }
+    window.spawnEnemyBB = sp;
+    return { shots, worst: +worst.toFixed(1) };
+  }));
+}
+console.log('  Short a Player, pushing the nearest red kid, Brooke, 90 s x2:', JSON.stringify(shortP));
+check('Short a Player: Brooke never stands 45 s without a step or a shot, and fires', shortP.every(r => r.worst < 45 && r.shots > 0), shortP);
 
 // A defend round has its timer: its kids never get bored.
 await next('winnmark_last_stand');

@@ -154,14 +154,18 @@ await g.scenario('club_eighteenth_3v3');
 await g.spin(600);
 const fill = await page.evaluate(() => {
   const foes = Game.scenario.enemies.filter(e => e.team !== 'player'), added = foes.filter(e => e.crewFill), own = foes.filter(e => !e.crewFill && e.charId !== 'seth');
-  const sit = e => { e.state = 'hiding'; e._bored = false; e._boredAt = null; e._boredAfter = 25;
-    for (let i = 0; i < 31 * 60 && !e._bored; i++) { e.state = 'hiding'; updateKidBoredom(e, 1 / 60); } return { n: e.charId, bored: !!e._bored }; };
-  return { hold: inOpeningHold(), foes: foes.length, added: added.map(sit), own: own.map(sit), spec: crewSetup('club_eighteenth_3v3').filter(e => e.crewFill).length };
+  // v1.573 (decisions, Michael: A on Brooke): the match's own kids hold only while a foe is in their gun's reach; with
+  // nobody in reach for the whole clock they come looking too, whatever is left of their side
+  const sit = (e, reach) => { e.state = 'hiding'; e._bored = false; e._boredAt = null; e._boredAfter = 25; e._noReachT = 0;
+    for (let i = 0; i < 31 * 60 && !e._bored; i++) { e.state = 'hiding'; e._inReachNow = reach; updateKidBoredom(e, 1 / 60); } return { n: e.charId, bored: !!e._bored }; };
+  return { hold: inOpeningHold(), foes: foes.length, added: added.map(e => sit(e, true)), own: own.map(e => sit(e, true)),
+    ownOut: own.map(e => sit(e, false)), spec: crewSetup('club_eighteenth_3v3').filter(e => e.crewFill).length };
 });
 console.log('   the Eighteenth with all five:', JSON.stringify(fill));
 check('the Eighteenth with all five: 6 on their side (Trey crossed over), Brooke and Garrett added by the crew\'s numbers', fill.foes === 6 && fill.added.length === 2 && fill.spec === 2, fill);
-check('an added kid who hides 25 s comes looking with 6 on his side; the match\'s own kids still hold', !fill.hold &&
+check('an added kid who hides 25 s comes looking with 6 on his side; the match\'s own kids with a foe in reach still hold', !fill.hold &&
   fill.added.every(k => k.bored) && fill.own.length > 0 && fill.own.every(k => !k.bored), fill);
+check('the match\'s own kids with nobody in reach for the whole clock come looking too (v1.573)', fill.ownOut.every(k => k.bored), fill.ownOut);
 await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); Game.persist.crew = []; });
 await g.spin(2);
 // v1.538 (Found in play, v1.527): Raking Season on a fresh save was a walkover (a bot won 23 of 24 rounds): the street
