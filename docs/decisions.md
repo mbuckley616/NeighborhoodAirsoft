@@ -16,6 +16,20 @@ Questions for Michael and his answers. Agents add under Pending; the producer ca
   - C) **Let it wait** for Monday's critic (28 Dec); no maps stall is raised until then.
   Recommendation: A. It ends the dry spells for good instead of filling one more, and it needs nobody but the builder.
 
+- **Blocker — the play lane is out of work, fourth time (producer, 2026-12-27)**
+  The play builder has made nothing since v1.573 (26 Dec 00:07 UTC, a kid with nobody in reach comes looking, your A
+  on Brooke). Its only open item, C.15 (one more kid on their side in four crew matches), waits on your Portables
+  playtest by your C of 6 Dec; every other [play] item is done or Fable work. The standing-rule fix (B of 21 Dec) was
+  never picked: that card closed when v1.571 landed.
+  - A) **A standing last item for the play lane** _(recommended)_: when nothing else is open, the play builder plays two
+    matches headless the way the critic does, files the worst thing under Found in play marked [play] and fixes it, one
+    version a run. The producer writes it at the bottom of the backlog. The same rule as A on the maps blocker.
+  - B) **Play The Portables playtest** (`?jump=school_portables_3v3`): your answer on three lives decides C.15, and the
+    builder takes it next run.
+  - C) **The builder does C.15 now from its own measurements**, keeping the extra kid only where a pushing bot's wins
+    come down (overrides your "feel one first" of 6 Dec).
+  Recommendation: A. It ends the dry spells for good, needs nobody but the builder, and B can still come whenever.
+
 ## Answered
 
 - **Blocker — the maps lane is dry again (producer, 2026-12-07)**
