@@ -140,24 +140,36 @@ for (const id of IDS) {
     // ticks in the page's own frames between BEGIN and this loop (2.05-2.15 s here), so the loop's frames read 88 when
     // it ran out on time. The check reads the round's own clock (`Game.scenario.roundTime`), as v1.189's shot stamp does.
     check(`${id}: the timer runs out and the player holds (90 s)`, r.won && r.roundSecs >= 89 && r.roundSecs <= 91, r);
-    check(`${id}: an attacker reaches the fort (within 5 m of the player)`, r.kids.some(k => k.t !== 'player' && k.minD < 5), r.kids);
     // Tests fix (maps builder, 10 Nov; CI red on 860fb99): since D.57 four of your crew hold the fort beside you, and
     // in about 1 round in 10 they keep every attacker off its back for all 90 s (locally the first one got round at
     // 31-65 s in 9 of 10). So a round with nobody round the back plays one more, untaggable, and either counts.
+    // Tests fix (maps builder, 27 Dec; the weekly run on main 42aa3ab, shard 10/18): "an attacker reaches the fort" read
+    // Christian at 5.1 m, the rest 9.9-17.5, on the same round where Haden and Christian got round the back only in the
+    // second. The same crew holding the fort keeps them off its 5 m too now and then, so that check takes the second
+    // round as well: a round with nobody within 5 m or nobody round the back plays one more, and either counts.
+    let near = r.kids.filter(k => k.t !== 'player' && k.minD < 5).map(k => k.n);
     let back = r.kids.filter(k => k.t !== 'player' && k.minX < -22.7).map(k => k.n), again = null;
-    if (!back.length) {
+    if (!back.length || !near.length) {
       await page.evaluate(() => { if (Game.mode === 'scenario') endScenario('lose'); });
       await g.spin(60);
       await g.scenario(id);
       again = await page.evaluate(() => {
         const orig = applyBBHit; applyBBHit = (bb, who) => { if (who === Game.player) return; return orig(bb, who); };
-        const kids = Game.scenario.enemies.filter(k => k.team !== 'player'), got = new Set();
-        for (let f = 1; f <= 91 * 60 && Game.mode === 'scenario'; f++) { stepGame(1 / 60); for (const k of kids) if (k.pos.x < -22.7) got.add(k.character?.name); }
+        const kids = Game.scenario.enemies.filter(k => k.team !== 'player'), got = new Set(), close = new Set();
+        for (let f = 1; f <= 91 * 60 && Game.mode === 'scenario'; f++) {
+          stepGame(1 / 60);
+          for (const k of kids) {
+            if (k.pos.x < -22.7) got.add(k.character?.name);
+            if (k.health > 0 && Math.hypot(k.pos.x - Game.player.pos.x, k.pos.z - Game.player.pos.z) < 5) close.add(k.character?.name);
+          }
+        }
         applyBBHit = orig;
-        return [...got];
+        return { back: [...got], near: [...close] };
       });
-      back = again;
+      if (!back.length) back = again.back;
+      if (!near.length) near = again.near;
     }
+    check(`${id}: an attacker reaches the fort (within 5 m of the player; a second round if the first had none)`, near.length > 0, { near, again: again !== null, kids: r.kids });
     check(`${id}: an attacker gets round to the fort's open back (x under -22.7; a second round if the first had none)`, back.length > 0, { back, again: again !== null, kids: r.kids });
   } else check(`${id}: Mason comes looking (within 15 m of the player in 60 s)`, r.nearest < 15, r.nearest);
   check(`${id}: no kid is wedged in advancing for 4 s or more`, r.kids.every(k => k.wedged < 4), r.kids);
