@@ -77,6 +77,8 @@ for (const p of [H, R]) await p.evaluate(mm => {
     return { send: (m, to) => window.__out.push({ m: JSON.stringify(m), to: to || null }), drop: () => {}, voice: () => {}, close: () => { window.__closed = (window.__closed || 0) + 1; } };
   };
 }, MM);
+// tests, 27 Dec: the waits that ran on the default 30 s timed out under a loaded weekly runner (27 Dec, line 114)
+const W = { timeout: 90000, polling: 250 };
 const pump = async () => {
   for (let i = 0; i < 4; i++) {
     const ho = await H.evaluate(() => (window.__out || []).splice(0));
@@ -103,7 +105,7 @@ check('with a matchmaker set, the screen asks it for rooms (none yet)', e0.ok &&
 // The host opens a room: private until he says Listed
 await H.evaluate(() => { document.getElementById('netName').value = 'Hosty'; document.getElementById('netName').dispatchEvent(new Event('input'));
   document.getElementById('netHostBtn').click(); });
-await H.waitForFunction(() => document.getElementById('netCode') && document.getElementById('netListedRow'));
+await H.waitForFunction(() => document.getElementById('netCode') && document.getElementById('netListedRow'), null, W);
 const code = await H.evaluate(() => Net.code);
 const p0 = await H.evaluate(() => ({ priv: document.querySelector('[data-grp="listed"][data-val="0"]').classList.contains('on'), listed: Net.mm.listed }));
 await H.evaluate(() => netMmTick());
@@ -111,7 +113,7 @@ const e1 = await listOf(R);
 check('a new room is Private: it never shows on the list', p0.priv && !p0.listed && !e1.codes.length && rooms.list(now).length === 0, { p0, e1 });
 
 await H.evaluate(() => document.querySelector('[data-grp="listed"][data-val="1"]').click());
-await H.waitForFunction(code => Net.mm.listedCode === code, code);
+await H.waitForFunction(code => Net.mm.listedCode === code, code, W);
 const e2 = await listOf(R);
 const row = await R.evaluate(() => (document.querySelector('.pk-room') || {}).textContent || '');
 check('Listed: the room shows in the other game’s list, with the host, the match and who is in',
@@ -120,7 +122,7 @@ check('Listed: the room shows in the other game’s list, with the host, the mat
 // JOIN from the list: the same room a code reaches
 await R.evaluate(() => { document.getElementById('netName').value = 'Reddy'; document.getElementById('netName').dispatchEvent(new Event('input'));
   document.querySelector('.pk-room-join').click(); });
-await R.waitForFunction(() => (window.__out || []).length > 0);
+await R.waitForFunction(() => (window.__out || []).length > 0, null, W);
 await pump();
 const j1 = await H.evaluate(() => ({ people: Net.people.map(p => p.name + ':' + p.side).join(',') }));
 const j2 = await R.evaluate(() => ({ tx: window.__tx, code: Net.code, role: Net.role, me: Net.me, people: Net.people.map(p => p.name + ':' + p.side).join(',') }));
@@ -135,7 +137,7 @@ await H.evaluate(() => { Net.phase = 'begin'; netMmTick(); });
 await until(() => rooms.list(now).length === 0);
 const m1 = rooms.list(now).length;
 await H.evaluate(() => { Net.phase = 'lobby'; Net.mm.beatAt = 0; netMmTick(); });
-await H.waitForFunction(code => Net.mm.listedCode === code, code);
+await H.waitForFunction(code => Net.mm.listedCode === code, code, W);
 check('a match started takes the room off the list, and it is back when the room is', m1 === 0 && rooms.list(now).length === 1, { m1 });
 
 // Reddy leaves; the host leaves: off the list at once
@@ -148,9 +150,9 @@ check('the host leaving takes his room off the list at once', rooms.list(now).le
 await H.evaluate(() => document.getElementById('titleOnlineBtn').click());   // he left to the title (no summer)
 await H.waitForFunction(() => Game.mode === 'modal' && document.getElementById('netHostBtn'), null, { timeout: 90000 });
 await H.evaluate(() => document.getElementById('netHostBtn').click());
-await H.waitForFunction(() => document.getElementById('netListedRow'));
+await H.waitForFunction(() => document.getElementById('netListedRow'), null, W);
 await H.evaluate(() => document.querySelector('[data-grp="listed"][data-val="1"]').click());
-await H.waitForFunction(() => !!Net.mm.listedCode);
+await H.waitForFunction(() => !!Net.mm.listedCode, null, W);
 await H.evaluate(() => { clearInterval(Net.mm.timer); Net.mm.timer = null; Net.mm.listedCode = null; Net.mm.listed = false; });
 await R.evaluate(() => { openPickupBoard(); openNetPanel(); });   // Reddy left to his room: the board's PLAY ONLINE
 const v1 = await listOf(R);
