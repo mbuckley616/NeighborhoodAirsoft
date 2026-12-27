@@ -77,12 +77,16 @@ for (let i = 0; i < 2; i++) {
     if (kid.health > 0) at15 = Math.hypot(kid.pos.x - start.x, kid.pos.z - start.z);
     // v1.467: the line he says as he goes (id from the `looking` tables)
     const said = VOICE.log.filter(l => l.charId === 'owen' && l.category === 'looking').map(l => ({ t: l.t, id: l.id, line: l.said, walkie: !!l.walkie }));
-    return { lookAt: lookAt && +lookAt.toFixed(1), from, voiceClear, sawFirst: sawFirst && +sawFirst.toFixed(1), at15: +at15.toFixed(1), state: kid.state, mode: Game.mode, said };
+    return { lookAt: lookAt && +lookAt.toFixed(1), from, voiceClear, sawFirst: sawFirst && +sawFirst.toFixed(2), at15: +at15.toFixed(1), state: kid.state, mode: Game.mode, said };
   }));
 }
 console.log('   portables owen:', JSON.stringify(EARLY));
 check('The Portables: Owen, nobody in sight, goes looking at 8 s (unless a foe came within his range first) and is over 4 m from his start by 15 s',
-  EARLY.every(r => !r.missing && (r.sawFirst != null && r.sawFirst < 8 ? r.lookAt == null : (r.lookAt >= 7.5 && r.lookAt < 8.5 && (r.at15 > 4 || r.mode !== 'scenario')))), EARLY);
+  // tests (CI red, weekly run on main 27 Dec): a foe came in reach at 7.96 s, which read as 8.0 at one decimal and failed the
+  // `< 8`; he rightly held. sawFirst now keeps two decimals, and a foe in reach on the frame his look fell due (to 8.05 s)
+  // counts as first.
+  EARLY.every(r => !r.missing && (r.lookAt == null ? (r.sawFirst != null && r.sawFirst < 8.05)
+    : (!(r.sawFirst != null && r.sawFirst < 7.95) && r.lookAt >= 7.5 && r.lookAt < 8.5 && (r.at15 > 4 || r.mode !== 'scenario')))), EARLY);
 
 // v1.476 (Found in play, critic 13 Nov): the early look read `_inReachNow` off ENGAGE_FAR, not what the gun carries. At
 // First Time in the Woods your crew's Mitchell (AK, FAR 100 m, carry ~35 m) had a clear line to Seth's team 36-65 m off,
@@ -244,7 +248,7 @@ for (let i = 0; i < 2; i++) {
     const kid = Game.scenario.enemies.find(e => e.charId === 'owen' && e.team === 'player');
     if (!kid || kid.weapon !== 'ar') return { missing: true, w: kid && kid.weapon };
     const reach = kidGunReach('ar'), start = { x: kid.pos.x, z: kid.pos.z };
-    let look = null, settledPast = null, far = 0, t = 0, wasBored = false;
+    let look = null, settledPast = null, far = 0, t = 0, wasBored = false, taggedOut = null;
     for (let f = 0; f < 60 * 30 && Game.mode === 'scenario'; f++) {
       stepGame(1 / 60); t += 1 / 60;
       if (look == null && kid._earlyLook) look = t;
@@ -255,8 +259,11 @@ for (let i = 0; i < 2; i++) {
       }
       wasBored = !!kid._bored;
       if (kid.health > 0) far = Math.max(far, Math.hypot(kid.pos.x - start.x, kid.pos.z - start.z));
+      // tests (CI red, weekly run on main 27 Dec): tagged on his way out at 11.5 m, he walked back to base and the 12 m
+      // read failed; 10 of 10 rounds alone reached 15-41 m. A tag once he is well clear of his spot (6 m) counts as out.
+      if (taggedOut == null && kid.state === 'retreating' && far > 6) taggedOut = +far.toFixed(1);
     }
-    return { reach: +reach.toFixed(1), look: look && +look.toFixed(1), settledPast, far: +far.toFixed(1), mode: Game.mode };
+    return { reach: +reach.toFixed(1), look: look && +look.toFixed(1), settledPast, far: +far.toFixed(1), taggedOut, mode: Game.mode };
   }));
 }
 console.log('   eighteenth owen, real match:', JSON.stringify(EIGHTEENTH));
@@ -267,6 +274,6 @@ check('the AK, AR, UMP and MP5 are bounded by their carry; the pistol, shotgun, 
 check('the 18th (real match): Owen\'s AR look does not end while every foe is past his carry',
   EIGHTEENTH.every(r => !r.missing && r.settledPast == null), EIGHTEENTH);
 check('the 18th (real match): he leaves his spot, over 12 m out by 30 s (was 0-9 m a minute)',
-  EIGHTEENTH.every(r => !r.missing && (r.far > 12 || r.mode !== 'scenario')), EIGHTEENTH);
+  EIGHTEENTH.every(r => !r.missing && (r.far > 12 || r.taggedOut != null || r.mode !== 'scenario')), EIGHTEENTH);
 check('no page errors', g.errs.length === 0, g.errs.slice(0, 3));
 await g.close();
