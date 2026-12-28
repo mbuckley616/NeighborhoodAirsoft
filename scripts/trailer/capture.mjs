@@ -210,7 +210,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const stillsDir = path.join(OUT, 'stills');
 if (STILLS) { fs.rmSync(stillsDir, { recursive: true, force: true }); fs.mkdirSync(stillsDir, { recursive: true }); }
 
-const g = await boot(); const { page } = g;
+const g = await boot({ draw: true }); const { page } = g;
 await g.bedroom();                                       // NEW GAME -> mirror -> bedroom
 await page.evaluate(() => openMirror());                 // back to the mirror, the way NEW GAME left it
 await page.evaluate(installDirector);

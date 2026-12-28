@@ -43,6 +43,9 @@ It is the lighter sibling of The Old Gates' setup: three routines, one Slack cha
    would hurt to lose unnoticed (a save, a crash, a rule of play other systems lean on); otherwise extend one that exists, or
    keep the check to yourself. A picture for Michael is not a suite. Drive time with
    `g.spin(n)` (fixed 1/60 calls of `stepGame`), never timeouts. `g.scenario(id)` enters any scenario past its lock.
+   Between your calls the page steps slowly and draws nothing (25 Dec 2026: software GL kept most of a core busy on frames nobody
+   saw). `g.shot(name)` and `page.screenshot()` draw the frame they take, `Game.renderer.render(Game.scene, Game.camera)`
+   in the page draws one for counting draw calls, and `boot({ draw: true })` draws every frame as a player's page does.
 6. `git fetch origin`, then `node scripts/tag.mjs bump`: it takes one above the highest version on main, every `auto/*` branch
    and `docs/devlog/`, so two lanes and a Fable branch never share a number, and starts `docs/devlog/v1.NNN.md`. Mark new code
    `// v1.NNN:`. **Never edit the title's version line**: two branches editing one line conflict on every merge, so main stamps
