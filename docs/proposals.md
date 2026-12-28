@@ -213,3 +213,25 @@ winter, knit gloves. The damage report's kid and the kid a friend sees online or
 same meshes and only change their colour. A gloved hand could also read as "my character changed" to a player
 who made a kid at the mirror, so it should stay seasonal only.
 **Recommendation.** Worth doing when the play lane is idle, as it is now. It's cheap, and it finishes v1.489.
+
+## 2026-12-28 — A kid who sees you reloading comes for you (v1.573)
+**Why.** v1.570 made running dry slow on purpose. Michael played the first cut and said: "Running out of ammo in a
+hectic situation should feel panicked and not something you can rectify in a half second." Now it takes 2.6-2.8 s to
+switch mags and about 4 s with the speed loader, and the gun can't fire while the mag is out. But nobody on the other
+side does anything with that time. In today's 19 rounds I reloaded 15 times, and 1 of my 11 hits taken came while my
+hands were busy. The kids kept doing what they were doing, as the v1.570 devlog's Still open says ("nobody rushes you for
+it"). The panic is in your hands but not on the field. Calling out "He's reloading!" and running in is the most
+backyard-airsoft thing a kid does, and it fits the brief's kid fantasy and its unreliable, spring-loaded guns.
+**What.** When your mag is out, or you're holding a spare mag to the gun, a kid on the other side within about 20 m with
+a line to you notices after a short beat (0.4-0.8 s). He calls it (a new line in the kids' table, recorded later) and
+pushes 4-6 m toward the nearest cover on your side, then fires as usual once you're back up. Only one kid a side does it
+at a time. Cautious kids (Brooke, Jamie) call it and don't move, and snipers and defenders hold their posts.
+**Cost.** Play lane: `80-ai` (a short "rush" state on top of the existing advance, triggered by `loaderOut()` /
+`magSwapping()`), and `20-characters` for the call-out line and its id. One session, plus a check in
+`tests/reload.test.mjs`: dry in front of Seth's side with fire on, and someone closes within 3 s.
+**Risk.** It punishes reloading in the open, which is the point, but a one-life match could end on every dry mag. The
+beat before he notices, the one-kid limit and the 20 m range keep it short of that. A kid who rushes also leaves cover,
+so a player with the taped twin's quick flip (R, 0.6 s) gets a free shot at him. That's a fair trade.
+**Recommendation.** Worth doing while both lanes are idle. It's small, it builds on what Michael just shipped and
+praised, and it answers the devlog's own open point. If it feels too harsh, the call-out alone, with no rush, still
+tells the player they've been seen.
